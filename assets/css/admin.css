@@ -45,16 +45,16 @@ body.admin-body {
     padding: 20px 22px;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-    background: rgba(0, 0, 0, 0.15);
+    background: rgba(255, 255, 255, 0.96);
+    color: var(--eb-primary);
 }
 
 .admin-sidebar-brand img {
-    height: 40px;
-    background: #FFFFFF;
-    padding: 4px 10px;
-    border-radius: 10px;
+    height: 54px;
+    width: auto;
+    object-fit: contain;
 }
 
 .admin-sidebar-brand span {
