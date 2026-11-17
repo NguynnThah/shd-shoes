@@ -1,27 +1,33 @@
 /* =========================================================================
-   GIAO DIỆN CHÍNH TRANG KHÁCH HÀNG SHD SHOES (main.css)
-   Thiết kế theo bố cục ND Shoes & Bộ nhận diện thương hiệu logo SHD
-   Mã màu chủ đạo: #2E3092 (Xanh chàm núi) | #232DB0 (Xanh coban) | #ED1B23 (Đỏ SHD)
+   GIAO DIỆN CAO CẤP SHD SHOES CHUẨN EGA SNEAKER (assets/css/main.css)
+   Lấy cảm hứng từ https://ega-sneaker.mysapo.net/ & Bộ nhận diện logo SHD
+   Mã màu: #2E3092 (Xanh chàm núi) | #232DB0 (Xanh coban) | #ED1B23 (Đỏ SHD)
    ========================================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Plus+Jakarta+Sans:ital,wght@0,600;0,700;0,800;1,800&display=swap');
 
 :root {
     --shd-primary: #2E3092;
-    --shd-primary-dark: #1E2068;
+    --shd-primary-dark: #1A1C5E;
     --shd-secondary: #232DB0;
     --shd-accent: #ED1B23;
     --shd-accent-hover: #C81018;
     --shd-bg: #FFFFFF;
-    --shd-surface: #F8F9FC;
+    --shd-surface: #F6F7FA;
+    --shd-card-img-bg: #F3F4F8;
     --shd-tint-blue: #EEF0FA;
     --shd-tint-red: #FDE2E3;
     --shd-text: #0F172A;
-    --shd-muted: #475569;
-    --shd-border: #E2E8F0;
+    --shd-muted: #526077;
+    --shd-border: #E5E9F2;
     --shd-success: #10B981;
     --shd-warning: #F59E0B;
-    --shd-radius: 12px;
-    --shd-shadow: 0 10px 30px -10px rgba(46, 48, 146, 0.08);
-    --shd-shadow-hover: 0 18px 36px -12px rgba(46, 48, 146, 0.16);
+    --shd-radius-sm: 10px;
+    --shd-radius: 16px;
+    --shd-radius-lg: 24px;
+    --shd-shadow-sm: 0 4px 16px -4px rgba(15, 23, 42, 0.05);
+    --shd-shadow: 0 12px 32px -10px rgba(46, 48, 146, 0.10);
+    --shd-shadow-hover: 0 22px 44px -12px rgba(46, 48, 146, 0.18);
 }
 
 * {
@@ -30,21 +36,31 @@
     padding: 0;
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
 html, body {
     width: 100%;
     max-width: 100vw;
     overflow-x: hidden;
-    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
     color: var(--shd-text);
     background-color: var(--shd-bg);
     line-height: 1.6;
     font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, .font-heading {
+    font-family: 'Plus Jakarta Sans', 'Be Vietnam Pro', sans-serif;
+    letter-spacing: -0.02em;
 }
 
 a {
     color: inherit;
     text-decoration: none;
-    transition: color 0.2s ease;
+    transition: all 0.22s ease;
 }
 
 img {
@@ -55,73 +71,98 @@ img {
 
 .container {
     width: 100%;
-    max-width: 1280px;
+    max-width: 1320px;
     margin: 0 auto;
-    padding: 0 20px;
+    padding: 0 24px;
 }
 
-/* Nút bấm chuẩn thương hiệu SHD */
+/* Hệ thống Nút bấm chuẩn EGA Sneaker */
 .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 11px 22px;
-    border-radius: 8px;
-    font-weight: 600;
-    font-size: 0.95rem;
+    padding: 12px 24px;
+    border-radius: 99px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 0.92rem;
     cursor: pointer;
-    border: 1px solid transparent;
-    transition: all 0.2s ease;
+    border: 1.5px solid transparent;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     white-space: nowrap;
 }
 
+.btn svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
 .btn-accent {
-    background-color: var(--shd-accent);
+    background: linear-gradient(135deg, #ED1B23 0%, #D11119 100%);
     color: #FFFFFF;
+    box-shadow: 0 8px 20px -6px rgba(237, 27, 35, 0.45);
 }
 
 .btn-accent:hover {
-    background-color: var(--shd-accent-hover);
-    transform: translateY(-1px);
+    background: linear-gradient(135deg, #FF2A32 0%, #C81018 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -6px rgba(237, 27, 35, 0.6);
 }
 
 .btn-primary {
-    background-color: var(--shd-primary);
+    background: var(--shd-primary);
     color: #FFFFFF;
+    box-shadow: 0 8px 20px -6px rgba(46, 48, 146, 0.35);
 }
 
 .btn-primary:hover {
-    background-color: var(--shd-primary-dark);
-    transform: translateY(-1px);
+    background: var(--shd-secondary);
+    transform: translateY(-2px);
 }
 
 .btn-outline {
-    background-color: #FFFFFF;
+    background: #FFFFFF;
     color: var(--shd-primary);
-    border-color: var(--shd-primary);
+    border-color: #CBD5E1;
 }
 
 .btn-outline:hover {
-    background-color: var(--shd-tint-blue);
+    border-color: var(--shd-primary);
+    background: var(--shd-tint-blue);
+}
+
+.btn-glass {
+    background: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    border-color: rgba(255, 255, 255, 0.32);
+    backdrop-filter: blur(10px);
+}
+
+.btn-glass:hover {
+    background: #FFFFFF;
+    color: var(--shd-primary);
 }
 
 .btn-sm {
-    padding: 7px 14px;
-    font-size: 0.85rem;
+    padding: 8px 16px;
+    font-size: 0.84rem;
 }
 
 .btn-block {
     width: 100%;
 }
 
-/* Nhãn trạng thái */
+/* Nhãn (Badges) */
 .badge {
-    display: inline-block;
-    padding: 4px 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 11px;
     border-radius: 99px;
-    font-size: 0.78rem;
-    font-weight: 600;
+    font-size: 0.76rem;
+    font-weight: 700;
 }
 
 .badge-warning { background: #FEF3C7; color: #B45309; }
@@ -130,140 +171,202 @@ img {
 .badge-success { background: #D1FAE5; color: #047857; }
 .badge-danger { background: var(--shd-tint-red); color: var(--shd-accent); }
 
-/* Thông báo Flash */
-.flash-banner {
-    padding: 14px 20px;
-    border-radius: 10px;
-    margin: 16px auto;
-    font-weight: 500;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-.flash-success { background: #D1FAE5; color: #065F46; border-left: 4px solid var(--shd-success); }
-.flash-warning { background: #FEF3C7; color: #92400E; border-left: 4px solid var(--shd-warning); }
-.flash-error { background: var(--shd-tint-red); color: #991B1B; border-left: 4px solid var(--shd-accent); }
-
-/* Thanh thông báo đầu trang (Topbar) */
-.topbar {
-    background-color: var(--shd-primary-dark);
+/* 1. Thanh Promo Topbar chuẩn EGA Sneaker */
+.ega-topbar {
+    background: linear-gradient(90deg, #161852 0%, #2E3092 50%, #161852 100%);
     color: #FFFFFF;
-    font-size: 0.85rem;
-    padding: 8px 0;
+    font-size: 0.82rem;
+    padding: 9px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.topbar-inner {
+.ega-topbar-inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 10px;
+    gap: 16px;
 }
 
-.topbar-links {
+.ega-promo-highlights {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    overflow: hidden;
+}
+
+.ega-promo-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.ega-promo-item svg {
+    width: 15px;
+    height: 15px;
+    color: #FF6B72;
+}
+
+.ega-topbar-links {
     display: flex;
     align-items: center;
     gap: 18px;
+    flex-shrink: 0;
 }
 
-.topbar-links a:hover {
+.ega-topbar-links a {
+    opacity: 0.9;
+    font-weight: 500;
+}
+
+.ega-topbar-links a:hover {
+    opacity: 1;
     color: #FDE2E3;
 }
 
-/* Thanh đầu trang chính (Header bám dính) */
-.site-header {
-    background-color: #FFFFFF;
+/* 2. Thanh Header 1 tầng hiện đại có Kính mờ (Sticky Glass Header) */
+.ega-header {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--shd-border);
     position: sticky;
     top: 0;
     z-index: 900;
-    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    transition: box-shadow 0.25s ease;
 }
 
-.header-main {
+.ega-header-inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 24px;
-    padding: 14px 0;
+    height: 78px;
 }
 
-.brand-logo {
+.ega-logo {
     display: flex;
     align-items: center;
     gap: 10px;
     flex-shrink: 0;
 }
 
-.brand-logo img {
-    height: 48px;
+.ega-logo img {
+    height: 46px;
     width: auto;
     object-fit: contain;
 }
 
-.header-search {
-    flex: 1;
-    max-width: 480px;
-    position: relative;
-}
-
-.header-search form {
-    display: flex;
-    border: 2px solid var(--shd-primary);
-    border-radius: 99px;
-    overflow: hidden;
-    background: var(--shd-surface);
-}
-
-.header-search input {
-    flex: 1;
-    border: none;
-    background: transparent;
-    padding: 10px 18px;
-    font-size: 0.92rem;
-    outline: none;
-}
-
-.header-search button {
-    background: var(--shd-accent);
-    color: #FFFFFF;
-    border: none;
-    padding: 0 22px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.header-actions {
+.ega-nav-list {
+    list-style: none;
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 4px;
 }
 
-.header-action-item {
+.ega-nav-list li a {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 12px;
-    border-radius: 8px;
-    font-size: 0.9rem;
-    font-weight: 600;
+    gap: 6px;
+    padding: 10px 15px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 700;
+    font-size: 0.92rem;
     color: var(--shd-text);
-    background: var(--shd-surface);
-    border: 1px solid var(--shd-border);
-    cursor: pointer;
+    border-radius: 99px;
     position: relative;
 }
 
-.header-action-item:hover {
-    border-color: var(--shd-primary);
+.ega-nav-list li a:hover,
+.ega-nav-list li a.active {
     color: var(--shd-primary);
+    background: var(--shd-tint-blue);
 }
 
-.cart-badge {
+.ega-nav-list li a .hot-dot {
     background: var(--shd-accent);
     color: #FFFFFF;
-    font-size: 0.75rem;
+    font-size: 0.65rem;
+    padding: 1px 6px;
+    border-radius: 99px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.ega-header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.ega-search-box {
+    position: relative;
+    width: 245px;
+}
+
+.ega-search-box input {
+    width: 100%;
+    padding: 10px 38px 10px 16px;
+    border-radius: 99px;
+    border: 1.5px solid var(--shd-border);
+    background: var(--shd-surface);
+    font-size: 0.86rem;
+    font-family: inherit;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.ega-search-box input:focus {
+    background: #FFFFFF;
+    border-color: var(--shd-primary);
+    box-shadow: 0 0 0 3px rgba(46, 48, 146, 0.12);
+}
+
+.ega-search-box svg {
+    position: absolute;
+    right: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 17px;
+    height: 17px;
+    color: var(--shd-muted);
+    pointer-events: none;
+}
+
+.ega-icon-btn {
+    height: 42px;
+    padding: 0 14px;
+    border-radius: 99px;
+    background: var(--shd-surface);
+    border: 1.5px solid var(--shd-border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
     font-weight: 700;
+    font-size: 0.86rem;
+    color: var(--shd-text);
+    transition: all 0.2s ease;
+}
+
+.ega-icon-btn:hover {
+    border-color: var(--shd-primary);
+    color: var(--shd-primary);
+    background: var(--shd-tint-blue);
+}
+
+.ega-icon-btn svg {
+    width: 19px;
+    height: 19px;
+}
+
+.ega-cart-count {
+    background: var(--shd-accent);
+    color: #FFFFFF;
+    font-size: 0.74rem;
+    font-weight: 800;
     min-width: 22px;
     height: 22px;
     border-radius: 99px;
@@ -273,162 +376,222 @@ img {
     padding: 0 6px;
 }
 
-/* Thanh menu điều hướng ngang theo mẫu ND Shoes */
-.header-nav {
-    background: var(--shd-primary);
-    color: #FFFFFF;
-}
-
-.nav-list {
-    list-style: none;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.nav-list li a {
-    display: block;
-    padding: 12px 18px;
-    font-weight: 600;
-    font-size: 0.92rem;
-    color: #FFFFFF;
-    border-bottom: 3px solid transparent;
-}
-
-.nav-list li a:hover,
-.nav-list li a.active {
-    background: rgba(255, 255, 255, 0.1);
-    border-bottom-color: var(--shd-accent);
-}
-
 .mobile-menu-toggle {
     display: none;
-    background: var(--shd-primary);
-    color: #FFFFFF;
-    border: none;
-    padding: 9px 14px;
-    border-radius: 8px;
-    font-weight: 600;
-    cursor: pointer;
 }
 
-/* Khối Hero Banner trang chủ */
-.hero-section {
-    background: linear-gradient(125deg, #1E2068 0%, #2E3092 55%, #232DB0 100%);
+/* 3. Khối Hero Banner phong cách tạp chí EGA Sneaker */
+.ega-hero {
+    background: radial-gradient(circle at 78% 42%, #2B35B8 0%, #1E2270 52%, #111442 100%);
     color: #FFFFFF;
-    padding: 56px 0;
+    padding: 64px 0 72px;
     position: relative;
     overflow: hidden;
 }
 
-.hero-grid {
-    display: grid;
-    grid-template-columns: 1.15fr 0.85fr;
-    align-items: center;
-    gap: 40px;
+.ega-hero::before {
+    content: '';
+    position: absolute;
+    top: -120px;
+    right: -80px;
+    width: 520px;
+    height: 520px;
+    background: radial-gradient(circle, rgba(237, 27, 35, 0.28) 0%, transparent 70%);
+    pointer-events: none;
 }
 
-.hero-tag {
-    display: inline-block;
-    background: var(--shd-accent);
-    color: #FFFFFF;
-    padding: 6px 14px;
+.ega-hero-grid {
+    display: grid;
+    grid-template-columns: 1.08fr 0.92fr;
+    align-items: center;
+    gap: 48px;
+    position: relative;
+    z-index: 2;
+}
+
+.ega-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    padding: 7px 16px;
     border-radius: 99px;
     font-size: 0.82rem;
     font-weight: 700;
-    margin-bottom: 16px;
+    margin-bottom: 20px;
+    backdrop-filter: blur(8px);
 }
 
-.hero-content h1 {
-    font-size: 2.6rem;
-    line-height: 1.2;
-    margin-bottom: 18px;
+.ega-hero-badge span.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--shd-accent);
+    box-shadow: 0 0 10px var(--shd-accent);
+}
+
+.ega-hero h1 {
+    font-size: 3.1rem;
+    line-height: 1.15;
     font-weight: 800;
+    margin-bottom: 18px;
 }
 
-.hero-content p {
+.ega-hero h1 .text-highlight {
+    color: #FF545B;
+    font-style: italic;
+}
+
+.ega-hero p {
     font-size: 1.05rem;
-    opacity: 0.92;
-    margin-bottom: 28px;
+    color: rgba(255, 255, 255, 0.86);
+    margin-bottom: 30px;
     max-width: 540px;
 }
 
-.hero-buttons {
+.ega-hero-stats {
     display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
+    gap: 32px;
+    margin-top: 36px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 
-.hero-visual {
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 24px;
-    padding: 24px;
-    text-align: center;
+.ega-stat-item strong {
+    display: block;
+    font-size: 1.45rem;
+    font-weight: 800;
+    font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
-.hero-visual img {
-    max-height: 340px;
-    margin: 0 auto;
-    filter: drop-shadow(0 20px 25px rgba(0, 0, 0, 0.25));
+.ega-stat-item span {
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.75);
 }
 
-/* 4 Cam kết vàng của SHD */
-.policy-strip {
-    padding: 32px 0;
-    background: var(--shd-surface);
+.ega-hero-showcase {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ega-hero-img-card {
+    width: 100%;
+    max-width: 500px;
+    aspect-ratio: 4 / 3.4;
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.45);
+    border: 2px solid rgba(255, 255, 255, 0.22);
+    position: relative;
+    background: #FFFFFF;
+}
+
+.ega-hero-img-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+}
+
+.ega-hero-img-card:hover img {
+    transform: scale(1.05);
+}
+
+.ega-floating-tag {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.95);
+    color: var(--shd-text);
+    padding: 12px 16px;
+    border-radius: 16px;
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.2);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    z-index: 3;
+}
+
+.ega-floating-tag.tag-top-left {
+    top: -16px;
+    left: -16px;
+}
+
+.ega-floating-tag.tag-bottom-right {
+    bottom: -16px;
+    right: -12px;
+}
+
+/* 4. Dải 4 Chính sách dịch vụ với Icon SVG sắc nét */
+.ega-policy-section {
+    padding: 36px 0;
+    background: #FFFFFF;
     border-bottom: 1px solid var(--shd-border);
 }
 
-.policy-grid {
+.ega-policy-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 20px;
 }
 
-.policy-card {
-    background: #FFFFFF;
+.ega-policy-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
     padding: 18px 20px;
     border-radius: var(--shd-radius);
-    border: 1px solid var(--shd-border);
-    display: flex;
-    align-items: flex-start;
-    gap: 14px;
-    box-shadow: var(--shd-shadow);
+    background: var(--shd-surface);
+    border: 1px solid transparent;
+    transition: all 0.25s ease;
 }
 
-.policy-icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 10px;
+.ega-policy-card:hover {
+    background: #FFFFFF;
+    border-color: var(--shd-primary);
+    box-shadow: var(--shd-shadow);
+    transform: translateY(-2px);
+}
+
+.ega-policy-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
     background: var(--shd-tint-blue);
     color: var(--shd-primary);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: 800;
-    font-size: 1.1rem;
     flex-shrink: 0;
 }
 
-.policy-card h3 {
-    font-size: 0.96rem;
-    margin-bottom: 4px;
-    color: var(--shd-primary);
+.ega-policy-icon svg {
+    width: 24px;
+    height: 24px;
 }
 
-.policy-card p {
-    font-size: 0.84rem;
+.ega-policy-card h3 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 2px;
+    color: var(--shd-text);
+}
+
+.ega-policy-card p {
+    font-size: 0.82rem;
     color: var(--shd-muted);
 }
 
-/* Khối tiêu đề từng phần (Section Header) */
+/* Khung tiêu đề từng phần (Section Header) */
 .section-block {
-    padding: 48px 0;
+    padding: 56px 0;
 }
 
 .section-alt {
-    background-color: var(--shd-surface);
+    background: var(--shd-surface);
 }
 
 .section-header {
@@ -437,66 +600,272 @@ img {
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 16px;
-    margin-bottom: 28px;
-    padding-bottom: 14px;
-    border-bottom: 2px solid var(--shd-border);
+    margin-bottom: 30px;
+}
+
+.section-title-wrap .sub-kicker {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--shd-accent);
+    margin-bottom: 6px;
 }
 
 .section-title-wrap h2 {
-    font-size: 1.65rem;
-    color: var(--shd-primary);
+    font-size: 1.85rem;
+    color: var(--shd-text);
     font-weight: 800;
-    position: relative;
 }
 
 .section-title-wrap p {
     color: var(--shd-muted);
-    font-size: 0.92rem;
+    font-size: 0.94rem;
     margin-top: 4px;
 }
 
-/* Khối Flash Sale đếm ngược */
-.flash-sale-box {
-    background: linear-gradient(135deg, #2E3092 0%, #1E2068 100%);
-    border-radius: 18px;
-    padding: 28px;
-    color: #FFFFFF;
-    border: 2px solid var(--shd-accent);
+/* 5. Khối Danh mục nổi bật dạng Bento Card có ảnh thật */
+.ega-collection-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
 }
 
-.flash-header {
+.ega-collection-card {
+    position: relative;
+    height: 240px;
+    border-radius: 20px;
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: var(--shd-shadow-sm);
+}
+
+.ega-collection-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+.ega-collection-card:hover img {
+    transform: scale(1.08);
+}
+
+.ega-collection-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.05) 0%, rgba(15, 23, 42, 0.82) 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 22px;
+    color: #FFFFFF;
+}
+
+.ega-collection-overlay span {
+    font-size: 0.78rem;
+    font-weight: 600;
+    opacity: 0.88;
+    margin-bottom: 4px;
+}
+
+.ega-collection-overlay h3 {
+    font-size: 1.2rem;
+    font-weight: 800;
+}
+
+/* 6. Thẻ vé mã giảm giá đục lỗ chuẩn EGA Sneaker (Coupon Tickets) */
+.ega-coupon-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+}
+
+.ega-coupon-ticket {
+    background: #FFFFFF;
+    border: 1.5px solid #E2E8F0;
+    border-radius: 14px;
+    display: flex;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shd-shadow-sm);
+    transition: all 0.22s ease;
+}
+
+.ega-coupon-ticket:hover {
+    border-color: var(--shd-primary);
+    box-shadow: var(--shd-shadow);
+    transform: translateY(-2px);
+}
+
+.ega-coupon-left {
+    background: linear-gradient(135deg, var(--shd-primary) 0%, var(--shd-secondary) 100%);
+    color: #FFFFFF;
+    width: 86px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 8px;
+    text-align: center;
+    border-right: 2px dashed rgba(255, 255, 255, 0.45);
+    flex-shrink: 0;
+}
+
+.ega-coupon-left strong {
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+}
+
+.ega-coupon-right {
+    padding: 14px 16px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.ega-coupon-right h4 {
+    font-size: 0.95rem;
+    color: var(--shd-text);
+    margin-bottom: 3px;
+}
+
+.ega-coupon-right p {
+    font-size: 0.78rem;
+    color: var(--shd-muted);
+    margin-bottom: 10px;
+    line-height: 1.4;
+}
+
+.ega-coupon-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.ega-coupon-code {
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: var(--shd-primary);
+    background: var(--shd-tint-blue);
+    padding: 3px 8px;
+    border-radius: 6px;
+}
+
+.ega-copy-btn {
+    background: var(--shd-accent);
+    color: #FFFFFF;
+    border: none;
+    padding: 5px 12px;
+    border-radius: 99px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.ega-copy-btn.copied {
+    background: var(--shd-success);
+}
+
+/* 7. Khối Flash Sale rực lửa chuẩn EGA Sneaker */
+.ega-flash-container {
+    background: linear-gradient(135deg, #191B5E 0%, #2E3092 60%, #1E2068 100%);
+    border-radius: 24px;
+    padding: 32px;
+    color: #FFFFFF;
+    box-shadow: 0 24px 48px -12px rgba(46, 48, 146, 0.28);
+    border: 2px solid rgba(237, 27, 35, 0.55);
+}
+
+.ega-flash-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 16px;
-    margin-bottom: 24px;
+    margin-bottom: 26px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.ega-flash-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.ega-flash-title .flame-badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--shd-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 20px rgba(237, 27, 35, 0.65);
 }
 
 .countdown-boxes {
     display: flex;
-    gap: 10px;
+    align-items: center;
+    gap: 8px;
 }
 
 .cd-item {
     background: var(--shd-accent);
     color: #FFFFFF;
     padding: 8px 12px;
-    border-radius: 8px;
+    border-radius: 10px;
     text-align: center;
-    min-width: 60px;
+    min-width: 58px;
 }
 
 .cd-item strong {
     display: block;
     font-size: 1.2rem;
+    font-weight: 800;
+    line-height: 1.1;
 }
 
 .cd-item span {
-    font-size: 0.75rem;
+    font-size: 0.7rem;
+    opacity: 0.9;
 }
 
-/* Lưới sản phẩm và Thẻ sản phẩm (Product Card chuẩn ND Shoes) */
+/* Thanh tiến trình bán chạy (Fire Stock Bar) đặc trưng của EGA Sneaker */
+.ega-fire-progress {
+    margin-top: 10px;
+    background: #FEE2E2;
+    height: 20px;
+    border-radius: 99px;
+    position: relative;
+    overflow: hidden;
+}
+
+.ega-fire-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #F97316 0%, #ED1B23 100%);
+    border-radius: 99px;
+}
+
+.ega-fire-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #7F1D1D;
+    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.6);
+}
+
+/* 8. Thẻ sản phẩm (EGA Sneaker Product Card) */
 .product-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -510,37 +879,33 @@ img {
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    transition: all 0.25s ease;
+    transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
     position: relative;
     color: var(--shd-text);
 }
 
 .product-card:hover {
-    transform: translateY(-4px);
+    transform: translateY(-6px);
     box-shadow: var(--shd-shadow-hover);
-    border-color: var(--shd-secondary);
+    border-color: rgba(46, 48, 146, 0.35);
 }
 
 .product-thumb-wrap {
     position: relative;
-    aspect-ratio: 1 / 1;
-    background: var(--shd-surface);
+    aspect-ratio: 1 / 0.95;
+    background: var(--shd-card-img-bg);
     overflow: hidden;
-    padding: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
 }
 
 .product-thumb-wrap img {
     width: 100%;
     height: 100%;
-    object-fit: contain;
-    transition: transform 0.35s ease;
+    object-fit: cover;
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .product-card:hover .product-thumb-wrap img {
-    transform: scale(1.06);
+    transform: scale(1.08);
 }
 
 .discount-tag {
@@ -549,24 +914,78 @@ img {
     left: 12px;
     background: var(--shd-accent);
     color: #FFFFFF;
-    font-weight: 700;
-    font-size: 0.78rem;
+    font-weight: 800;
+    font-size: 0.75rem;
     padding: 4px 10px;
-    border-radius: 6px;
+    border-radius: 99px;
     z-index: 2;
+    box-shadow: 0 4px 10px rgba(237, 27, 35, 0.3);
 }
 
 .new-tag {
     position: absolute;
     top: 12px;
     right: 12px;
+    background: rgba(15, 23, 42, 0.75);
+    backdrop-filter: blur(6px);
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 0.72rem;
+    padding: 4px 10px;
+    border-radius: 99px;
+    z-index: 2;
+}
+
+/* Thanh nút thao tác trượt lên khi di chuột vào thẻ giày */
+.ega-card-hover-bar {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    transform: translateY(14px);
+    opacity: 0;
+    transition: all 0.25s ease;
+    z-index: 3;
+}
+
+.product-card:hover .ega-card-hover-bar {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+.ega-hover-btn {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(8px);
+    color: var(--shd-text);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    padding: 9px 14px;
+    border-radius: 99px;
+    font-weight: 700;
+    font-size: 0.8rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+    transition: all 0.2s ease;
+}
+
+.ega-hover-btn:hover {
     background: var(--shd-primary);
     color: #FFFFFF;
-    font-weight: 600;
-    font-size: 0.75rem;
-    padding: 3px 9px;
-    border-radius: 6px;
-    z-index: 2;
+}
+
+.ega-hover-btn.btn-quick-cart {
+    background: var(--shd-accent);
+    color: #FFFFFF;
+}
+
+.ega-hover-btn.btn-quick-cart:hover {
+    background: var(--shd-accent-hover);
 }
 
 .product-body {
@@ -576,55 +995,96 @@ img {
     flex: 1;
 }
 
-.product-cat {
-    font-size: 0.78rem;
-    color: var(--shd-muted);
-    margin-bottom: 4px;
+/* Dải chấm tròn màu sắc (Color Swatches) */
+.ega-swatch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.ega-swatches {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.ega-swatch-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1.5px solid #CBD5E1;
+    box-shadow: inset 0 0 0 1.5px #FFFFFF;
+}
+
+.ega-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #D97706;
 }
 
 .product-title {
     font-size: 1rem;
     font-weight: 700;
     color: var(--shd-text);
-    margin-bottom: 8px;
+    margin-bottom: 4px;
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 1;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    min-height: 3.1em;
 }
 
 .product-title:hover {
     color: var(--shd-primary);
 }
 
-.product-price-row {
+.product-cat {
+    font-size: 0.8rem;
+    color: var(--shd-muted);
+    margin-bottom: 10px;
+}
+
+.ega-size-chips {
     display: flex;
-    align-items: baseline;
-    gap: 10px;
-    margin-top: auto;
+    flex-wrap: wrap;
+    gap: 4px;
     margin-bottom: 12px;
 }
 
+.ega-size-chip {
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 0.73rem;
+    font-weight: 700;
+    background: var(--shd-surface);
+    color: var(--shd-text);
+    border: 1px solid var(--shd-border);
+}
+
+.product-price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: auto;
+}
+
 .price-current {
-    font-size: 1.12rem;
+    font-size: 1.15rem;
     font-weight: 800;
     color: var(--shd-accent);
+    font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
 .price-old {
-    font-size: 0.88rem;
+    font-size: 0.84rem;
     color: #94A3B8;
     text-decoration: line-through;
 }
 
-.product-actions {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 8px;
-}
-
-/* Trang danh sách sản phẩm có cột lọc bên trái */
+/* 9. Bố cục Danh mục & Cột bộ lọc bên trái */
 .catalog-layout {
     display: grid;
     grid-template-columns: 280px 1fr;
@@ -636,8 +1096,10 @@ img {
     background: #FFFFFF;
     border: 1px solid var(--shd-border);
     border-radius: var(--shd-radius);
-    padding: 20px;
-    box-shadow: var(--shd-shadow);
+    padding: 22px;
+    box-shadow: var(--shd-shadow-sm);
+    position: sticky;
+    top: 96px;
 }
 
 .filter-group {
@@ -646,21 +1108,21 @@ img {
     border-bottom: 1px solid var(--shd-border);
 }
 
-.filter-group:last-child {
-    margin-bottom: 0;
-    padding-bottom: 0;
+.filter-group:last-of-type {
     border-bottom: none;
+    padding-bottom: 0;
 }
 
 .filter-group h3 {
-    font-size: 0.98rem;
-    color: var(--shd-primary);
+    font-size: 0.95rem;
+    color: var(--shd-text);
     margin-bottom: 12px;
+    font-weight: 800;
 }
 
 .size-filter-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 8px;
 }
 
@@ -668,13 +1130,14 @@ img {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 8px 4px;
-    border: 1px solid var(--shd-border);
-    border-radius: 6px;
-    font-size: 0.88rem;
-    font-weight: 600;
+    padding: 9px 6px;
+    border: 1.5px solid var(--shd-border);
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 700;
     cursor: pointer;
     background: #FFFFFF;
+    transition: all 0.18s ease;
 }
 
 .size-pill:hover,
@@ -684,59 +1147,100 @@ img {
     border-color: var(--shd-primary);
 }
 
-/* Trang chi tiết sản phẩm giày */
+.color-filter-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.color-chip-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 99px;
+    border: 1.5px solid var(--shd-border);
+    background: #FFFFFF;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.color-chip-btn.active,
+.color-chip-btn:hover {
+    border-color: var(--shd-primary);
+    background: var(--shd-tint-blue);
+    color: var(--shd-primary);
+}
+
+/* 10. Khối Đánh giá khách hàng (Customer Reviews) */
+.ega-review-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+}
+
+.ega-review-card {
+    background: #FFFFFF;
+    border: 1px solid var(--shd-border);
+    border-radius: var(--shd-radius);
+    padding: 24px;
+    box-shadow: var(--shd-shadow-sm);
+}
+
+/* 11. Cửa sổ Chi tiết sản phẩm, Bảng dữ liệu và Ngăn kéo Giỏ hàng */
 .product-detail-grid {
     display: grid;
     grid-template-columns: 1fr 1.1fr;
-    gap: 36px;
-    background: #FFFFFF;
-    border: 1px solid var(--shd-border);
-    border-radius: 16px;
-    padding: 28px;
-    box-shadow: var(--shd-shadow);
+    gap: 32px;
 }
 
 .detail-gallery-main {
-    background: var(--shd-surface);
-    border-radius: 14px;
-    padding: 24px;
+    background: var(--shd-card-img-bg);
+    border-radius: 18px;
+    overflow: hidden;
     aspect-ratio: 1 / 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     border: 1px solid var(--shd-border);
 }
 
+.detail-gallery-main img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
 .variant-selector-block {
-    margin: 20px 0;
+    margin: 18px 0;
 }
 
 .variant-label {
     display: flex;
     justify-content: space-between;
     font-weight: 700;
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     margin-bottom: 10px;
 }
 
 .variant-options {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
 }
 
 .variant-btn {
-    padding: 10px 16px;
-    border: 2px solid var(--shd-border);
+    padding: 10px 12px;
+    border: 1.5px solid var(--shd-border);
     background: #FFFFFF;
-    border-radius: 8px;
-    font-weight: 600;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.86rem;
     cursor: pointer;
     transition: all 0.2s ease;
 }
 
 .variant-btn:hover:not(:disabled) {
-    border-color: var(--shd-secondary);
+    border-color: var(--shd-primary);
 }
 
 .variant-btn.active {
@@ -746,18 +1250,17 @@ img {
 }
 
 .variant-btn:disabled {
-    opacity: 0.45;
+    opacity: 0.4;
     cursor: not-allowed;
     text-decoration: line-through;
 }
 
-/* Bảng dữ liệu, Giỏ hàng và Thanh toán */
 .card-box {
     background: #FFFFFF;
     border: 1px solid var(--shd-border);
     border-radius: var(--shd-radius);
     padding: 24px;
-    box-shadow: var(--shd-shadow);
+    box-shadow: var(--shd-shadow-sm);
 }
 
 .table-responsive {
@@ -772,39 +1275,38 @@ img {
 
 .shd-table th,
 .shd-table td {
-    padding: 14px 12px;
+    padding: 13px 12px;
     text-align: left;
     border-bottom: 1px solid var(--shd-border);
-    font-size: 0.92rem;
+    font-size: 0.88rem;
 }
 
 .shd-table th {
     background: var(--shd-surface);
     color: var(--shd-primary);
-    font-weight: 700;
+    font-weight: 800;
+    white-space: nowrap;
 }
 
-/* Biểu mẫu nhập liệu (Forms) */
 .form-group {
-    margin-bottom: 16px;
+    margin-bottom: 14px;
 }
 
 .form-group label {
     display: block;
-    font-weight: 600;
-    font-size: 0.9rem;
+    font-weight: 700;
+    font-size: 0.86rem;
     margin-bottom: 6px;
-    color: var(--shd-text);
 }
 
 .form-control {
     width: 100%;
-    padding: 11px 14px;
-    border: 1px solid #CBD5E1;
-    border-radius: 8px;
-    font-size: 0.95rem;
+    padding: 10px 14px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-family: inherit;
     outline: none;
-    transition: border-color 0.2s;
 }
 
 .form-control:focus {
@@ -812,16 +1314,17 @@ img {
     box-shadow: 0 0 0 3px rgba(46, 48, 146, 0.12);
 }
 
-/* Lớp phủ mờ & Ngăn kéo giỏ hàng an toàn (Không bao giờ gây đơ màn hình đen/xám) */
+/* Lớp phủ & Ngăn kéo Giỏ hàng chuẩn EGA Sneaker (Có thanh Freeship) */
 .shd-overlay {
     position: fixed;
     inset: 0;
     background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
     z-index: 1000;
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.25s ease, visibility 0.25s ease;
+    transition: all 0.25s ease;
 }
 
 .shd-overlay.is-open {
@@ -835,15 +1338,15 @@ img {
     top: 0;
     right: 0;
     width: 100%;
-    max-width: 400px;
+    max-width: 420px;
     height: 100vh;
     background: #FFFFFF;
     z-index: 1010;
     transform: translateX(100%);
-    transition: transform 0.3s ease;
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
     display: flex;
     flex-direction: column;
-    box-shadow: -10px 0 30px rgba(0, 0, 0, 0.15);
+    box-shadow: -16px 0 40px rgba(0, 0, 0, 0.18);
 }
 
 .shd-drawer.is-open {
@@ -851,12 +1354,34 @@ img {
 }
 
 .drawer-header {
-    padding: 18px 20px;
+    padding: 18px 22px;
     background: var(--shd-primary);
     color: #FFFFFF;
     display: flex;
     align-items: center;
     justify-content: space-between;
+}
+
+.ega-freeship-bar {
+    background: var(--shd-tint-blue);
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--shd-border);
+    font-size: 0.82rem;
+}
+
+.ega-freeship-track {
+    height: 7px;
+    background: #CBD5E1;
+    border-radius: 99px;
+    margin-top: 6px;
+    overflow: hidden;
+}
+
+.ega-freeship-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--shd-primary) 0%, var(--shd-success) 100%);
+    border-radius: 99px;
+    transition: width 0.35s ease;
 }
 
 .drawer-body {
@@ -877,18 +1402,18 @@ img {
     left: 50%;
     transform: translate(-50%, -46%);
     width: calc(100% - 32px);
-    max-width: 680px;
-    max-height: 88vh;
+    max-width: 780px;
+    max-height: 90vh;
     overflow-y: auto;
     background: #FFFFFF;
-    border-radius: 16px;
+    border-radius: 22px;
     z-index: 1020;
-    padding: 24px;
+    padding: 28px;
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
     transition: all 0.25s ease;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 28px 60px -12px rgba(0, 0, 0, 0.3);
 }
 
 .shd-modal.is-open {
@@ -898,24 +1423,24 @@ img {
     transform: translate(-50%, -50%);
 }
 
-/* Chân trang (Footer) */
+/* Chân trang */
 .site-footer {
-    background: var(--shd-primary);
+    background: #111439;
     color: #FFFFFF;
-    padding: 56px 0 24px;
-    margin-top: 60px;
+    padding: 64px 0 28px;
+    margin-top: 64px;
     border-top: 4px solid var(--shd-accent);
 }
 
 .footer-grid {
     display: grid;
     grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
-    gap: 32px;
-    margin-bottom: 36px;
+    gap: 36px;
+    margin-bottom: 40px;
 }
 
 .footer-col h3 {
-    font-size: 1.05rem;
+    font-size: 1.02rem;
     margin-bottom: 16px;
     color: #FFFFFF;
 }
@@ -926,19 +1451,18 @@ img {
 
 .footer-col ul li {
     margin-bottom: 10px;
-    font-size: 0.9rem;
-    opacity: 0.88;
+    font-size: 0.88rem;
+    color: rgba(255, 255, 255, 0.78);
 }
 
 .footer-col ul li a:hover {
-    opacity: 1;
-    color: #FDE2E3;
+    color: #FFFFFF;
 }
 
 .footer-bottom {
-    padding-top: 20px;
-    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    padding-top: 22px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
     text-align: center;
-    font-size: 0.86rem;
-    opacity: 0.85;
+    font-size: 0.84rem;
+    color: rgba(255, 255, 255, 0.68);
 }

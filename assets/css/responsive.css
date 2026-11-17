@@ -1,84 +1,85 @@
 /* =========================================================================
-   TƯƠNG THÍCH ĐA THIẾT BỊ: ĐIỆN THOẠI & MÁY TÍNH BẢNG (responsive.css)
-   Đảm bảo không tràn khung ngang, dễ thao tác một tay trên di động
+   TƯƠNG THÍCH ĐA THIẾT BỊ CHUẨN EGA SNEAKER (assets/css/responsive.css)
    ========================================================================= */
 
-@media (max-width: 1024px) {
+@media (max-width: 1120px) {
     .product-grid,
-    .admin-product-grid,
+    .ega-collection-grid,
+    .ega-coupon-grid,
+    .ega-policy-grid,
     .kpi-grid,
-    .policy-grid {
+    .admin-product-grid {
         grid-template-columns: repeat(2, 1fr);
     }
 
-    .hero-grid,
+    .ega-hero-grid,
     .catalog-layout,
     .product-detail-grid,
     .dashboard-row {
         grid-template-columns: 1fr;
     }
 
+    .filter-sidebar {
+        position: static;
+    }
+
+    .ega-review-grid,
     .footer-grid {
         grid-template-columns: repeat(2, 1fr);
     }
 }
 
-@media (max-width: 768px) {
-    .topbar-inner {
-        justify-content: center;
-        text-align: center;
-    }
-
-    .topbar-links {
+@media (max-width: 820px) {
+    .ega-topbar-links {
         display: none;
     }
 
-    .header-main {
+    .ega-header-inner {
+        height: auto;
+        padding: 12px 0;
         flex-wrap: wrap;
         gap: 12px;
     }
 
-    .header-search {
-        order: 3;
-        max-width: 100%;
+    .ega-nav {
+        display: none;
         width: 100%;
-        flex: 0 0 100%;
+        order: 4;
+    }
+
+    .ega-nav.is-open {
+        display: block;
+    }
+
+    .ega-nav-list {
+        flex-direction: column;
+        align-items: stretch;
+        background: var(--shd-surface);
+        padding: 10px;
+        border-radius: 14px;
+    }
+
+    .ega-search-box {
+        width: 100%;
+        order: 3;
     }
 
     .mobile-menu-toggle {
         display: inline-flex;
-        align-items: center;
-        gap: 6px;
     }
 
-    .header-nav {
+    .ega-hero {
+        padding: 40px 0 48px;
+    }
+
+    .ega-hero h1 {
+        font-size: 2.15rem;
+    }
+
+    .ega-floating-tag {
         display: none;
     }
 
-    .header-nav.is-open {
-        display: block;
-    }
-
-    .nav-list {
-        flex-direction: column;
-        align-items: stretch;
-        padding: 8px 0;
-    }
-
-    .nav-list li a {
-        padding: 12px 20px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .hero-section {
-        padding: 32px 0;
-    }
-
-    .hero-content h1 {
-        font-size: 1.85rem;
-    }
-
-    /* Sidebar trang quản trị trên mobile chuyển thành ngăn kéo trượt an toàn */
     .admin-sidebar {
         position: fixed;
         top: 0;
@@ -94,26 +95,24 @@
     .admin-content {
         padding: 16px;
     }
-
-    .variant-matrix-row {
-        grid-template-columns: 1fr 1fr;
-    }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 520px) {
     .product-grid,
-    .admin-product-grid,
+    .ega-collection-grid,
+    .ega-coupon-grid,
+    .ega-policy-grid,
+    .ega-review-grid,
     .kpi-grid,
-    .policy-grid,
     .footer-grid {
         grid-template-columns: 1fr;
     }
 
-    .header-action-item span.action-text {
-        display: none;
+    .ega-flash-container {
+        padding: 20px 16px;
     }
 
-    .product-detail-grid {
-        padding: 16px;
+    .ega-icon-btn span.btn-label {
+        display: none;
     }
 }

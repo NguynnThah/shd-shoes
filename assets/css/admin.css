@@ -1,24 +1,23 @@
 /* =========================================================================
-   GIAO DIỆN QUẢN TRỊ SHD ADMIN THEO MẪU EBAZAR (admin.css)
-   Bố cục Dashboard thương mại điện tử eBazar kết hợp màu logo SHD
+   GIAO DIỆN QUẢN TRỊ SHD ADMIN THEO MẪU EBAZAR CAO CẤP (assets/css/admin.css)
    ========================================================================= */
 
 :root {
     --eb-primary: #2E3092;
-    --eb-primary-dark: #1E2068;
+    --eb-primary-dark: #161852;
     --eb-secondary: #232DB0;
     --eb-accent: #ED1B23;
-    --eb-bg: #F8F9FC;
+    --eb-bg: #F4F6FA;
     --eb-card: #FFFFFF;
     --eb-text: #0F172A;
-    --eb-muted: #475569;
+    --eb-muted: #526077;
     --eb-border: #E2E8F0;
 }
 
 body.admin-body {
     background-color: var(--eb-bg);
     color: var(--eb-text);
-    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
     min-height: 100vh;
     overflow-x: hidden;
 }
@@ -31,14 +30,15 @@ body.admin-body {
 
 /* Thanh điều hướng dọc bên trái chuẩn eBazar */
 .admin-sidebar {
-    width: 265px;
-    background: var(--eb-primary);
+    width: 270px;
+    background: linear-gradient(180deg, #161852 0%, #2E3092 100%);
     color: #FFFFFF;
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
     transition: all 0.25s ease;
     z-index: 950;
+    box-shadow: 6px 0 24px rgba(15, 23, 42, 0.08);
 }
 
 .admin-sidebar-brand {
@@ -47,58 +47,57 @@ body.admin-body {
     align-items: center;
     gap: 12px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-    background: var(--eb-primary-dark);
+    background: rgba(0, 0, 0, 0.15);
 }
 
 .admin-sidebar-brand img {
     height: 40px;
     background: #FFFFFF;
-    padding: 4px 8px;
-    border-radius: 8px;
+    padding: 4px 10px;
+    border-radius: 10px;
 }
 
 .admin-sidebar-brand span {
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 1.15rem;
     font-weight: 800;
-    letter-spacing: 0.3px;
 }
 
 .admin-nav {
     list-style: none;
-    padding: 18px 12px;
+    padding: 18px 14px;
     flex: 1;
 }
 
 .admin-nav-label {
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     text-transform: uppercase;
-    letter-spacing: 0.8px;
-    color: rgba(255, 255, 255, 0.6);
-    padding: 10px 12px 6px;
-    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.55);
+    padding: 12px 12px 6px;
+    font-weight: 800;
 }
 
 .admin-nav li a {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 11px 14px;
-    border-radius: 10px;
-    color: rgba(255, 255, 255, 0.88);
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    color: rgba(255, 255, 255, 0.85);
     font-weight: 600;
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     margin-bottom: 4px;
     border-left: 4px solid transparent;
 }
 
 .admin-nav li a:hover,
 .admin-nav li a.active {
-    background: rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.14);
     color: #FFFFFF;
     border-left-color: var(--eb-accent);
 }
 
-/* Khu vực làm việc bên phải */
 .admin-main {
     flex: 1;
     display: flex;
@@ -107,7 +106,8 @@ body.admin-body {
 }
 
 .admin-topbar {
-    background: #FFFFFF;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--eb-border);
     padding: 14px 28px;
     display: flex;
@@ -134,12 +134,12 @@ body.admin-body {
 }
 
 .admin-page-header h1 {
-    font-size: 1.5rem;
+    font-size: 1.55rem;
     color: var(--eb-primary);
     font-weight: 800;
 }
 
-/* 4 Thẻ chỉ số KPI theo mẫu eBazar */
+/* 4 Thẻ chỉ số KPI chuẩn eBazar */
 .kpi-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -150,22 +150,24 @@ body.admin-body {
 .kpi-card {
     background: #FFFFFF;
     border: 1px solid var(--eb-border);
-    border-radius: 14px;
-    padding: 20px;
+    border-radius: 16px;
+    padding: 20px 22px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    box-shadow: 0 6px 20px -8px rgba(46, 48, 146, 0.08);
+    box-shadow: 0 8px 24px -10px rgba(46, 48, 146, 0.08);
 }
 
 .kpi-info span {
     display: block;
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     color: var(--eb-muted);
     margin-bottom: 6px;
+    font-weight: 600;
 }
 
 .kpi-info strong {
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 1.55rem;
     font-weight: 800;
     color: var(--eb-text);
@@ -174,12 +176,12 @@ body.admin-body {
 .kpi-icon {
     width: 52px;
     height: 52px;
-    border-radius: 12px;
+    border-radius: 14px;
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 800;
-    font-size: 1.2rem;
+    font-size: 1.15rem;
 }
 
 .kpi-blue { background: #EEF0FA; color: var(--eb-primary); }
@@ -187,94 +189,9 @@ body.admin-body {
 .kpi-green { background: #D1FAE5; color: #047857; }
 .kpi-amber { background: #FEF3C7; color: #B45309; }
 
-/* Biểu đồ cột doanh thu trực quan trên Dashboard */
 .dashboard-row {
     display: grid;
-    grid-template-columns: 1.6fr 1fr;
+    grid-template-columns: 1.5fr 1fr;
     gap: 24px;
     margin-bottom: 26px;
-}
-
-.chart-bars {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 12px;
-    height: 220px;
-    padding: 20px 10px 0;
-    border-bottom: 1px solid var(--eb-border);
-}
-
-.chart-bar-col {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    height: 100%;
-    justify-content: flex-end;
-}
-
-.chart-bar-fill {
-    width: 100%;
-    max-width: 42px;
-    background: linear-gradient(180deg, var(--eb-secondary) 0%, var(--eb-primary) 100%);
-    border-radius: 6px 6px 0 0;
-    transition: height 0.4s ease;
-    position: relative;
-}
-
-.chart-bar-fill:hover {
-    background: var(--eb-accent);
-}
-
-.chart-bar-label {
-    font-size: 0.78rem;
-    color: var(--eb-muted);
-    margin-top: 8px;
-}
-
-/* Chế độ xem Lưới thẻ (Product Grid) trong eBazar Admin */
-.admin-product-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 20px;
-}
-
-/* Ma trận nhập biến thể kích cỡ giày 35-45 */
-.variant-matrix-row {
-    display: grid;
-    grid-template-columns: 1.2fr 0.9fr 0.8fr 0.8fr auto;
-    gap: 12px;
-    align-items: center;
-    margin-bottom: 10px;
-    background: var(--eb-bg);
-    padding: 10px 12px;
-    border-radius: 8px;
-    border: 1px solid var(--eb-border);
-}
-
-/* Định dạng mẫu hóa đơn eBazar khi in ấn */
-.invoice-box {
-    background: #FFFFFF;
-    border: 1px solid var(--eb-border);
-    border-radius: 14px;
-    padding: 36px;
-    max-width: 900px;
-    margin: 0 auto;
-}
-
-@media print {
-    .admin-sidebar,
-    .admin-topbar,
-    .no-print {
-        display: none !important;
-    }
-    .admin-content {
-        padding: 0 !important;
-    }
-    .invoice-box {
-        border: none !important;
-        box-shadow: none !important;
-        padding: 0 !important;
-    }
 }
