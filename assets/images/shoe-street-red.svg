@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgStreet" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#FDE2E3"/>
+    </linearGradient>
+    <linearGradient id="bodyRed" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C81018"/>
+      <stop offset="100%" stop-color="#ED1B23"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" rx="28" fill="url(#bgStreet)"/>
+  <ellipse cx="300" cy="445" rx="210" ry="20" fill="#ED1B23" opacity="0.12"/>
+  <!-- Đế giày -->
+  <path d="M88 388 L515 375 L510 426 L92 426 Z" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="3"/>
+  <path d="M92 420 L510 420 L508 432 L94 432 Z" fill="#2E3092"/>
+  <!-- Thân giày -->
+  <path d="M100 388 L115 255 Q165 250 205 280 L285 215 L355 245 Q425 305 505 322 Q522 345 512 375 L100 388 Z" fill="url(#bodyRed)"/>
+  <path d="M100 388 L230 385 L275 310 L195 310 L120 345 Z" fill="#FFFFFF"/>
+  <path d="M250 365 L325 280 L365 325 L405 285 L455 365 Z" fill="#2E3092"/>
+  <text x="135" y="370" fill="#2E3092" font-family="Arial, sans-serif" font-weight="900" font-style="italic" font-size="24">SHD</text>
+</svg>

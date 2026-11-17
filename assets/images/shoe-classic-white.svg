@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="100%" height="100%">
+  <rect width="600" height="600" rx="28" fill="#F1F5F9"/>
+  <ellipse cx="300" cy="445" rx="205" ry="20" fill="#2E3092" opacity="0.1"/>
+  <path d="M90 385 L512 380 L508 428 L92 428 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"/>
+  <path d="M100 385 L118 250 Q170 248 210 278 L285 225 L355 250 Q425 305 505 322 L510 380 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"/>
+  <path d="M205 365 L275 275 L320 328 L365 278 L430 365 Z" fill="#2E3092"/>
+  <text x="262" y="358" fill="#ED1B23" font-family="Arial, sans-serif" font-weight="900" font-style="italic" font-size="28">SHD</text>
+</svg>

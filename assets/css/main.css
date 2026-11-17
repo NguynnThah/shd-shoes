@@ -1,0 +1,944 @@
+/* =========================================================================
+   GIAO DIỆN CHÍNH TRANG KHÁCH HÀNG SHD SHOES (main.css)
+   Thiết kế theo bố cục ND Shoes & Bộ nhận diện thương hiệu logo SHD
+   Mã màu chủ đạo: #2E3092 (Xanh chàm núi) | #232DB0 (Xanh coban) | #ED1B23 (Đỏ SHD)
+   ========================================================================= */
+
+:root {
+    --shd-primary: #2E3092;
+    --shd-primary-dark: #1E2068;
+    --shd-secondary: #232DB0;
+    --shd-accent: #ED1B23;
+    --shd-accent-hover: #C81018;
+    --shd-bg: #FFFFFF;
+    --shd-surface: #F8F9FC;
+    --shd-tint-blue: #EEF0FA;
+    --shd-tint-red: #FDE2E3;
+    --shd-text: #0F172A;
+    --shd-muted: #475569;
+    --shd-border: #E2E8F0;
+    --shd-success: #10B981;
+    --shd-warning: #F59E0B;
+    --shd-radius: 12px;
+    --shd-shadow: 0 10px 30px -10px rgba(46, 48, 146, 0.08);
+    --shd-shadow-hover: 0 18px 36px -12px rgba(46, 48, 146, 0.16);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color: var(--shd-text);
+    background-color: var(--shd-bg);
+    line-height: 1.6;
+    font-variant-numeric: tabular-nums;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+.container {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* Nút bấm chuẩn thương hiệu SHD */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 22px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.btn-accent {
+    background-color: var(--shd-accent);
+    color: #FFFFFF;
+}
+
+.btn-accent:hover {
+    background-color: var(--shd-accent-hover);
+    transform: translateY(-1px);
+}
+
+.btn-primary {
+    background-color: var(--shd-primary);
+    color: #FFFFFF;
+}
+
+.btn-primary:hover {
+    background-color: var(--shd-primary-dark);
+    transform: translateY(-1px);
+}
+
+.btn-outline {
+    background-color: #FFFFFF;
+    color: var(--shd-primary);
+    border-color: var(--shd-primary);
+}
+
+.btn-outline:hover {
+    background-color: var(--shd-tint-blue);
+}
+
+.btn-sm {
+    padding: 7px 14px;
+    font-size: 0.85rem;
+}
+
+.btn-block {
+    width: 100%;
+}
+
+/* Nhãn trạng thái */
+.badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.badge-warning { background: #FEF3C7; color: #B45309; }
+.badge-info { background: #E0E7FF; color: #1D4ED8; }
+.badge-primary { background: var(--shd-tint-blue); color: var(--shd-primary); }
+.badge-success { background: #D1FAE5; color: #047857; }
+.badge-danger { background: var(--shd-tint-red); color: var(--shd-accent); }
+
+/* Thông báo Flash */
+.flash-banner {
+    padding: 14px 20px;
+    border-radius: 10px;
+    margin: 16px auto;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.flash-success { background: #D1FAE5; color: #065F46; border-left: 4px solid var(--shd-success); }
+.flash-warning { background: #FEF3C7; color: #92400E; border-left: 4px solid var(--shd-warning); }
+.flash-error { background: var(--shd-tint-red); color: #991B1B; border-left: 4px solid var(--shd-accent); }
+
+/* Thanh thông báo đầu trang (Topbar) */
+.topbar {
+    background-color: var(--shd-primary-dark);
+    color: #FFFFFF;
+    font-size: 0.85rem;
+    padding: 8px 0;
+}
+
+.topbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.topbar-links {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.topbar-links a:hover {
+    color: #FDE2E3;
+}
+
+/* Thanh đầu trang chính (Header bám dính) */
+.site-header {
+    background-color: #FFFFFF;
+    border-bottom: 1px solid var(--shd-border);
+    position: sticky;
+    top: 0;
+    z-index: 900;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+}
+
+.header-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 14px 0;
+}
+
+.brand-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.brand-logo img {
+    height: 48px;
+    width: auto;
+    object-fit: contain;
+}
+
+.header-search {
+    flex: 1;
+    max-width: 480px;
+    position: relative;
+}
+
+.header-search form {
+    display: flex;
+    border: 2px solid var(--shd-primary);
+    border-radius: 99px;
+    overflow: hidden;
+    background: var(--shd-surface);
+}
+
+.header-search input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 10px 18px;
+    font-size: 0.92rem;
+    outline: none;
+}
+
+.header-search button {
+    background: var(--shd-accent);
+    color: #FFFFFF;
+    border: none;
+    padding: 0 22px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.header-action-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--shd-text);
+    background: var(--shd-surface);
+    border: 1px solid var(--shd-border);
+    cursor: pointer;
+    position: relative;
+}
+
+.header-action-item:hover {
+    border-color: var(--shd-primary);
+    color: var(--shd-primary);
+}
+
+.cart-badge {
+    background: var(--shd-accent);
+    color: #FFFFFF;
+    font-size: 0.75rem;
+    font-weight: 700;
+    min-width: 22px;
+    height: 22px;
+    border-radius: 99px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 6px;
+}
+
+/* Thanh menu điều hướng ngang theo mẫu ND Shoes */
+.header-nav {
+    background: var(--shd-primary);
+    color: #FFFFFF;
+}
+
+.nav-list {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.nav-list li a {
+    display: block;
+    padding: 12px 18px;
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: #FFFFFF;
+    border-bottom: 3px solid transparent;
+}
+
+.nav-list li a:hover,
+.nav-list li a.active {
+    background: rgba(255, 255, 255, 0.1);
+    border-bottom-color: var(--shd-accent);
+}
+
+.mobile-menu-toggle {
+    display: none;
+    background: var(--shd-primary);
+    color: #FFFFFF;
+    border: none;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Khối Hero Banner trang chủ */
+.hero-section {
+    background: linear-gradient(125deg, #1E2068 0%, #2E3092 55%, #232DB0 100%);
+    color: #FFFFFF;
+    padding: 56px 0;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: center;
+    gap: 40px;
+}
+
+.hero-tag {
+    display: inline-block;
+    background: var(--shd-accent);
+    color: #FFFFFF;
+    padding: 6px 14px;
+    border-radius: 99px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+}
+
+.hero-content h1 {
+    font-size: 2.6rem;
+    line-height: 1.2;
+    margin-bottom: 18px;
+    font-weight: 800;
+}
+
+.hero-content p {
+    font-size: 1.05rem;
+    opacity: 0.92;
+    margin-bottom: 28px;
+    max-width: 540px;
+}
+
+.hero-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.hero-visual {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 24px;
+    padding: 24px;
+    text-align: center;
+}
+
+.hero-visual img {
+    max-height: 340px;
+    margin: 0 auto;
+    filter: drop-shadow(0 20px 25px rgba(0, 0, 0, 0.25));
+}
+
+/* 4 Cam kết vàng của SHD */
+.policy-strip {
+    padding: 32px 0;
+    background: var(--shd-surface);
+    border-bottom: 1px solid var(--shd-border);
+}
+
+.policy-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.policy-card {
+    background: #FFFFFF;
+    padding: 18px 20px;
+    border-radius: var(--shd-radius);
+    border: 1px solid var(--shd-border);
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    box-shadow: var(--shd-shadow);
+}
+
+.policy-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: var(--shd-tint-blue);
+    color: var(--shd-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.policy-card h3 {
+    font-size: 0.96rem;
+    margin-bottom: 4px;
+    color: var(--shd-primary);
+}
+
+.policy-card p {
+    font-size: 0.84rem;
+    color: var(--shd-muted);
+}
+
+/* Khối tiêu đề từng phần (Section Header) */
+.section-block {
+    padding: 48px 0;
+}
+
+.section-alt {
+    background-color: var(--shd-surface);
+}
+
+.section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 28px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--shd-border);
+}
+
+.section-title-wrap h2 {
+    font-size: 1.65rem;
+    color: var(--shd-primary);
+    font-weight: 800;
+    position: relative;
+}
+
+.section-title-wrap p {
+    color: var(--shd-muted);
+    font-size: 0.92rem;
+    margin-top: 4px;
+}
+
+/* Khối Flash Sale đếm ngược */
+.flash-sale-box {
+    background: linear-gradient(135deg, #2E3092 0%, #1E2068 100%);
+    border-radius: 18px;
+    padding: 28px;
+    color: #FFFFFF;
+    border: 2px solid var(--shd-accent);
+}
+
+.flash-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.countdown-boxes {
+    display: flex;
+    gap: 10px;
+}
+
+.cd-item {
+    background: var(--shd-accent);
+    color: #FFFFFF;
+    padding: 8px 12px;
+    border-radius: 8px;
+    text-align: center;
+    min-width: 60px;
+}
+
+.cd-item strong {
+    display: block;
+    font-size: 1.2rem;
+}
+
+.cd-item span {
+    font-size: 0.75rem;
+}
+
+/* Lưới sản phẩm và Thẻ sản phẩm (Product Card chuẩn ND Shoes) */
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+}
+
+.product-card {
+    background: #FFFFFF;
+    border: 1px solid var(--shd-border);
+    border-radius: var(--shd-radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.25s ease;
+    position: relative;
+    color: var(--shd-text);
+}
+
+.product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shd-shadow-hover);
+    border-color: var(--shd-secondary);
+}
+
+.product-thumb-wrap {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    background: var(--shd-surface);
+    overflow: hidden;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.product-thumb-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: transform 0.35s ease;
+}
+
+.product-card:hover .product-thumb-wrap img {
+    transform: scale(1.06);
+}
+
+.discount-tag {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: var(--shd-accent);
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 0.78rem;
+    padding: 4px 10px;
+    border-radius: 6px;
+    z-index: 2;
+}
+
+.new-tag {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: var(--shd-primary);
+    color: #FFFFFF;
+    font-weight: 600;
+    font-size: 0.75rem;
+    padding: 3px 9px;
+    border-radius: 6px;
+    z-index: 2;
+}
+
+.product-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.product-cat {
+    font-size: 0.78rem;
+    color: var(--shd-muted);
+    margin-bottom: 4px;
+}
+
+.product-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--shd-text);
+    margin-bottom: 8px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 3.1em;
+}
+
+.product-title:hover {
+    color: var(--shd-primary);
+}
+
+.product-price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-top: auto;
+    margin-bottom: 12px;
+}
+
+.price-current {
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: var(--shd-accent);
+}
+
+.price-old {
+    font-size: 0.88rem;
+    color: #94A3B8;
+    text-decoration: line-through;
+}
+
+.product-actions {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+}
+
+/* Trang danh sách sản phẩm có cột lọc bên trái */
+.catalog-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 28px;
+    align-items: start;
+}
+
+.filter-sidebar {
+    background: #FFFFFF;
+    border: 1px solid var(--shd-border);
+    border-radius: var(--shd-radius);
+    padding: 20px;
+    box-shadow: var(--shd-shadow);
+}
+
+.filter-group {
+    margin-bottom: 22px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--shd-border);
+}
+
+.filter-group:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.filter-group h3 {
+    font-size: 0.98rem;
+    color: var(--shd-primary);
+    margin-bottom: 12px;
+}
+
+.size-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+.size-pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 4px;
+    border: 1px solid var(--shd-border);
+    border-radius: 6px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    background: #FFFFFF;
+}
+
+.size-pill:hover,
+.size-pill.active {
+    background: var(--shd-primary);
+    color: #FFFFFF;
+    border-color: var(--shd-primary);
+}
+
+/* Trang chi tiết sản phẩm giày */
+.product-detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 36px;
+    background: #FFFFFF;
+    border: 1px solid var(--shd-border);
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: var(--shd-shadow);
+}
+
+.detail-gallery-main {
+    background: var(--shd-surface);
+    border-radius: 14px;
+    padding: 24px;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--shd-border);
+}
+
+.variant-selector-block {
+    margin: 20px 0;
+}
+
+.variant-label {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 700;
+    font-size: 0.92rem;
+    margin-bottom: 10px;
+}
+
+.variant-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.variant-btn {
+    padding: 10px 16px;
+    border: 2px solid var(--shd-border);
+    background: #FFFFFF;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.variant-btn:hover:not(:disabled) {
+    border-color: var(--shd-secondary);
+}
+
+.variant-btn.active {
+    border-color: var(--shd-accent);
+    background: var(--shd-tint-red);
+    color: var(--shd-accent);
+}
+
+.variant-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    text-decoration: line-through;
+}
+
+/* Bảng dữ liệu, Giỏ hàng và Thanh toán */
+.card-box {
+    background: #FFFFFF;
+    border: 1px solid var(--shd-border);
+    border-radius: var(--shd-radius);
+    padding: 24px;
+    box-shadow: var(--shd-shadow);
+}
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.shd-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.shd-table th,
+.shd-table td {
+    padding: 14px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--shd-border);
+    font-size: 0.92rem;
+}
+
+.shd-table th {
+    background: var(--shd-surface);
+    color: var(--shd-primary);
+    font-weight: 700;
+}
+
+/* Biểu mẫu nhập liệu (Forms) */
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 6px;
+    color: var(--shd-text);
+}
+
+.form-control {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.form-control:focus {
+    border-color: var(--shd-primary);
+    box-shadow: 0 0 0 3px rgba(46, 48, 146, 0.12);
+}
+
+/* Lớp phủ mờ & Ngăn kéo giỏ hàng an toàn (Không bao giờ gây đơ màn hình đen/xám) */
+.shd-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.shd-overlay.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.shd-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 100%;
+    max-width: 400px;
+    height: 100vh;
+    background: #FFFFFF;
+    z-index: 1010;
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    box-shadow: -10px 0 30px rgba(0, 0, 0, 0.15);
+}
+
+.shd-drawer.is-open {
+    transform: translateX(0);
+}
+
+.drawer-header {
+    padding: 18px 20px;
+    background: var(--shd-primary);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+}
+
+.drawer-footer {
+    padding: 18px 20px;
+    border-top: 1px solid var(--shd-border);
+    background: var(--shd-surface);
+}
+
+.shd-modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -46%);
+    width: calc(100% - 32px);
+    max-width: 680px;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: #FFFFFF;
+    border-radius: 16px;
+    z-index: 1020;
+    padding: 24px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+.shd-modal.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate(-50%, -50%);
+}
+
+/* Chân trang (Footer) */
+.site-footer {
+    background: var(--shd-primary);
+    color: #FFFFFF;
+    padding: 56px 0 24px;
+    margin-top: 60px;
+    border-top: 4px solid var(--shd-accent);
+}
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+    gap: 32px;
+    margin-bottom: 36px;
+}
+
+.footer-col h3 {
+    font-size: 1.05rem;
+    margin-bottom: 16px;
+    color: #FFFFFF;
+}
+
+.footer-col ul {
+    list-style: none;
+}
+
+.footer-col ul li {
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+    opacity: 0.88;
+}
+
+.footer-col ul li a:hover {
+    opacity: 1;
+    color: #FDE2E3;
+}
+
+.footer-bottom {
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    text-align: center;
+    font-size: 0.86rem;
+    opacity: 0.85;
+}

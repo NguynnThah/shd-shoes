@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgRun" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8F9FC"/>
+      <stop offset="100%" stop-color="#EEF0FA"/>
+    </linearGradient>
+    <linearGradient id="bodyBlue" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1E2068"/>
+      <stop offset="60%" stop-color="#2E3092"/>
+      <stop offset="100%" stop-color="#232DB0"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" rx="28" fill="url(#bgRun)"/>
+  <path d="M80 160 L210 60 L300 130 L410 35 L520 155" fill="none" stroke="#2E3092" stroke-width="3" opacity="0.12"/>
+  <ellipse cx="300" cy="445" rx="210" ry="22" fill="#2E3092" opacity="0.12"/>
+  <!-- Đế giày SHD Boost -->
+  <path d="M90 385 Q180 395 330 390 Q460 385 520 355 Q535 395 505 422 Q390 438 230 435 Q120 435 82 415 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"/>
+  <path d="M92 415 Q240 432 502 418 L495 430 Q240 442 98 426 Z" fill="#ED1B23"/>
+  <!-- Thân giày -->
+  <path d="M105 385 L125 245 Q155 240 195 275 Q240 280 295 210 L355 235 Q415 295 495 315 Q525 325 518 358 Q440 388 310 390 Q180 392 105 385 Z" fill="url(#bodyBlue)"/>
+  <!-- Điểm nhấn núi & sọc đỏ SHD -->
+  <path d="M185 365 L265 275 L305 325 L350 265 L415 365 Z" fill="#ED1B23" opacity="0.92"/>
+  <!-- Dây giày -->
+  <line x1="285" y1="230" x2="325" y2="245" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+  <line x1="310" y1="252" x2="350" y2="267" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+  <line x1="335" y1="274" x2="375" y2="289" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+  <text x="140" y="345" fill="#FFFFFF" font-family="Arial, sans-serif" font-weight="900" font-style="italic" font-size="26">SHD</text>
+</svg>

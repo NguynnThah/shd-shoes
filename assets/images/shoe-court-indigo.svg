@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="100%" height="100%">
+  <rect width="600" height="600" rx="28" fill="#EEF0FA"/>
+  <ellipse cx="300" cy="450" rx="215" ry="22" fill="#1E2068" opacity="0.15"/>
+  <!-- Đế giày bóng rổ -->
+  <path d="M85 390 Q290 400 515 375 L508 432 Q295 445 92 428 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"/>
+  <path d="M140 412 L260 412 L250 432 L135 432 Z" fill="#ED1B23"/>
+  <!-- Cổ cao bóng rổ -->
+  <path d="M100 390 L110 190 L225 175 L265 225 L340 235 Q420 305 505 325 Q525 350 512 378 Z" fill="#232DB0"/>
+  <path d="M110 225 L235 215 L255 265 L105 280 Z" fill="#ED1B23"/>
+  <path d="M210 375 L295 270 L345 330 L390 280 L455 375 Z" fill="#1E2068"/>
+  <text x="135" y="258" fill="#FFFFFF" font-family="Arial, sans-serif" font-weight="900" font-style="italic" font-size="24">SHD COURT</text>
+</svg>

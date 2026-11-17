@@ -1,0 +1,24 @@
+# Bật bộ máy viết lại đường dẫn của Apache
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Chặn truy cập trực tiếp vào các tệp cấu hình nhạy cảm và thư mục kỹ năng
+    RewriteRule ^(\.env|\.git|\.agents|database/.*\.sql|.*\.md)$ - [F,L,NC]
+</IfModule>
+
+# Bảo vệ tệp .env và tệp cấu hình khỏi truy cập trái phép từ trình duyệt
+<FilesMatch "^(\.env|\.htaccess|shd_shoes\.sql|.*\.md)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Tắt hiển thị danh sách tệp trong thư mục khi không có index
+Options -Indexes
+
+# Thiết lập bảng mã mặc định là UTF-8 cho tiếng Việt
+AddDefaultCharset UTF-8

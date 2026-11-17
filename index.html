@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHD Shoes - Giày Sneaker Thể Thao &amp; Thời Trang Chính Hãng</title>
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body>
+    <!-- Thanh thông báo đầu trang -->
+    <div class="topbar">
+        <div class="container topbar-inner">
+            <div>Miễn phí vận chuyển toàn quốc cho đơn từ 500.000₫ | Hỗ trợ đổi cỡ giày trong 30 ngày</div>
+            <div class="topbar-links">
+                <span>Hotline: <strong>1900 6868</strong></span>
+                <a href="javascript:void(0)" onclick="SHDClientApp.openOrderTrackingModal()">Tra cứu đơn hàng</a>
+                <a href="admin.html" style="color:#FDE2E3; font-weight:700;">Quản trị viên (Admin eBazar)</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thanh đầu trang chính theo bố cục ND Shoes -->
+    <header class="site-header">
+        <div class="container header-main">
+            <a href="index.html" class="brand-logo" title="Trang chủ SHD Shoes">
+                <img src="assets/brand/shd-logo.png" alt="Logo thương hiệu giày SHD">
+            </a>
+
+            <div class="header-search">
+                <form id="clientSearchForm" onsubmit="return false;">
+                    <input type="text" id="clientSearchInput" placeholder="Tìm mẫu giày thể thao, thời trang, màu sắc...">
+                    <button type="submit">Tìm kiếm</button>
+                </form>
+            </div>
+
+            <div class="header-actions">
+                <button type="button" class="header-action-item" onclick="SHDClientApp.openSizeGuideModal()">
+                    <span class="action-text">Bảng cỡ chân</span>
+                </button>
+
+                <button type="button" class="header-action-item" onclick="SHDClientApp.openCartDrawer()">
+                    <span class="action-text">Giỏ hàng</span>
+                    <span class="cart-badge" id="clientCartCount">0</span>
+                </button>
+
+                <button type="button" class="mobile-menu-toggle" id="shdMobileMenuBtn">
+                    Menu
+                </button>
+            </div>
+        </div>
+
+        <!-- Thanh menu điều hướng ngang -->
+        <nav class="header-nav" id="shdHeaderNav">
+            <div class="container">
+                <ul class="nav-list" id="clientTopNav">
+                    <li><a href="#top" class="active" data-style-filter="">Trang chủ</a></li>
+                    <li><a href="#catalogSection" data-style-filter="all">Tất cả mẫu giày</a></li>
+                    <li><a href="#catalogSection" data-style-filter="Thể thao">Sneaker Thể thao</a></li>
+                    <li><a href="#catalogSection" data-style-filter="Thời trang">Sneaker Thời trang</a></li>
+                    <li><a href="javascript:void(0)" onclick="SHDClientApp.openSizeGuideModal()">Hướng dẫn chọn size</a></li>
+                    <li><a href="javascript:void(0)" onclick="SHDClientApp.openOrderTrackingModal()">Kiểm tra đơn hàng</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Khối Hero Banner nổi bật -->
+    <section class="hero-section" id="top">
+        <div class="container hero-grid">
+            <div class="hero-content">
+                <span class="hero-tag">BỘ SƯU TẬP SNEAKER SHD MỚI NHẤT</span>
+                <h1>Bước chân êm ái, phong cách bứt phá cùng SHD Shoes</h1>
+                <p>
+                    Thiết kế trẻ trung tôn dáng bàn chân Việt với hai dòng Sneaker Thể thao năng động và Sneaker Thời trang thanh lịch, đầy đủ kích cỡ từ 36 đến 44.
+                </p>
+                <div class="hero-buttons">
+                    <a href="#catalogSection" class="btn btn-accent">Xem các mẫu giày ngay</a>
+                    <button type="button" class="btn btn-outline" onclick="SHDClientApp.openSizeGuideModal()">Cách chọn cỡ giày vừa chân</button>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <img src="assets/images/shoe-run-blue.svg" id="heroFeaturedShoeImg" alt="Giày Sneaker SHD">
+            </div>
+        </div>
+    </section>
+
+    <!-- 4 Cam kết dịch vụ dành cho khách hàng -->
+    <section class="policy-strip">
+        <div class="container policy-grid">
+            <div class="policy-card">
+                <div class="policy-icon">01</div>
+                <div>
+                    <h3>Giao hàng nhanh toàn quốc</h3>
+                    <p>Miễn phí vận chuyển cho mọi đơn hàng từ 500.000₫ trở lên.</p>
+                </div>
+            </div>
+            <div class="policy-card">
+                <div class="policy-icon">02</div>
+                <div>
+                    <h3>Hỗ trợ đổi size 30 ngày</h3>
+                    <p>Đổi kích cỡ từ 36 đến 44 dễ dàng nếu mang chưa vừa chân.</p>
+                </div>
+            </div>
+            <div class="policy-card">
+                <div class="policy-icon">03</div>
+                <div>
+                    <h3>Êm nhẹ &amp; Bền bỉ</h3>
+                    <p>Bề mặt da dễ vệ sinh kết hợp đế đàn hồi nâng đỡ bàn chân.</p>
+                </div>
+            </div>
+            <div class="policy-card">
+                <div class="policy-icon">04</div>
+                <div>
+                    <h3>Kiểm tra trước khi nhận</h3>
+                    <p>Mở hộp xem đúng mẫu giày và thử vừa cỡ chân rồi mới thanh toán.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Khu vực trưng bày & Lọc mẫu giày cho Khách hàng -->
+    <section class="section-block" id="catalogSection">
+        <div class="container">
+            <div class="section-header">
+                <div class="section-title-wrap">
+                    <h2>Khám phá các mẫu giày Sneaker SHD</h2>
+                    <p id="catalogResultSummary">Chọn mẫu giày, màu sắc và kích cỡ chân phù hợp với bạn</p>
+                </div>
+
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <label style="font-size:0.9rem; font-weight:600;">Sắp xếp:</label>
+                    <select id="clientSortSelect" class="form-control" style="width:auto;">
+                        <option value="featured">Nổi bật nhất</option>
+                        <option value="price_asc">Giá từ thấp đến cao</option>
+                        <option value="price_desc">Giá từ cao xuống thấp</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="catalog-layout">
+                <!-- Cột lọc đơn giản, thân thiện cho người mua -->
+                <aside class="filter-sidebar">
+                    <div class="filter-group">
+                        <h3>Phong cách giày</h3>
+                        <div style="display:flex; flex-direction:column; gap:8px; font-size:0.92rem;" id="filterStyleGroup">
+                            <label style="cursor:pointer;"><input type="radio" name="styleFilter" value="" checked> Tất cả phong cách</label>
+                            <label style="cursor:pointer;"><input type="radio" name="styleFilter" value="Thể thao"> Sneaker Thể thao</label>
+                            <label style="cursor:pointer;"><input type="radio" name="styleFilter" value="Thời trang"> Sneaker Thời trang</label>
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <h3>Chọn cỡ giày của bạn (Size)</h3>
+                        <div class="size-filter-grid" id="filterSizeGrid">
+                            <!-- Nạp tự động từ 36 đến 44 -->
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <h3>Màu sắc yêu thích</h3>
+                        <select id="filterColorSelect" class="form-control">
+                            <option value="">Tất cả màu sắc</option>
+                            <option value="Gold">Vàng Gold</option>
+                            <option value="Mint">Xanh Mint</option>
+                            <option value="Purple">Tím Pastel</option>
+                            <option value="Silver">Bạc Ánh Kim</option>
+                            <option value="Blue">Xanh Dương</option>
+                            <option value="Green">Xanh Lá</option>
+                            <option value="White">Trắng Tinh Khiết</option>
+                            <option value="Black">Đen Cá Tính</option>
+                        </select>
+                    </div>
+
+                    <button type="button" class="btn btn-outline btn-block btn-sm" onclick="SHDClientApp.resetFilters()">
+                        Xem lại tất cả mẫu giày
+                    </button>
+                </aside>
+
+                <!-- Lưới hiển thị các mẫu giày cho khách -->
+                <div>
+                    <div class="product-grid" id="clientProductGrid" style="grid-template-columns: repeat(3, 1fr);"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Lớp phủ dùng chung an toàn tuyệt đối (Không gây lỗi đen/xám màn hình) -->
+    <div class="shd-overlay" id="shdGlobalOverlay"></div>
+
+    <!-- Cửa sổ xem chi tiết mẫu giày & Chọn size mua hàng -->
+    <div class="shd-modal" id="clientProductModal" style="max-width:760px;">
+        <div id="clientProductModalBody"></div>
+    </div>
+
+    <!-- Ngăn kéo giỏ hàng trượt ngang & Đặt hàng nhanh -->
+    <aside class="shd-drawer" id="shdCartDrawer" aria-label="Giỏ hàng của bạn">
+        <div class="drawer-header">
+            <strong id="drawerCartTitle">Giỏ hàng của bạn</strong>
+            <button type="button" class="btn btn-sm btn-accent" onclick="SHDClientApp.closeAllModals()">Đóng</button>
+        </div>
+        <div class="drawer-body" id="drawerCartBody"></div>
+        <div class="drawer-footer" id="drawerCartFooter"></div>
+    </aside>
+
+    <!-- Cửa sổ bảng hướng dẫn đo chân chọn size -->
+    <div class="shd-modal" id="shdSizeGuideModal">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom:1px solid var(--shd-border); padding-bottom:12px;">
+            <h3 style="color:var(--shd-primary);">Bảng chọn cỡ giày chuẩn SHD (Size 36 – 44)</h3>
+            <button type="button" class="btn btn-sm btn-accent" onclick="SHDClientApp.closeAllModals()">Đóng</button>
+        </div>
+        <p style="font-size:0.9rem; color:var(--shd-muted); margin-bottom:14px;">Bạn chỉ cần đo chiều dài bàn chân từ gót đến ngón dài nhất (cm) để chọn cỡ giày vừa vặn:</p>
+        <div class="table-responsive">
+            <table class="shd-table">
+                <thead>
+                    <tr>
+                        <th>Cỡ giày (Size)</th>
+                        <th>Chiều dài bàn chân</th>
+                        <th>Gợi ý phù hợp</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Size 36 – 37</strong></td><td>22.5 cm – 23.5 cm</td><td>Cỡ chân nữ phổ biến</td></tr>
+                    <tr><td><strong>Size 38 – 39</strong></td><td>24.0 cm – 24.5 cm</td><td>Cỡ chân nữ lớn / Nam chân thon</td></tr>
+                    <tr><td><strong>Size 40 – 41</strong></td><td>25.0 cm – 26.0 cm</td><td>Cỡ chân nam tiêu chuẩn</td></tr>
+                    <tr><td><strong>Size 42 – 43</strong></td><td>26.5 cm – 27.5 cm</td><td>Cỡ chân nam thể thao</td></tr>
+                    <tr><td><strong>Size 44</strong></td><td>28.0 cm – 28.5 cm</td><td>Cỡ chân nam lớn</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Cửa sổ tra cứu đơn hàng -->
+    <div class="shd-modal" id="clientOrderTrackingModal">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom:1px solid var(--shd-border); padding-bottom:12px;">
+            <h3 style="color:var(--shd-primary);">Tra cứu đơn đặt giày SHD</h3>
+            <button type="button" class="btn btn-sm btn-accent" onclick="SHDClientApp.closeAllModals()">Đóng</button>
+        </div>
+        <div style="display:flex; gap:10px; margin-bottom:16px;">
+            <input type="text" id="trackingInput" class="form-control" placeholder="Nhập mã đơn hàng hoặc số điện thoại (VD: SHD-261101)">
+            <button type="button" class="btn btn-accent" onclick="SHDClientApp.searchOrder()">Tra cứu</button>
+        </div>
+        <div id="trackingResultBox"></div>
+    </div>
+
+    <!-- Chân trang -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <div style="background:#FFFFFF; display:inline-block; padding:8px 14px; border-radius:10px; margin-bottom:16px;">
+                        <img src="assets/brand/shd-logo.png" alt="Logo SHD" style="height:42px; width:auto;">
+                    </div>
+                    <p style="font-size:0.9rem; opacity:0.9; margin-bottom:12px;">
+                        SHD Shoes - Thương hiệu giày Sneaker Thể thao &amp; Thời trang trẻ trung, êm ái trên từng bước đi.
+                    </p>
+                    <p style="font-size:0.88rem;">Hotline: <strong>1900 6868</strong> | Email: cskh@shdshoes.vn</p>
+                </div>
+
+                <div class="footer-col">
+                    <h3>Dòng sản phẩm chính</h3>
+                    <ul>
+                        <li><a href="#catalogSection" onclick="SHDClientApp.setStyleFilter('Thể thao')">Giày Sneaker Thể thao</a></li>
+                        <li><a href="#catalogSection" onclick="SHDClientApp.setStyleFilter('Thời trang')">Giày Sneaker Thời trang</a></li>
+                        <li><a href="javascript:void(0)" onclick="SHDClientApp.openSizeGuideModal()">Bảng chọn size 36 – 44</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h3>Hỗ trợ khách hàng</h3>
+                    <ul>
+                        <li><a href="javascript:void(0)" onclick="SHDClientApp.openOrderTrackingModal()">Kiểm tra đơn đặt hàng</a></li>
+                        <li><a href="javascript:void(0)" onclick="SHDClientApp.openSizeGuideModal()">Chính sách đổi cỡ giày 30 ngày</a></li>
+                        <li><a href="admin.html">Dành cho người quản lý (Admin)</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h3>Mua sắm trực tuyến</h3>
+                    <p style="font-size:0.88rem; opacity:0.9; margin-bottom:14px;">
+                        Chọn mẫu giày yêu thích, bấm chọn size vừa chân và đặt giao tận nhà nhanh chóng.
+                    </p>
+                    <a href="#catalogSection" class="btn btn-accent">Chọn giày ngay</a>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                &copy; 2026 Bản quyền thuộc về thương hiệu giày SHD Shoes.
+            </div>
+        </div>
+    </footer>
+
+    <script src="assets/js/shd-store-data.js"></script>
+    <script src="assets/js/storefront-app.js"></script>
+</body>
+</html>

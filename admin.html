@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHD Admin (eBazar) - Quản Trị Danh Mục &amp; Kiểm Kho 21 Mẫu Giày (333 Đôi)</title>
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/admin.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body class="admin-body">
+    <div class="admin-wrapper">
+        <!-- Thanh điều hướng dọc bên trái chuẩn eBazar -->
+        <aside class="admin-sidebar" id="shdAdminSidebar">
+            <div class="admin-sidebar-brand">
+                <img src="assets/brand/shd-logo.png" alt="Logo SHD">
+                <span>SHD eBazar</span>
+            </div>
+
+            <ul class="admin-nav" id="adminSidebarNav">
+                <li class="admin-nav-label">1. Ghi chú &amp; Tổng quan</li>
+                <li>
+                    <a href="javascript:void(0)" class="active" data-admin-tab="tabNotes">
+                        <span>Ghi chú danh mục &amp; Mã</span>
+                    </a>
+                </li>
+
+                <li class="admin-nav-label">2. Quản lý tồn kho (333 đôi)</li>
+                <li>
+                    <a href="javascript:void(0)" data-admin-tab="tabInventory">
+                        <span>Danh mục giày | Tồn kho</span>
+                    </a>
+                </li>
+
+                <li class="admin-nav-label">3. Đối chiếu &amp; Kiểm hàng</li>
+                <li>
+                    <a href="javascript:void(0)" data-admin-tab="tabPhotoCheck">
+                        <span>Ảnh đối chiếu (21 mẫu)</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="javascript:void(0)" data-admin-tab="tabSoleCheck">
+                        <span>Mẫu đế (4 mã khuôn)</span>
+                    </a>
+                </li>
+
+                <li class="admin-nav-label">4. Vận hành bán hàng</li>
+                <li>
+                    <a href="javascript:void(0)" data-admin-tab="tabOrders">
+                        <span>Đơn đặt hàng &amp; Hóa đơn</span>
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Vùng nội dung chính bên phải -->
+        <div class="admin-main">
+            <header class="admin-topbar">
+                <div style="display:flex; align-items:center; gap:14px;">
+                    <button type="button" class="btn btn-sm btn-outline" id="shdAdminToggleBtn">Menu</button>
+                    <strong style="color:var(--shd-primary); font-size:1.02rem;">Hệ thống Quản trị &amp; Kiểm kho SHD Shoes (eBazar Admin)</strong>
+                </div>
+
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-sm btn-outline" onclick="SHDAdminApp.resetOriginalData()" title="Khôi phục đúng 21 mẫu / 333 đôi gốc">
+                        Khôi phục kho gốc (333 đôi)
+                    </button>
+                    <a href="index.html" class="btn btn-sm btn-accent">Xem giao diện Khách hàng</a>
+                </div>
+            </header>
+
+            <main class="admin-content">
+                <!-- 4 Thẻ chỉ số KPI tổng quan thực tế từ kho -->
+                <div class="kpi-grid" id="adminKpiSummary"></div>
+
+                <!-- TAB 1: GHI CHÚ DANH MỤC (Chất liệu · mã đế · hướng dẫn kiểm hàng) -->
+                <section id="tabNotes" class="admin-tab-panel">
+                    <div class="admin-page-header">
+                        <div>
+                            <h1>GHI CHÚ DANH MỤC</h1>
+                            <p style="color:var(--eb-muted);">Chất liệu · mã đế · hướng dẫn kiểm hàng (Dữ liệu nội bộ chuẩn của SHD)</p>
+                        </div>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="SHDAdminApp.switchTab('tabInventory')">
+                            Mở bảng Tồn kho 21 mẫu &rarr;
+                        </button>
+                    </div>
+
+                    <div class="dashboard-row" style="grid-template-columns: 1fr 1.2fr;">
+                        <div class="card-box">
+                            <h3 style="color:var(--eb-primary); margin-bottom:14px;">1. Quy tắc cấu trúc danh mục &amp; sản phẩm</h3>
+                            <div class="table-responsive">
+                                <table class="shd-table" id="tableCatalogNotes"></table>
+                            </div>
+                        </div>
+
+                        <div style="display:flex; flex-direction:column; gap:20px;">
+                            <div class="card-box">
+                                <h3 style="color:var(--eb-primary); margin-bottom:12px;">2. Bảng mã chất liệu (4 chất liệu)</h3>
+                                <div class="table-responsive">
+                                    <table class="shd-table" id="tableMaterialCodes"></table>
+                                </div>
+                            </div>
+
+                            <div class="card-box">
+                                <h3 style="color:var(--eb-primary); margin-bottom:12px;">3. Bảng mã đế (4 mã đế)</h3>
+                                <div class="table-responsive">
+                                    <table class="shd-table" id="tableSoleCodes"></table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-box">
+                        <h3 style="color:var(--eb-primary); margin-bottom:12px;">4. Quy trình &amp; Hướng dẫn khi kiểm hàng</h3>
+                        <div class="table-responsive">
+                            <table class="shd-table" id="tableInspectionRules"></table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 2: DANH MỤC GIÀY | TỒN KHO (Sneaker · 21 mẫu · 333 đôi) -->
+                <section id="tabInventory" class="admin-tab-panel" style="display:none;">
+                    <div class="admin-page-header">
+                        <div>
+                            <h1>DANH MỤC GIÀY | TỒN KHO</h1>
+                            <p style="color:var(--eb-muted);" id="inventorySubTitle">Sneaker · 21 mẫu · 333 đôi (Size 36–44)</p>
+                        </div>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-accent btn-sm" onclick="SHDAdminApp.openAddProductModal()">
+                                + Thêm mẫu giày mới
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Thanh tóm tắt danh mục / tồn kho chuẩn sheet -->
+                    <div class="card-box" style="margin-bottom:20px; padding:14px 20px; background:var(--shd-tint-blue);">
+                        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; font-size:0.92rem; font-weight:700; color:var(--eb-primary);" id="inventorySummaryStrip"></div>
+                    </div>
+
+                    <!-- Thanh công cụ lọc nhanh trong Admin -->
+                    <div class="card-box" style="margin-bottom:20px; padding:16px 20px;">
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:12px;">
+                            <input type="text" id="admFilterKeyword" class="form-control" placeholder="Tìm theo tên mã giày...">
+                            <select id="admFilterMaterial" class="form-control">
+                                <option value="">Tất cả chất liệu (4 mã)</option>
+                                <option value="PUG">PUG - PU Gloss (PU bóng)</option>
+                                <option value="PUT">PUT - PU Textured (PU vân)</option>
+                                <option value="PUS">PUS - PU Shimmer (Kim tuyến)</option>
+                                <option value="PVC">PVC - Nhựa PVC</option>
+                            </select>
+                            <select id="admFilterSole" class="form-control">
+                                <option value="">Tất cả mã đế (4 mã)</option>
+                                <option value="MN">MN - Đế trắng nguyên khối</option>
+                                <option value="DG">DG - Đế ghép khuôn DG</option>
+                                <option value="CL">CL - Đế ghép khuôn CL</option>
+                                <option value="LW">LW - Đế thấp thời trang</option>
+                            </select>
+                            <select id="admFilterStyle" class="form-control">
+                                <option value="">Tất cả phong cách</option>
+                                <option value="Thể thao">Thể thao</option>
+                                <option value="Thời trang">Thời trang</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Bảng ma trận tồn kho từng size 36-44 -->
+                    <div class="card-box">
+                        <div class="table-responsive">
+                            <table class="shd-table" id="tableInventoryMatrix"></table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 3: ẢNH ĐỐI CHIẾU | 21 SẢN PHẨM -->
+                <section id="tabPhotoCheck" class="admin-tab-panel" style="display:none;">
+                    <div class="admin-page-header">
+                        <div>
+                            <h1>ẢNH ĐỐI CHIẾU | 21 SẢN PHẨM</h1>
+                            <p style="color:var(--eb-muted);">Hình sản phẩm thực tế, tra theo tên giày · Kiểm tra màu thân, màu đế và đánh dấu kiểm hàng</p>
+                        </div>
+                    </div>
+
+                    <div class="card-box">
+                        <div class="table-responsive">
+                            <table class="shd-table" id="tablePhotoReference"></table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 4: MẪU ĐẾ | 4 MÃ -->
+                <section id="tabSoleCheck" class="admin-tab-panel" style="display:none;">
+                    <div class="admin-page-header">
+                        <div>
+                            <h1>MẪU ĐẾ | 4 MÃ</h1>
+                            <p style="color:var(--eb-muted);">Đối chiếu khuôn đế theo ảnh thực tế (MN / DG / CL / LW)</p>
+                        </div>
+                    </div>
+
+                    <div class="card-box">
+                        <div class="table-responsive">
+                            <table class="shd-table" id="tableSoleMoldReference"></table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 5: QUẢN LÝ ĐƠN HÀNG & HÓA ĐƠN -->
+                <section id="tabOrders" class="admin-tab-panel" style="display:none;">
+                    <div class="admin-page-header">
+                        <div>
+                            <h1>Quản lý đơn đặt hàng từ khách</h1>
+                            <p style="color:var(--eb-muted);">Theo dõi đơn hàng khách đặt từ giao diện bán hàng và in phiếu xuất kho</p>
+                        </div>
+                    </div>
+
+                    <div class="card-box">
+                        <div class="table-responsive">
+                            <table class="shd-table" id="tableAdminOrders"></table>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <footer style="padding:18px 28px; border-top:1px solid var(--eb-border); background:#FFFFFF; font-size:0.86rem; color:var(--eb-muted); text-align:center;" class="no-print">
+                &copy; 2026 Hệ thống quản trị thương mại điện tử &amp; kiểm kho SHD Shoes (eBazar Admin).
+            </footer>
+        </div>
+    </div>
+
+    <!-- Lớp phủ và Cửa sổ chỉnh sửa tồn kho từng size 36-44 -->
+    <div class="shd-overlay" id="adminGlobalOverlay"></div>
+
+    <div class="shd-modal" id="adminEditModal" style="max-width:740px;">
+        <div id="adminEditModalBody"></div>
+    </div>
+
+    <script src="assets/js/shd-store-data.js"></script>
+    <script src="assets/js/ebazar-admin-app.js"></script>
+</body>
+</html>

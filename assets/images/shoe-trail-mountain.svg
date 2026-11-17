@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="100%" height="100%">
+  <rect width="600" height="600" rx="28" fill="#F1F5F9"/>
+  <ellipse cx="300" cy="450" rx="215" ry="22" fill="#0F172A" opacity="0.15"/>
+  <!-- Đế gai leo núi -->
+  <path d="M85 385 L515 375 L510 425 L470 425 L460 412 L430 425 L390 425 L380 412 L350 425 L290 425 L280 412 L250 425 L190 425 L180 412 L150 425 L90 425 Z" fill="#1E2068"/>
+  <!-- Thân giày leo núi -->
+  <path d="M95 385 L115 220 L235 210 L295 230 Q395 295 500 315 Q522 342 512 375 Z" fill="#2E3092"/>
+  <path d="M165 375 L255 255 L315 320 L365 265 L445 375 Z" fill="#ED1B23"/>
+  <text x="135" y="345" fill="#FFFFFF" font-family="Arial, sans-serif" font-weight="900" font-style="italic" font-size="24">SHD TRAIL</text>
+</svg>
