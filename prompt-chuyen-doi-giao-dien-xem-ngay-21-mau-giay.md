@@ -68,7 +68,7 @@ I. RÀNG BUỘC PHÂN TÁCH THÔNG TIN HIỂN THỊ (KHÁCH HÀNG VS QUẢN TR�
        17. `PVC DG White Orange Blue Gray` | Thể thao | PVC | DG | White | Orange | Blue Gray | 42:3, 43:3, 44:5 | Tổng: 11
        18. `PVC DG White Turquoise Black` | Thể thao | PVC | DG | White | Turquoise | Black | 36:7, 37:3, 38:2, 39:2, 41:6 | Tổng: 20
        19. `PUT LW Black White` | Thời trang | PUT | LW | Black | White | (trống) | 40:4, 41:8, 42:4, 43:4 | Tổng: 20 | Ghi chú: Đế thấp
-       20. `PUT LW Blue White` | Thời trang | PUT | LW | Blue | White | (trống) | 37:5, 38:8 | Tổng: 13 | Ghi chú: Đế thấp
+       20. `PUT LW Blue White` | Thời trang | PUT | LW | Blue | White | (trống) | 36:5, 37:8 | Tổng: 13 | Ghi chú: Đế thấp
        21. `PUT LW White White` | Thời trang | PUT | LW | White | White | (trống) | 40:4, 41:4, 42:5, 43:4 | Tổng: 17 | Ghi chú: Đế thấp
        * Hàng TỔNG CỘNG theo từng size: `36: 25` | `37: 75` | `38: 42` | `39: 63` | `40: 24` | `41: 35` | `42: 24` | `43: 33` | `44: 12` | Tổng = `333 đôi`.
    - Trong Admin cho phép kiểm hàng, tích dấu đã kiểm, cập nhật số lượng tồn kho từng size, tải ảnh đối chiếu thực tế và tự động đồng bộ các size còn hàng sang trang khách hàng.

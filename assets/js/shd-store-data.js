@@ -461,7 +461,7 @@
             bodyColor: 'Blue',
             mainSole: 'White',
             subSole: '',
-            sizes: { 36: 0, 37: 5, 38: 8, 39: 0, 40: 0, 41: 0, 42: 0, 43: 0, 44: 0 },
+            sizes: { 36: 5, 37: 8, 38: 0, 39: 0, 40: 0, 41: 0, 42: 0, 43: 0, 44: 0 },
             note: 'Đế thấp',
             price: 620000,
             originalPrice: 790000,

@@ -75,7 +75,7 @@ Tài liệu này định nghĩa quy tắc phân tách thông tin hiển thị gi
 | 17 | Giày | Sneaker | Thể thao | `PVC DG White Orange Blue Gray` | PVC | DG | White | Orange | Blue Gray | | | | | | | 3 | 3 | 5 | **11** | |
 | 18 | Giày | Sneaker | Thể thao | `PVC DG White Turquoise Black` | PVC | DG | White | Turquoise | Black | 7 | 3 | 2 | 2 | | 6 | | | | **20** | |
 | 19 | Giày | Sneaker | Thời trang | `PUT LW Black White` | PUT | LW | Black | White | | | | | | 4 | 8 | 4 | 4 | | **20** | Đế thấp |
-| 20 | Giày | Sneaker | Thời trang | `PUT LW Blue White` | PUT | LW | Blue | White | | | 5 | 8 | | | | | | | **13** | Đế thấp |
+| 20 | Giày | Sneaker | Thời trang | `PUT LW Blue White` | PUT | LW | Blue | White | | 5 | 8 | | | | | | | | **13** | Đế thấp |
 | 21 | Giày | Sneaker | Thời trang | `PUT LW White White` | PUT | LW | White | White | | | | | | 4 | 4 | 5 | 4 | | **17** | Đế thấp |
 | **TỔNG** | | | | **TỔNG CỘNG THEO TỪNG SIZE** | | | | | | **25** | **75** | **42** | **63** | **24** | **35** | **24** | **33** | **12** | **333** | |
 
