@@ -3,9 +3,10 @@
  * Hiển thị chính xác 100% các bảng:
  * 1. GHI CHÚ DANH MỤC (4 chất liệu PUG/PUT/PUS/PVC, 4 mã đế MN/DG/CL/LW, hướng dẫn kiểm hàng)
  * 2. DANH MỤC GIÀY | TỒN KHO (21 mẫu x Size 36–44 = 333 đôi)
- * 3. ẢNH ĐỐI CHIẾU | 21 SẢN PHẨM
- * 4. MẪU ĐẾ | 4 MÃ
- * 5. Quản lý đơn đặt hàng & In hóa đơn
+ * 3. CẬP NHẬT HÌNH ẢNH WEB (Ảnh tiêu đề Hero Banner, 4 ảnh Bộ sưu tập & Album nhiều ảnh cho từng sản phẩm)
+ * 4. ẢNH ĐỐI CHIẾU | 21 SẢN PHẨM
+ * 5. MẪU ĐẾ | 4 MÃ
+ * 6. Quản lý đơn đặt hàng & In hóa đơn
  */
 
 (function (window, document) {
@@ -17,6 +18,9 @@
         sole: '',
         style: ''
     };
+
+    // Danh sách nhiều ảnh tạm thời đang chỉnh sửa trong cửa sổ Thêm/Sửa sản phẩm
+    let modalGalleryDraft = [];
 
     function escapeHtml(str) {
         return String(str || '')
@@ -65,7 +69,7 @@
                     <span>Số lượng mẫu hiện có</span>
                     <strong>${products.length} sản phẩm</strong>
                 </div>
-                <div class="kpi-icon kpi-blue">21</div>
+                <div class="kpi-icon kpi-blue">${products.length}</div>
             </div>
             <div class="kpi-card">
                 <div class="kpi-info">
@@ -230,7 +234,8 @@
 
         const rowsHtml = filtered.map(function (p, idx) {
             const rowTotal = window.SHDStore.getProductTotalStock(p);
-            const imgUri = window.SHDStore.renderShoeSvgDataUri(p);
+            const gallery = window.SHDStore.getProductGallery ? window.SHDStore.getProductGallery(p) : [window.SHDStore.renderShoeSvgDataUri(p)];
+            const imgUri = gallery[0];
             let sizeCells = '';
             for (let sz = 36; sz <= 44; sz++) {
                 const qty = Number((p.sizes && p.sizes[sz]) || 0);
@@ -253,8 +258,9 @@
                     <td style="text-align:center; font-weight:800; color:var(--eb-accent); background:#FFF5F5;">${rowTotal}</td>
                     <td>
                         <div style="display:flex; align-items:center; gap:6px;">
-                            <img src="${imgUri}" alt="${escapeHtml(p.name)}" style="width:42px; height:36px; object-fit:contain; border-radius:6px; border:1px solid var(--eb-border);">
-                            <button type="button" class="btn btn-sm btn-outline" onclick="SHDAdminApp.openEditProductModal(${p.id})">Sửa size</button>
+                            <img src="${imgUri}" alt="${escapeHtml(p.name)}" style="width:42px; height:36px; object-fit:cover; border-radius:6px; border:1px solid var(--eb-border);">
+                            <span class="badge badge-info" title="Số ảnh hiện có">${gallery.length} ảnh</span>
+                            <button type="button" class="btn btn-sm btn-outline" onclick="SHDAdminApp.openEditProductModal(${p.id})">Sửa size &amp; Ảnh</button>
                         </div>
                     </td>
                 </tr>
@@ -304,6 +310,160 @@
         `;
     }
 
+    /**
+     * Render Tab Quản lý & Cập nhật Hình ảnh Website (Ảnh tiêu đề Hero + 4 Banner + Album nhiều ảnh từng sản phẩm)
+     */
+    function renderSiteImagesTab() {
+        const bannerTable = document.getElementById('tableSiteBannersManager');
+        const prodImgTable = document.getElementById('tableProductMultiImageManager');
+
+        if (bannerTable && window.SHDStore.getSiteImages) {
+            const siteImgs = window.SHDStore.getSiteImages();
+            const keys = Object.keys(siteImgs);
+
+            bannerTable.innerHTML = `
+                <thead>
+                    <tr>
+                        <th>VỊ TRÍ HÌNH ẢNH TRÊN WEB</th>
+                        <th>XEM TRƯỚC ẢNH HIỆN TẠI</th>
+                        <th>TẢI ẢNH MỚI TỪ MÁY TÍNH HOẶC DÁN LINK URL</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${keys.map(function (key) {
+                        const item = siteImgs[key];
+                        return `
+                            <tr>
+                                <td>
+                                    <strong style="color:var(--eb-primary); display:block;">${escapeHtml(item.title)}</strong>
+                                    <span style="font-size:0.8rem; color:var(--eb-muted);">${escapeHtml(item.subtitle)}</span>
+                                </td>
+                                <td>
+                                    <img src="${item.url}" alt="${escapeHtml(item.title)}" style="width:140px; height:84px; object-fit:cover; border-radius:10px; border:1px solid var(--eb-border);">
+                                </td>
+                                <td>
+                                    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                                        <label class="btn btn-sm btn-primary" style="cursor:pointer;">
+                                            Tải ảnh từ máy
+                                            <input type="file" accept="image/*" style="display:none;" onchange="SHDAdminApp.uploadSiteBannerFile('${key}', this)">
+                                        </label>
+                                        <input type="text" id="bannerUrlInput_${key}" class="form-control" style="max-width:260px;" value="${escapeHtml(item.url)}" placeholder="Hoặc dán đường dẫn ảnh...">
+                                        <button type="button" class="btn btn-sm btn-outline" onclick="SHDAdminApp.saveSiteBannerUrl('${key}')">Lưu URL</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('')}
+                </tbody>
+            `;
+        }
+
+        if (prodImgTable) {
+            const products = window.SHDStore.getProducts();
+            prodImgTable.innerHTML = `
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>MÃ GIÀY &amp; TÊN HIỂN THỊ</th>
+                        <th>ALBUM HÌNH ẢNH HIỆN CÓ (KHÁCH XEM ĐƯỢC TẤT CẢ CÁC ẢNH NÀY)</th>
+                        <th>THÊM NHIỀU ẢNH MỚI</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${products.map(function (p, idx) {
+                        const gallery = window.SHDStore.getProductGallery(p);
+                        const thumbsHtml = gallery.map(function (imgUrl, gIdx) {
+                            return `
+                                <div style="position:relative; width:64px; height:64px; border-radius:10px; overflow:hidden; border:2px solid ${gIdx === 0 ? 'var(--eb-accent)' : 'var(--eb-border)'}; flex-shrink:0;">
+                                    <img src="${imgUrl}" alt="Ảnh ${gIdx + 1}" style="width:100%; height:100%; object-fit:cover;">
+                                    ${gIdx === 0 ? `<span style="position:absolute; bottom:0; left:0; right:0; background:var(--eb-accent); color:#FFF; font-size:0.6rem; text-align:center; font-weight:700;">Ảnh chính</span>` : ''}
+                                </div>
+                            `;
+                        }).join('');
+
+                        return `
+                            <tr>
+                                <td><strong>${idx + 1}</strong></td>
+                                <td>
+                                    <strong style="color:var(--eb-primary); display:block;">${escapeHtml(p.name)}</strong>
+                                    <span style="font-size:0.8rem; color:var(--eb-muted);">${escapeHtml(p.clientName || '')} (${gallery.length} ảnh)</span>
+                                </td>
+                                <td>
+                                    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                                        ${thumbsHtml}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                                        <label class="btn btn-sm btn-accent" style="cursor:pointer;">
+                                            + Tải thêm nhiều ảnh
+                                            <input type="file" accept="image/*" multiple style="display:none;" onchange="SHDAdminApp.uploadMultiplePhotosDirect(${p.id}, this)">
+                                        </label>
+                                        <button type="button" class="btn btn-sm btn-outline" onclick="SHDAdminApp.openEditProductModal(${p.id})">
+                                            Quản lý album (${gallery.length})
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('')}
+                </tbody>
+            `;
+        }
+    }
+
+    function uploadSiteBannerFile(bannerKey, fileInput) {
+        if (!fileInput.files || !fileInput.files[0]) return;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            const siteImgs = window.SHDStore.getSiteImages();
+            if (siteImgs[bannerKey]) {
+                siteImgs[bannerKey].url = e.target.result;
+                window.SHDStore.saveSiteImages(siteImgs);
+                renderSiteImagesTab();
+            }
+        };
+        reader.readAsDataURL(fileInput.files[0]);
+    }
+
+    function saveSiteBannerUrl(bannerKey) {
+        const inp = document.getElementById('bannerUrlInput_' + bannerKey);
+        if (!inp || !inp.value.trim()) return;
+        const siteImgs = window.SHDStore.getSiteImages();
+        if (siteImgs[bannerKey]) {
+            siteImgs[bannerKey].url = inp.value.trim();
+            window.SHDStore.saveSiteImages(siteImgs);
+            renderSiteImagesTab();
+            alert('Đã cập nhật hình ảnh tiêu đề thành công! Hãy mở trang Khách hàng để xem.');
+        }
+    }
+
+    function uploadMultiplePhotosDirect(productId, fileInput) {
+        if (!fileInput.files || fileInput.files.length === 0) return;
+        const files = Array.from(fileInput.files);
+        const products = window.SHDStore.getProducts();
+        const p = products.find(function (item) { return item.id === productId; });
+        if (!p) return;
+
+        const currentGallery = window.SHDStore.getProductGallery(p);
+        let loaded = 0;
+
+        files.forEach(function (file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                currentGallery.unshift(e.target.result);
+                loaded++;
+                if (loaded === files.length) {
+                    p.gallery = currentGallery;
+                    p.customImage = currentGallery[0];
+                    window.SHDStore.saveProducts(products);
+                    refreshAllAdminViews();
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
     function renderPhotoReferenceTab() {
         const products = window.SHDStore.getProducts();
         const table = document.getElementById('tablePhotoReference');
@@ -314,7 +474,7 @@
                 <tr>
                     <th>STT</th>
                     <th>TÊN SẢN PHẨM</th>
-                    <th>ẢNH THỰC TẾ</th>
+                    <th>ẢNH THỰC TẾ (ALBUM NHIỀU ẢNH)</th>
                     <th>CHẤT LIỆU / ĐẾ</th>
                     <th>GHI CHÚ</th>
                     <th>KIỂM HÀNG</th>
@@ -322,17 +482,19 @@
             </thead>
             <tbody>
                 ${products.map(function (p, idx) {
-                    const imgUri = window.SHDStore.renderShoeSvgDataUri(p);
+                    const gallery = window.SHDStore.getProductGallery(p);
+                    const imgUri = gallery[0];
                     return `
                         <tr>
                             <td><strong>${idx + 1}</strong></td>
                             <td><strong>${escapeHtml(p.name)}</strong></td>
                             <td>
-                                <div style="display:flex; align-items:center; gap:12px;">
-                                    <img src="${imgUri}" alt="${escapeHtml(p.name)}" style="width:72px; height:60px; object-fit:contain; background:var(--eb-bg); border-radius:8px; border:1px solid var(--eb-border); padding:4px;">
+                                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                                    <img src="${imgUri}" alt="${escapeHtml(p.name)}" style="width:72px; height:60px; object-fit:cover; background:var(--eb-bg); border-radius:8px; border:1px solid var(--eb-border);">
+                                    <span class="badge badge-info">${gallery.length} ảnh</span>
                                     <label class="btn btn-sm btn-outline" style="cursor:pointer;">
-                                        Đổi ảnh thật
-                                        <input type="file" accept="image/*" style="display:none;" onchange="SHDAdminApp.uploadProductPhoto(${p.id}, this)">
+                                        + Thêm nhiều ảnh
+                                        <input type="file" accept="image/*" multiple style="display:none;" onchange="SHDAdminApp.uploadMultiplePhotosDirect(${p.id}, this)">
                                     </label>
                                 </div>
                             </td>
@@ -373,7 +535,7 @@
                             <td><span class="badge badge-danger" style="font-size:0.95rem;">${escapeHtml(s.code)}</span></td>
                             <td><strong>${escapeHtml(s.line)}</strong></td>
                             <td>
-                                <img src="${imgUri}" alt="Mẫu đế ${escapeHtml(s.code)}" style="width:150px; height:70px; object-fit:contain; border-radius:8px; border:1px solid var(--eb-border);">
+                                <img src="${imgUri}" alt="Mẫu đế ${escapeHtml(s.code)}" style="width:120px; height:72px; object-fit:cover; border-radius:8px; border:1px solid var(--eb-border);">
                             </td>
                             <td><strong>${escapeHtml(s.identify)}</strong></td>
                             <td>${escapeHtml(s.note || '')}</td>
@@ -430,10 +592,94 @@
         `;
     }
 
+    /**
+     * Hiển thị bộ quản lý nhiều ảnh ngay bên trong cửa sổ Thêm mới hoặc Sửa sản phẩm
+     */
+    function renderModalDraftGallery() {
+        const container = document.getElementById('modalDraftGalleryGrid');
+        if (!container) return;
+
+        if (modalGalleryDraft.length === 0) {
+            container.innerHTML = `<p style="font-size:0.84rem; color:var(--eb-muted); grid-column:1/-1;">Chưa có ảnh nào được chọn. Hệ thống sẽ tự động gắn bộ ảnh Sneaker mặc định nếu để trống.</p>`;
+            return;
+        }
+
+        container.innerHTML = modalGalleryDraft.map(function (imgUrl, idx) {
+            return `
+                <div class="admin-img-card">
+                    ${idx === 0 ? `<span class="img-badge-main">Ảnh bìa chính</span>` : ''}
+                    <img src="${imgUrl}" alt="Ảnh ${idx + 1}">
+                    <div class="img-card-actions">
+                        ${idx > 0 ? `<button type="button" class="btn btn-sm btn-primary" style="padding:2px 6px; font-size:0.68rem;" onclick="SHDAdminApp.setDraftMainPhoto(${idx})">Đặt chính</button>` : `<span style="color:#FFF; font-size:0.68rem; font-weight:700;">#1</span>`}
+                        <button type="button" class="btn btn-sm btn-accent" style="padding:2px 6px; font-size:0.68rem;" onclick="SHDAdminApp.removeDraftPhoto(${idx})">Xóa</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function handleDraftMultiFileSelect(fileInput) {
+        if (!fileInput.files || fileInput.files.length === 0) return;
+        const files = Array.from(fileInput.files);
+        let count = 0;
+        files.forEach(function (file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                modalGalleryDraft.push(e.target.result);
+                count++;
+                if (count === files.length) {
+                    renderModalDraftGallery();
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function addDraftPhotoByUrl() {
+        const inp = document.getElementById('draftPhotoUrlInput');
+        if (!inp || !inp.value.trim()) return;
+        modalGalleryDraft.push(inp.value.trim());
+        inp.value = '';
+        renderModalDraftGallery();
+    }
+
+    function setDraftMainPhoto(idx) {
+        if (idx <= 0 || idx >= modalGalleryDraft.length) return;
+        const chosen = modalGalleryDraft.splice(idx, 1)[0];
+        modalGalleryDraft.unshift(chosen);
+        renderModalDraftGallery();
+    }
+
+    function removeDraftPhoto(idx) {
+        modalGalleryDraft.splice(idx, 1);
+        renderModalDraftGallery();
+    }
+
+    function buildMultiImageEditorBlockHtml() {
+        return `
+            <div style="background:var(--eb-bg); padding:14px 16px; border-radius:12px; border:1px solid var(--eb-border); margin-bottom:16px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                    <strong style="color:var(--eb-primary); font-size:0.92rem;">Hình ảnh sản phẩm (Có thể chọn thêm nhiều ảnh để khách xem nhiều góc chụp)</strong>
+                    <label class="btn btn-sm btn-accent" style="cursor:pointer;">
+                        + Chọn nhiều ảnh từ máy
+                        <input type="file" accept="image/*" multiple style="display:none;" onchange="SHDAdminApp.handleDraftMultiFileSelect(this)">
+                    </label>
+                </div>
+                <div style="display:flex; gap:8px; margin-bottom:10px;">
+                    <input type="text" id="draftPhotoUrlInput" class="form-control" placeholder="Hoặc dán đường dẫn URL hình ảnh rồi bấm Thêm...">
+                    <button type="button" class="btn btn-sm btn-primary" onclick="SHDAdminApp.addDraftPhotoByUrl()">+ Thêm URL ảnh</button>
+                </div>
+                <div class="admin-multi-img-grid" id="modalDraftGalleryGrid"></div>
+            </div>
+        `;
+    }
+
     function openEditProductModal(productId) {
         const products = window.SHDStore.getProducts();
         const p = products.find(function (item) { return item.id === productId; });
         if (!p) return;
+
+        modalGalleryDraft = window.SHDStore.getProductGallery(p).slice();
 
         const body = document.getElementById('adminEditModalBody');
         if (!body) return;
@@ -451,19 +697,12 @@
 
         body.innerHTML = `
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom:1px solid var(--eb-border); padding-bottom:12px;">
-                <h3 style="color:var(--eb-primary);">Kiểm kho &amp; Cập nhật Size: ${escapeHtml(p.name)}</h3>
-                <button type="button" class="btn btn-sm btn-accent" onclick="SHDAdminApp.closeAdminModal()">Đóng</button>
+                <h3 style="color:var(--eb-primary);">Cập nhật Tồn kho &amp; Album Nhiều ảnh: ${escapeHtml(p.name)}</h3>
+                <button type="button" class="btn btn-sm btn-accent" onclick="SHDAdminApp.closeAdminModal()">Đóng ✕</button>
             </div>
-            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:12px; margin-bottom:16px; background:var(--eb-bg); padding:12px; border-radius:8px; font-size:0.88rem;">
-                <div>Chất liệu: <strong>${escapeHtml(p.material)}</strong></div>
-                <div>Mã đế: <strong>${escapeHtml(p.sole)}</strong></div>
-                <div>Phong cách: <strong>${escapeHtml(p.style)}</strong></div>
-                <div>Màu thân: <strong>${escapeHtml(p.bodyColor)}</strong></div>
-                <div>Đế chính: <strong>${escapeHtml(p.mainSole)}</strong></div>
-                <div>Đế phụ: <strong>${escapeHtml(p.subSole || 'Không có')}</strong></div>
-            </div>
+            ${buildMultiImageEditorBlockHtml()}
             <h4 style="margin-bottom:10px; color:var(--eb-primary);">Số lượng tồn kho theo từng Size (36–44):</h4>
-            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:12px; margin-bottom:18px;">
+            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-bottom:16px;">
                 ${sizeInputsHtml}
             </div>
             <div class="form-group">
@@ -471,10 +710,11 @@
                 <input type="text" id="editProductNote" class="form-control" value="${escapeHtml(p.note || '')}">
             </div>
             <button type="button" class="btn btn-accent btn-block" onclick="SHDAdminApp.saveEditedProduct(${p.id})">
-                Lưu cập nhật tồn kho
+                Lưu cập nhật hình ảnh &amp; tồn kho
             </button>
         `;
 
+        renderModalDraftGallery();
         openAdminModal();
     }
 
@@ -488,6 +728,11 @@
             p.sizes[sz] = Math.max(0, Number(inp.value || 0));
         });
 
+        if (modalGalleryDraft.length > 0) {
+            p.gallery = modalGalleryDraft.slice();
+            p.customImage = modalGalleryDraft[0];
+        }
+
         const noteEl = document.getElementById('editProductNote');
         if (noteEl) p.note = noteEl.value.trim();
 
@@ -500,24 +745,33 @@
         const body = document.getElementById('adminEditModalBody');
         if (!body) return;
 
+        modalGalleryDraft = [];
+
         let sizeInputsHtml = '';
         for (let sz = 36; sz <= 44; sz++) {
             sizeInputsHtml += `
                 <div>
                     <label style="font-size:0.8rem; font-weight:700;">Size ${sz}</label>
-                    <input type="number" min="0" class="form-control js-new-size-input" data-size="${sz}" value="0">
+                    <input type="number" min="0" class="form-control js-new-size-input" data-size="${sz}" value="5">
                 </div>
             `;
         }
 
         body.innerHTML = `
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom:1px solid var(--eb-border); padding-bottom:12px;">
-                <h3 style="color:var(--eb-primary);">Thêm mẫu giày mới (Theo công thức chuẩn SHD)</h3>
-                <button type="button" class="btn btn-sm btn-accent" onclick="SHDAdminApp.closeAdminModal()">Đóng</button>
+                <h3 style="color:var(--eb-primary);">Thêm mẫu giày mới (Hỗ trợ tải lên nhiều hình ảnh)</h3>
+                <button type="button" class="btn btn-sm btn-accent" onclick="SHDAdminApp.closeAdminModal()">Đóng ✕</button>
             </div>
-            <p style="font-size:0.86rem; color:var(--eb-muted); margin-bottom:14px;">
-                Tên sản phẩm sẽ tự động ghép theo quy chuẩn: <code>Chất liệu + Mã đế + Màu thân + Đế chính + Đế phụ</code>
-            </p>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:12px;">
+                <div class="form-group">
+                    <label>Tên hiển thị cho Khách hàng xem</label>
+                    <input type="text" id="newClientName" class="form-control" placeholder="VD: Giày Sneaker SHD Gold Sport Pro">
+                </div>
+                <div class="form-group">
+                    <label>Giá bán lẻ (VNĐ)</label>
+                    <input type="number" id="newSalePrice" class="form-control" value="690000">
+                </div>
+            </div>
             <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:12px; margin-bottom:12px;">
                 <div class="form-group">
                     <label>Chất liệu</label>
@@ -552,13 +806,15 @@
                     <input type="text" id="newSubSole" class="form-control" placeholder="VD: Black / Orange">
                 </div>
             </div>
+            ${buildMultiImageEditorBlockHtml()}
             <h4 style="margin-bottom:8px; color:var(--eb-primary);">Nhập tồn kho theo từng Size (36–44):</h4>
             <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-bottom:18px;">
                 ${sizeInputsHtml}
             </div>
-            <button type="button" class="btn btn-accent btn-block" onclick="SHDAdminApp.saveNewProduct()">Thêm vào danh mục kho</button>
+            <button type="button" class="btn btn-accent btn-block" onclick="SHDAdminApp.saveNewProduct()">Thêm sản phẩm &amp; Đăng hình ảnh lên Web</button>
         `;
 
+        renderModalDraftGallery();
         openAdminModal();
     }
 
@@ -568,6 +824,8 @@
         const bodyColor = document.getElementById('newBodyColor').value.trim() || 'White';
         const mainSole = document.getElementById('newMainSole').value.trim() || 'White';
         const subSole = document.getElementById('newSubSole').value.trim();
+        const customClientTitle = (document.getElementById('newClientName').value || '').trim();
+        const salePrice = Number(document.getElementById('newSalePrice').value || 690000);
 
         const generatedName = [mat, sole, bodyColor, mainSole, subSole].filter(Boolean).join(' ');
         const style = sole === 'LW' ? 'Thời trang' : 'Thể thao';
@@ -587,7 +845,7 @@
             shoeType: 'Sneaker',
             style: style,
             name: generatedName,
-            clientName: 'Giày Sneaker SHD ' + bodyColor + ' ' + mainSole,
+            clientName: customClientTitle || ('Giày Sneaker SHD ' + bodyColor + ' ' + mainSole),
             material: mat,
             sole: sole,
             bodyColor: bodyColor,
@@ -595,11 +853,16 @@
             subSole: subSole,
             sizes: sizes,
             note: sole === 'LW' ? 'Đế thấp' : '',
-            price: 690000,
-            originalPrice: 890000,
+            price: salePrice,
+            originalPrice: Math.round(salePrice * 1.25),
             isFeatured: true,
-            checked: false,
-            customImage: ''
+            isFlashSale: false,
+            soldProgress: 80,
+            rating: 5.0,
+            reviews: 12,
+            checked: true,
+            gallery: modalGalleryDraft.slice(),
+            customImage: modalGalleryDraft[0] || ''
         });
 
         window.SHDStore.saveProducts(products);
@@ -618,21 +881,6 @@
         }
     }
 
-    function uploadProductPhoto(productId, fileInput) {
-        if (!fileInput.files || !fileInput.files[0]) return;
-        const reader = new FileReader();
-        reader.onload = function (e) {
-            const products = window.SHDStore.getProducts();
-            const p = products.find(function (item) { return item.id === productId; });
-            if (p) {
-                p.customImage = e.target.result;
-                window.SHDStore.saveProducts(products);
-                refreshAllAdminViews();
-            }
-        };
-        reader.readAsDataURL(fileInput.files[0]);
-    }
-
     function toggleOrderStatus(orderCode) {
         const orders = window.SHDStore.getOrders();
         const ord = orders.find(function (o) { return o.orderCode === orderCode; });
@@ -644,7 +892,7 @@
     }
 
     function resetOriginalData() {
-        if (confirm('Khôi phục toàn bộ bảng kho về đúng 21 sản phẩm / 333 đôi gốc?')) {
+        if (confirm('Khôi phục toàn bộ bảng kho và hình ảnh về đúng 21 sản phẩm / 333 đôi gốc?')) {
             window.SHDStore.resetToOriginalInventory();
             refreshAllAdminViews();
         }
@@ -654,6 +902,7 @@
         renderKpiSummary();
         renderNotesTab();
         renderInventoryMatrixTab();
+        renderSiteImagesTab();
         renderPhotoReferenceTab();
         renderSoleMoldReferenceTab();
         renderOrdersTab();
@@ -699,8 +948,14 @@
         saveEditedProduct: saveEditedProduct,
         openAddProductModal: openAddProductModal,
         saveNewProduct: saveNewProduct,
+        handleDraftMultiFileSelect: handleDraftMultiFileSelect,
+        addDraftPhotoByUrl: addDraftPhotoByUrl,
+        setDraftMainPhoto: setDraftMainPhoto,
+        removeDraftPhoto: removeDraftPhoto,
+        uploadSiteBannerFile: uploadSiteBannerFile,
+        saveSiteBannerUrl: saveSiteBannerUrl,
+        uploadMultiplePhotosDirect: uploadMultiplePhotosDirect,
         toggleCheckStatus: toggleCheckStatus,
-        uploadProductPhoto: uploadProductPhoto,
         toggleOrderStatus: toggleOrderStatus,
         resetOriginalData: resetOriginalData,
         closeAdminModal: closeAdminModal

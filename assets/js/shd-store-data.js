@@ -7,10 +7,40 @@
 (function (window) {
     'use strict';
 
-    const STORAGE_KEY_PRODUCTS = 'shd_ega_products_v3';
-    const STORAGE_KEY_SOLE_IMGS = 'shd_ega_sole_imgs_v3';
-    const STORAGE_KEY_CART = 'shd_ega_cart_v3';
-    const STORAGE_KEY_ORDERS = 'shd_ega_orders_v3';
+    const STORAGE_KEY_PRODUCTS = 'shd_ega_products_v4';
+    const STORAGE_KEY_SOLE_IMGS = 'shd_ega_sole_imgs_v4';
+    const STORAGE_KEY_SITE_IMGS = 'shd_ega_site_imgs_v4';
+    const STORAGE_KEY_CART = 'shd_ega_cart_v4';
+    const STORAGE_KEY_ORDERS = 'shd_ega_orders_v4';
+
+    // Cấu hình các hình ảnh tiêu đề (Hero Banner & 4 Banner Bộ sưu tập) trên trang chủ
+    const DEFAULT_SITE_IMAGES = {
+        heroBanner: {
+            title: 'Ảnh tiêu đề chính đầu trang (Hero Banner)',
+            subtitle: 'Hiển thị ở khối mở đầu trang chủ khách hàng (Kích thước đề xuất: 1000x800px)',
+            url: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1000&q=85'
+        },
+        collectionSport: {
+            title: 'Ảnh bộ sưu tập: Sneaker Thể Thao',
+            subtitle: 'Hiển thị ở thẻ bộ sưu tập số 1 trên trang chủ',
+            url: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=80'
+        },
+        collectionFashion: {
+            title: 'Ảnh bộ sưu tập: Sneaker Thời Trang',
+            subtitle: 'Hiển thị ở thẻ bộ sưu tập số 2 trên trang chủ',
+            url: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=700&q=80'
+        },
+        collectionGold: {
+            title: 'Ảnh bộ sưu tập: Gold & Shimmer',
+            subtitle: 'Hiển thị ở thẻ bộ sưu tập số 3 trên trang chủ',
+            url: 'https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=700&q=80'
+        },
+        collectionMint: {
+            title: 'Ảnh bộ sưu tập: Phối Màu Mint & Pastel',
+            subtitle: 'Hiển thị ở thẻ bộ sưu tập số 4 trên trang chủ',
+            url: 'https://images.unsplash.com/photo-1560769629-975ec94e6a86?auto=format&fit=crop&w=700&q=80'
+        }
+    };
 
     // 1. Ghi chú danh mục chuẩn (Dành riêng cho Admin)
     const CATALOG_NOTES = [
@@ -674,16 +704,64 @@
     }
 
     /**
-     * Trả về ảnh chụp Sneaker studio thực tế (hoặc ảnh do Admin tải lên)
+     * Trả về danh sách nhiều ảnh (Album Gallery) của một mẫu giày
+     */
+    function getProductGallery(product) {
+        const list = [];
+        if (Array.isArray(product.gallery) && product.gallery.length > 0) {
+            product.gallery.forEach(function (img) {
+                if (img && String(img).trim() !== '' && !list.includes(img)) {
+                    list.push(img);
+                }
+            });
+        }
+        if (product.customImage && product.customImage.trim() !== '' && !list.includes(product.customImage)) {
+            list.unshift(product.customImage);
+        }
+        if (product.photoUrl && product.photoUrl.trim() !== '' && !list.includes(product.photoUrl)) {
+            list.push(product.photoUrl);
+        }
+        // Bổ sung tự động 2 góc chụp phụ mặc định nếu sản phẩm mới chỉ có 1 ảnh để khách xem được nhiều góc
+        const fallbackAngles = [
+            STUDIO_PHOTOS.white_2,
+            STUDIO_PHOTOS.gold_2,
+            STUDIO_PHOTOS.mint_2
+        ];
+        for (let i = 0; i < fallbackAngles.length && list.length < 3; i++) {
+            if (!list.includes(fallbackAngles[i])) {
+                list.push(fallbackAngles[i]);
+            }
+        }
+        return list;
+    }
+
+    /**
+     * Trả về ảnh bìa chính của sản phẩm giày
      */
     function renderShoeSvgDataUri(product) {
-        if (product.customImage && product.customImage.trim() !== '') {
-            return product.customImage;
-        }
-        if (product.photoUrl && product.photoUrl.trim() !== '') {
-            return product.photoUrl;
-        }
-        return STUDIO_PHOTOS.white_1;
+        const gallery = getProductGallery(product);
+        return gallery[0] || STUDIO_PHOTOS.white_1;
+    }
+
+    /**
+     * Lấy cấu hình hình ảnh tiêu đề & banner trên trang chủ
+     */
+    function getSiteImages() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY_SITE_IMGS);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                return Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_SITE_IMAGES)), parsed);
+            }
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(DEFAULT_SITE_IMAGES));
+    }
+
+    /**
+     * Lưu cấu hình hình ảnh tiêu đề & banner
+     */
+    function saveSiteImages(siteImgs) {
+        localStorage.setItem(STORAGE_KEY_SITE_IMGS, JSON.stringify(siteImgs));
     }
 
     function renderSoleMoldSvgDataUri(soleCode) {
@@ -702,7 +780,7 @@
             const raw = localStorage.getItem(STORAGE_KEY_PRODUCTS);
             if (raw) {
                 const parsed = JSON.parse(raw);
-                if (Array.isArray(parsed) && parsed.length === 21) {
+                if (Array.isArray(parsed) && parsed.length >= 21) {
                     return parsed;
                 }
             }
@@ -718,6 +796,7 @@
     function resetToOriginalInventory() {
         localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(INITIAL_PRODUCTS));
         localStorage.removeItem(STORAGE_KEY_SOLE_IMGS);
+        localStorage.removeItem(STORAGE_KEY_SITE_IMGS);
         return JSON.parse(JSON.stringify(INITIAL_PRODUCTS));
     }
 
@@ -733,6 +812,8 @@
 
         const swatches = [bodyInfo.hex, mainSoleInfo.hex];
         if (subSoleInfo) swatches.push(subSoleInfo.hex);
+
+        const gallery = getProductGallery(product);
 
         return {
             id: product.id,
@@ -750,7 +831,8 @@
             soldProgress: product.soldProgress || 75,
             rating: product.rating || 4.9,
             reviews: product.reviews || 24,
-            image: renderShoeSvgDataUri(product),
+            image: gallery[0],
+            gallery: gallery,
             sizes: getAvailableSizesForClient(product)
         };
     }
@@ -812,6 +894,9 @@
         saveProducts: saveProducts,
         resetToOriginalInventory: resetToOriginalInventory,
         getProductTotalStock: getProductTotalStock,
+        getProductGallery: getProductGallery,
+        getSiteImages: getSiteImages,
+        saveSiteImages: saveSiteImages,
         toClientViewProduct: toClientViewProduct,
         renderShoeSvgDataUri: renderShoeSvgDataUri,
         renderSoleMoldSvgDataUri: renderSoleMoldSvgDataUri,

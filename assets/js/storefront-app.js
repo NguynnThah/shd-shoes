@@ -17,8 +17,28 @@
         sort: 'featured',
         selectedProductId: null,
         selectedSize: null,
+        selectedGallery: [],
+        selectedPhotoIndex: 0,
         appliedCouponCode: ''
     };
+
+    function applySiteBannerImages() {
+        if (!window.SHDStore.getSiteImages) return;
+        const siteImgs = window.SHDStore.getSiteImages();
+        const mapping = {
+            heroBanner: 'heroBannerMainImg',
+            collectionSport: 'collectionImgSport',
+            collectionFashion: 'collectionImgFashion',
+            collectionGold: 'collectionImgGold',
+            collectionMint: 'collectionImgMint'
+        };
+        Object.keys(mapping).forEach(function (key) {
+            const el = document.getElementById(mapping[key]);
+            if (el && siteImgs[key] && siteImgs[key].url) {
+                el.src = siteImgs[key].url;
+            }
+        });
+    }
 
     const COLOR_FILTERS = [
         { key: '', label: 'Tất cả', hex: '' },
@@ -123,11 +143,13 @@
             </div>
         ` : '';
 
+        const photoCount = Array.isArray(p.gallery) ? p.gallery.length : 1;
+
         return `
             <div class="product-card">
                 <div class="product-thumb-wrap">
                     ${discountPercent > 0 ? `<span class="discount-tag">-${discountPercent}%</span>` : ''}
-                    <span class="new-tag">${escapeHtml(p.style)}</span>
+                    <span class="new-tag">${escapeHtml(p.style)}${photoCount > 1 ? ` · ${photoCount} ảnh` : ''}</span>
                     <a href="javascript:void(0)" onclick="SHDClientApp.openProductModal(${p.id})">
                         <img src="${p.image}" alt="${escapeHtml(p.title)}" loading="lazy">
                     </a>
@@ -269,6 +291,8 @@
         const firstAvail = p.sizes.find(function (s) { return s.available; });
         state.selectedProductId = p.id;
         state.selectedSize = firstAvail ? firstAvail.size : null;
+        state.selectedGallery = Array.isArray(p.gallery) && p.gallery.length > 0 ? p.gallery : [p.image];
+        state.selectedPhotoIndex = 0;
 
         const modalBody = document.getElementById('clientProductModalBody');
         if (!modalBody) return;
@@ -286,24 +310,42 @@
             `;
         }).join('');
 
+        const thumbsHtml = state.selectedGallery.map(function (imgUrl, idx) {
+            return `
+                <div class="detail-thumb-item ${idx === 0 ? 'active' : ''}" data-thumb-idx="${idx}" onclick="SHDClientApp.selectModalPhoto(${idx})">
+                    <img src="${imgUrl}" alt="Ảnh góc ${idx + 1}">
+                </div>
+            `;
+        }).join('');
+
         modalBody.innerHTML = `
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; border-bottom:1px solid var(--shd-border); padding-bottom:12px;">
                 <div style="display:flex; align-items:center; gap:8px;">
                     <span class="badge badge-primary">Sneaker ${escapeHtml(p.style)}</span>
+                    <span class="badge badge-info">${state.selectedGallery.length} hình ảnh chi tiết</span>
                     <span class="ega-rating">★ ${p.rating} (${p.reviews} đánh giá)</span>
                 </div>
                 <button type="button" class="btn btn-sm btn-accent" onclick="SHDClientApp.closeAllModals()">Đóng ✕</button>
             </div>
             <div class="product-detail-grid">
-                <div class="detail-gallery-main">
-                    <img src="${p.image}" alt="${escapeHtml(p.title)}">
+                <div>
+                    <div class="detail-gallery-main">
+                        <img src="${state.selectedGallery[0]}" id="modalMainGalleryImg" alt="${escapeHtml(p.title)}">
+                        ${state.selectedGallery.length > 1 ? `
+                            <button type="button" class="detail-gallery-nav prev" onclick="SHDClientApp.stepModalPhoto(-1)" title="Ảnh trước">‹</button>
+                            <button type="button" class="detail-gallery-nav next" onclick="SHDClientApp.stepModalPhoto(1)" title="Ảnh tiếp theo">›</button>
+                        ` : ''}
+                    </div>
+                    <div class="detail-thumbs-strip" id="modalThumbsStrip">
+                        ${thumbsHtml}
+                    </div>
                 </div>
                 <div>
                     <h2 style="font-size:1.55rem; color:var(--shd-text); margin-bottom:6px;">${escapeHtml(p.title)}</h2>
                     <p style="font-size:0.9rem; color:var(--shd-primary); font-weight:700; margin-bottom:14px;">${escapeHtml(p.colorSummary)}</p>
 
                     <div style="display:flex; align-items:baseline; gap:12px; margin-bottom:18px; background:var(--shd-surface); padding:14px 18px; border-radius:14px;">
-                        <span style="font-size:1.65rem; font-weight:800; color:var(--shd-accent); font-family:'Plus Jakarta Sans',sans-serif;">${window.SHDStore.formatVnd(p.price)}</span>
+                        <span style="font-size:1.65rem; font-weight:800; color:var(--shd-accent); font-family:'Roboto',sans-serif;">${window.SHDStore.formatVnd(p.price)}</span>
                         <span style="text-decoration:line-through; color:#94A3B8; font-size:0.95rem;">${window.SHDStore.formatVnd(p.originalPrice)}</span>
                         <span class="badge badge-danger" style="margin-left:auto;">Miễn phí vận chuyển</span>
                     </div>
@@ -336,6 +378,26 @@
         `;
 
         openOverlayWith('clientProductModal');
+    }
+
+    function selectModalPhoto(idx) {
+        if (!state.selectedGallery || state.selectedGallery.length === 0) return;
+        const count = state.selectedGallery.length;
+        state.selectedPhotoIndex = ((idx % count) + count) % count;
+
+        const mainImg = document.getElementById('modalMainGalleryImg');
+        if (mainImg) {
+            mainImg.src = state.selectedGallery[state.selectedPhotoIndex];
+        }
+
+        document.querySelectorAll('#modalThumbsStrip .detail-thumb-item').forEach(function (el) {
+            const elIdx = Number(el.getAttribute('data-thumb-idx'));
+            el.classList.toggle('active', elIdx === state.selectedPhotoIndex);
+        });
+    }
+
+    function stepModalPhoto(delta) {
+        selectModalPhoto(state.selectedPhotoIndex + delta);
     }
 
     function selectModalSize(sizeNum) {
@@ -665,6 +727,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
+        applySiteBannerImages();
         renderCouponTickets();
         renderFlashSaleSection();
         renderSizeFilterPills();
@@ -722,6 +785,8 @@
     window.SHDClientApp = {
         copyCoupon: copyCoupon,
         openProductModal: openProductModal,
+        selectModalPhoto: selectModalPhoto,
+        stepModalPhoto: stepModalPhoto,
         selectModalSize: selectModalSize,
         addSelectedToCart: addSelectedToCart,
         quickAddFirstAvailable: quickAddFirstAvailable,

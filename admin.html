@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SHD Admin (eBazar) - Quản Trị Danh Mục &amp; Kiểm Kho 21 Mẫu Giày (333 Đôi)</title>
-    <link rel="stylesheet" href="assets/css/main.css">
-    <link rel="stylesheet" href="assets/css/admin.css">
-    <link rel="stylesheet" href="assets/css/responsive.css">
+    <link rel="stylesheet" href="assets/css/main.css?v=20261130">
+    <link rel="stylesheet" href="assets/css/admin.css?v=20261130">
+    <link rel="stylesheet" href="assets/css/responsive.css?v=20261130">
 </head>
 <body class="admin-body">
     <div class="admin-wrapper">
@@ -32,7 +32,12 @@
                     </a>
                 </li>
 
-                <li class="admin-nav-label">3. Đối chiếu &amp; Kiểm hàng</li>
+                <li class="admin-nav-label">3. Đối chiếu &amp; Hình ảnh Web</li>
+                <li>
+                    <a href="javascript:void(0)" data-admin-tab="tabSiteImages">
+                        <span>Cập nhật Hình ảnh Web</span>
+                    </a>
+                </li>
                 <li>
                     <a href="javascript:void(0)" data-admin-tab="tabPhotoCheck">
                         <span>Ảnh đối chiếu (21 mẫu)</span>
@@ -62,6 +67,9 @@
                 </div>
 
                 <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-sm btn-primary" onclick="SHDAdminApp.switchTab('tabSiteImages')">
+                        Quản lý Hình ảnh Web
+                    </button>
                     <button type="button" class="btn btn-sm btn-outline" onclick="SHDAdminApp.resetOriginalData()" title="Khôi phục đúng 21 mẫu / 333 đôi gốc">
                         Khôi phục kho gốc (333 đôi)
                     </button>
@@ -171,6 +179,39 @@
                     </div>
                 </section>
 
+                <!-- TAB MỚI: CẬP NHẬT HÌNH ẢNH TRÊN WEB (ẢNH TIÊU ĐỀ & ALBUM NHIỀU ẢNH SẢN PHẨM) -->
+                <section id="tabSiteImages" class="admin-tab-panel" style="display:none;">
+                    <div class="admin-page-header">
+                        <div>
+                            <h1>QUẢN LÝ &amp; CẬP NHẬT HÌNH ẢNH TRÊN WEBSITE</h1>
+                            <p style="color:var(--eb-muted);">Cập nhật ảnh tiêu đề lớn (Hero Banner), 4 ảnh Bộ sưu tập và album nhiều hình ảnh của từng mẫu giày</p>
+                        </div>
+                        <button type="button" class="btn btn-accent btn-sm" onclick="SHDAdminApp.openAddProductModal()">
+                            + Thêm sản phẩm mới (Kèm nhiều ảnh)
+                        </button>
+                    </div>
+
+                    <div class="card-box" style="margin-bottom:24px;">
+                        <h3 style="color:var(--eb-primary); margin-bottom:6px;">1. Cập nhật Ảnh tiêu đề (Hero Banner) &amp; Ảnh Bộ sưu tập trang chủ</h3>
+                        <p style="font-size:0.86rem; color:var(--eb-muted); margin-bottom:16px;">Thay đổi hình ảnh hiển thị ngay ở đầu trang khách hàng (hỗ trợ tải ảnh trực tiếp từ máy tính hoặc dán đường dẫn URL ảnh):</p>
+                        <div class="table-responsive">
+                            <table class="shd-table" id="tableSiteBannersManager"></table>
+                        </div>
+                    </div>
+
+                    <div class="card-box">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+                            <div>
+                                <h3 style="color:var(--eb-primary); margin-bottom:4px;">2. Cập nhật Album nhiều hình ảnh cho từng Sản phẩm giày</h3>
+                                <p style="font-size:0.86rem; color:var(--eb-muted);">Mỗi mẫu giày có thể thêm nhiều góc chụp để khách hàng bấm chuyển xem chi tiết trên trang mua sắm</p>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="shd-table" id="tableProductMultiImageManager"></table>
+                        </div>
+                    </div>
+                </section>
+
                 <!-- TAB 3: ẢNH ĐỐI CHIẾU | 21 SẢN PHẨM -->
                 <section id="tabPhotoCheck" class="admin-tab-panel" style="display:none;">
                     <div class="admin-page-header">
@@ -233,7 +274,7 @@
         <div id="adminEditModalBody"></div>
     </div>
 
-    <script src="assets/js/shd-store-data.js"></script>
-    <script src="assets/js/ebazar-admin-app.js"></script>
+    <script src="assets/js/shd-store-data.js?v=20261130"></script>
+    <script src="assets/js/ebazar-admin-app.js?v=20261130"></script>
 </body>
 </html>

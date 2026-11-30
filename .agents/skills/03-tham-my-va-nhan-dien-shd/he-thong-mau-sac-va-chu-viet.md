@@ -32,6 +32,5 @@ Tài liệu này quy định các thông số thiết kế chuẩn mực đượ
 
 ## 3. Hệ thống phông chữ và kích thước (Typography)
 
-- **Phông chữ tiêu đề (Heading)**: Sử dụng `Montserrat` hoặc `Plus Jakarta Sans` (hỗ trợ đầy đủ dấu tiếng Việt), nét chữ khỏe khoắn, hiện đại, gợi liên tưởng đến tinh thần thể thao và hình khối vững chãi của ngọn núi SHD.
-- **Phông chữ nội dung và số liệu (Body & UI)**: Sử dụng `Be Vietnam Pro` hoặc `Inter` để hiển thị văn bản mô tả, bảng kích cỡ và các bảng số liệu trong trang quản trị cực kỳ rõ nét.
+- **Phông chữ thống nhất toàn trang (Heading, Body & UI)**: Sử dụng **`Roboto`** (hỗ trợ đầy đủ dấu tiếng Việt với các độ đậm `400`, `500`, `700`, `900`), nét chữ chuẩn mực, rõ ràng, dễ đọc trên mọi kích thước màn hình từ điện thoại đến máy tính.
 - **Quy tắc hiển thị số và giá tiền**: Luôn bật thuộc tính căn đều độ rộng chữ số (`font-variant-numeric: tabular-nums`) để các cột giá tiền (`1.250.000₫`) và số liệu thống kê trong trang quản trị thẳng hàng tuyệt đối.
