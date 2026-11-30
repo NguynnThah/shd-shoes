@@ -1,6 +1,6 @@
 <?php
 /**
- * Khung đầu trang hệ thống quản trị SHD Admin theo mẫu eBazar (views/admin/layouts/header.php)
+ * Khung đầu trang hệ thống quản trị SHD Admin theo mẫu quản trị SHD (views/admin/layouts/header.php)
  */
 $adminUser = currentUser();
 $flashMsg = getFlash();
@@ -10,7 +10,7 @@ $flashMsg = getFlash();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= e($pageTitle ?? 'SHD Admin - Hệ thống quản trị eBazar') ?></title>
+    <title><?= e($pageTitle ?? 'SHD Admin - Hệ thống quản trị SHD Admin') ?></title>
     <link rel="stylesheet" href="assets/css/main.css">
     <link rel="stylesheet" href="assets/css/admin.css">
     <link rel="stylesheet" href="assets/css/responsive.css">
@@ -23,7 +23,7 @@ $flashMsg = getFlash();
             <header class="admin-topbar">
                 <div style="display:flex; align-items:center; gap:14px;">
                     <button type="button" class="btn btn-sm btn-outline" id="shdAdminToggleBtn">Menu</button>
-                    <strong style="color:var(--shd-primary); font-size:1.02rem;">Hệ thống quản trị thương mại điện tử SHD (eBazar)</strong>
+                    <strong style="color:var(--shd-primary); font-size:1.02rem;">Hệ thống quản trị thương mại điện tử SHD </strong>
                 </div>
 
                 <div style="display:flex; align-items:center; gap:14px;">

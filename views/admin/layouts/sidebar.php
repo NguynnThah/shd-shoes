@@ -1,13 +1,13 @@
 <?php
 /**
- * Thanh điều hướng dọc bên trái của SHD Admin theo mẫu eBazar (views/admin/layouts/sidebar.php)
+ * Thanh điều hướng dọc bên trái của SHD Admin theo mẫu quản trị SHD (views/admin/layouts/sidebar.php)
  */
 $admPage = $_GET['page'] ?? 'dashboard';
 ?>
 <aside class="admin-sidebar" id="shdAdminSidebar">
     <div class="admin-sidebar-brand">
         <img src="assets/brand/shd-logo.png" alt="Logo SHD">
-        <span>SHD eBazar</span>
+        <span>SHD Admin</span>
     </div>
 
     <ul class="admin-nav">

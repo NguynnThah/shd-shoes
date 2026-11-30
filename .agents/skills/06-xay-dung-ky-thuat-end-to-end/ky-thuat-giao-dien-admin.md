@@ -1,6 +1,6 @@
 # Kỹ thuật xây dựng giao diện quản trị (Admin)
 
-Tài liệu này hướng dẫn các tiêu chuẩn kỹ thuật khi lập trình hệ thống quản trị cửa hàng giày SHD dựa trên nguyên mẫu eBazar.
+Tài liệu này hướng dẫn các tiêu chuẩn kỹ thuật khi lập trình hệ thống quản trị cửa hàng giày SHD dựa trên nguyên mẫu quản trị SHD.
 
 ## 1. Kiến trúc các thành phần quản trị dùng chung
 

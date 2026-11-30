@@ -28,7 +28,7 @@ $flashMsg = getFlash();
                 <span>Hotline: <strong><?= e(STORE_HOTLINE) ?></strong></span>
                 <a href="index.php?page=order-tracking">Tra cứu đơn hàng</a>
                 <?php if (isAdmin()): ?>
-                    <a href="admin.php" style="color:#FDE2E3; font-weight:700;">Vào trang Quản trị eBazar</a>
+                    <a href="admin.php" style="color:#FDE2E3; font-weight:700;">Vào trang Quản trị SHD Admin</a>
                 <?php endif; ?>
             </div>
         </div>

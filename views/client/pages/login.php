@@ -29,7 +29,7 @@ require ROOT_PATH . '/views/client/layouts/header.php';
 
             <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--shd-border); font-size:0.86rem; color:var(--shd-muted);">
                 <p style="margin-bottom:6px;"><strong>Tài khoản dùng thử có sẵn trong SQL:</strong></p>
-                <p>- Quản trị viên eBazar: <code>admin@shdshoes.vn</code> / Mật khẩu: <code>123456</code></p>
+                <p>- Quản trị viên SHD Admin: <code>admin@shdshoes.vn</code> / Mật khẩu: <code>123456</code></p>
                 <p>- Khách hàng mẫu: <code>hoang.nguyen@gmail.com</code> / Mật khẩu: <code>123456</code></p>
             </div>
 

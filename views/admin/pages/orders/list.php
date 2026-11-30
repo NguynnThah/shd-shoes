@@ -1,6 +1,6 @@
 <?php
 /**
- * Danh sách đơn đặt hàng trên hệ thống quản trị eBazar (views/admin/pages/orders/list.php)
+ * Danh sách đơn đặt hàng trên hệ thống quản trị SHD Admin (views/admin/pages/orders/list.php)
  */
 require ROOT_PATH . '/views/admin/layouts/header.php';
 $currSt = $_GET['status'] ?? '';
@@ -9,7 +9,7 @@ $currSt = $_GET['status'] ?? '';
 <div class="admin-page-header">
     <div>
         <h1>Quản lý đơn đặt hàng (<?= count($orders) ?> đơn)</h1>
-        <p style="color:var(--eb-muted); font-size:0.92rem;">Theo dõi, xác nhận đơn mua giày và xuất phiếu giao hàng chuẩn eBazar</p>
+        <p style="color:var(--eb-muted); font-size:0.92rem;">Theo dõi, xác nhận đơn mua giày và xuất phiếu giao hàng chuẩn SHD Admin</p>
     </div>
 
     <div style="display:flex; gap:8px; flex-wrap:wrap;">

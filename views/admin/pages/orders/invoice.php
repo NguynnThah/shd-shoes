@@ -1,6 +1,6 @@
 <?php
 /**
- * Mẫu hóa đơn kiêm phiếu xuất kho chuẩn eBazar mang thương hiệu SHD (views/admin/pages/orders/invoice.php)
+ * Mẫu hóa đơn kiêm phiếu xuất kho chuẩn SHD Admin mang thương hiệu SHD (views/admin/pages/orders/invoice.php)
  */
 require ROOT_PATH . '/views/admin/layouts/header.php';
 ?>

@@ -27,4 +27,4 @@ Tài liệu này quy định mô hình dữ liệu chuẩn mực và hệ thốn
   - Kiểm tra tính hợp lệ và tính số tiền được giảm của mã khuyến mãi.
   - Tạo đơn hàng mới, tự động trừ số lượng tồn kho của cỡ giày tương ứng và sinh mã tra cứu đơn hàng.
 - **Nhóm quản trị và thống kê**:
-  - Tổng hợp số liệu doanh thu, số đơn hàng theo trạng thái, danh sách sản phẩm bán chạy và cảnh báo các cỡ giày sắp hết kho để hiển thị lên bảng điều khiển eBazar.
+  - Tổng hợp số liệu doanh thu, số đơn hàng theo trạng thái, danh sách sản phẩm bán chạy và cảnh báo các cỡ giày sắp hết kho để hiển thị lên bảng điều khiển SHD Admin.

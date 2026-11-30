@@ -1,5 +1,5 @@
 /**
- * Ứng dụng quản trị eBazar Admin cho SHD Shoes (assets/js/ebazar-admin-app.js)
+ * Ứng dụng quản trị SHD Admin cho SHD Shoes (assets/js/shd-admin-app.js)
  * Hiển thị chính xác 100% các bảng:
  * 1. GHI CHÚ DANH MỤC (4 chất liệu PUG/PUT/PUS/PVC, 4 mã đế MN/DG/CL/LW, hướng dẫn kiểm hàng)
  * 2. DANH MỤC GIÀY | TỒN KHO (21 mẫu x Size 36–44 = 333 đôi)

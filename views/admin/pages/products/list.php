@@ -1,6 +1,6 @@
 <?php
 /**
- * Danh sách sản phẩm giày trên eBazar Admin: hỗ trợ cả Xem bảng và Xem lưới thẻ (views/admin/pages/products/list.php)
+ * Danh sách sản phẩm giày trên SHD Admin: hỗ trợ cả Xem bảng và Xem lưới thẻ (views/admin/pages/products/list.php)
  */
 require ROOT_PATH . '/views/admin/layouts/header.php';
 ?>
@@ -13,7 +13,7 @@ require ROOT_PATH . '/views/admin/layouts/header.php';
 
     <div style="display:flex; gap:10px; flex-wrap:wrap;">
         <button type="button" id="btnViewTable" class="btn btn-primary btn-sm">Xem dạng bảng</button>
-        <button type="button" id="btnViewGrid" class="btn btn-outline btn-sm">Xem dạng lưới eBazar</button>
+        <button type="button" id="btnViewGrid" class="btn btn-outline btn-sm">Xem dạng lưới SHD Admin</button>
         <a href="admin.php?page=product-add" class="btn btn-accent btn-sm">+ Thêm mẫu giày mới</a>
     </div>
 </div>
@@ -69,7 +69,7 @@ require ROOT_PATH . '/views/admin/layouts/header.php';
     </div>
 </div>
 
-<!-- Chế độ 2: Xem dạng lưới thẻ trực quan (Product Grid chuẩn eBazar) -->
+<!-- Chế độ 2: Xem dạng lưới thẻ trực quan (Product Grid chuẩn SHD Admin) -->
 <div class="admin-product-grid" id="productGridView" style="display:none;">
     <?php foreach ($products as $prod): ?>
         <div class="product-card">

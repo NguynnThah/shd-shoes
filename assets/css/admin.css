@@ -1,5 +1,5 @@
 /* =========================================================================
-   GIAO DIỆN QUẢN TRỊ SHD ADMIN THEO MẪU EBAZAR CAO CẤP (assets/css/admin.css)
+   GIAO DIỆN QUẢN TRỊ SHD ADMIN THEO mẫu quản trị SHD CAO CẤP (assets/css/admin.css)
    ========================================================================= */
 
 :root {
@@ -28,7 +28,7 @@ body.admin-body {
     width: 100%;
 }
 
-/* Thanh điều hướng dọc bên trái chuẩn eBazar */
+/* Thanh điều hướng dọc bên trái chuẩn SHD Admin */
 .admin-sidebar {
     width: 270px;
     background: linear-gradient(180deg, #161852 0%, #2E3092 100%);
@@ -139,7 +139,7 @@ body.admin-body {
     font-weight: 800;
 }
 
-/* 4 Thẻ chỉ số KPI chuẩn eBazar */
+/* 4 Thẻ chỉ số KPI chuẩn SHD Admin */
 .kpi-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);

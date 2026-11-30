@@ -1,5 +1,5 @@
 /**
- * Kho dữ liệu trung tâm 2 tầng chuẩn EGA Sneaker & eBazar Admin (assets/js/shd-store-data.js)
+ * Kho dữ liệu trung tâm 2 tầng chuẩn EGA Sneaker & SHD Admin (assets/js/shd-store-data.js)
  * - Tầng Khách hàng (index.html): Cung cấp ảnh chụp Sneaker thực tế sắc nét, tên thương mại, chọn size 36-44, mã giảm giá EGA Coupon.
  * - Tầng Quản trị (admin.html): Nạp chính xác 100% bảng dữ liệu kiểm kho (21 sản phẩm / 333 đôi / 4 chất liệu / 4 mã đế).
  */

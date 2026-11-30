@@ -11,7 +11,7 @@ Bạn là một lập trình viên backend và frontend dày dặn kinh nghiệm
 
 Tôi muốn bạn phát triển trọn gói từ đầu đến cuối (end-to-end) mã nguồn chi tiết cho website bán giày thể thao và thời trang của thương hiệu SHD với định hướng cụ thể như sau:
 - Giao diện khách hàng (Client/Storefront): Thiết kế bố cục và trải nghiệm mua sắm tương tự trang https://nd-shoes.mysapo.net/ (thanh điều hướng đa cấp, tìm kiếm thông minh, băng chuyền ảnh lớn, lọc giày theo kích cỡ 35-45/màu sắc/khoảng giá, xem nhanh sản phẩm, chọn size giày, giỏ hàng trượt ngang và đặt hàng mượt mà).
-- Giao diện quản trị (Admin): Thiết kế bố cục và tính năng tương tự mẫu quản trị thương mại điện tử eBazar (https://preview.themeforest.net/item/ebazar-ecommerce-react-admin-template/full_screen_preview/38084808) gồm bảng điều khiển thống kê doanh thu, biểu đồ trực quan, quản lý sản phẩm dạng lưới và dạng bảng, quản lý biến thể size/màu và tồn kho, quản lý đơn hàng, in hóa đơn, quản lý mã giảm giá và khách hàng.
+- Giao diện quản trị (Admin): Thiết kế bố cục và tính năng tương tự mẫu quản trị thương mại điện tử SHD Admin (giao diện quản trị thương mại điện tử) gồm bảng điều khiển thống kê doanh thu, biểu đồ trực quan, quản lý sản phẩm dạng lưới và dạng bảng, quản lý biến thể size/màu và tồn kho, quản lý đơn hàng, in hóa đơn, quản lý mã giảm giá và khách hàng.
 - Bộ nhận diện thương hiệu: Lấy theo logo chính thức tại `assets/brand/shd-logo.png` với màu chủ đạo Xanh chàm đỉnh núi `#2E3092`, màu nhấn phụ Xanh coban `#232DB0`, màu hành động Đỏ thể thao SHD `#ED1B23` và nền sáng `#FFFFFF` kết hợp `#F8F9FC`.
 - Quy chuẩn ngôn ngữ: Toàn bộ giao diện, chú thích trong mã nguồn và giải thích đều viết bằng tiếng Việt tự nhiên, đầu câu viết hoa còn lại viết thường cho dễ đọc.
 
@@ -26,7 +26,7 @@ SHD-Website/
 │   │   └── 📄 shd-logo.png             -> Logo chính thức của thương hiệu giày SHD
 │   ├── 📁 css/
 │   │   ├── 📄 main.css                 -> Giao diện chính cho trang khách hàng (theo mẫu ND Shoes & bảng màu SHD)
-│   │   ├── 📄 admin.css                -> Giao diện riêng cho trang quản trị (theo mẫu eBazar & bảng màu SHD)
+│   │   ├── 📄 admin.css                -> Giao diện riêng cho trang quản trị (theo mẫu quản trị SHD & bảng màu SHD)
 │   │   └── 📄 responsive.css           -> Xử lý tương thích đa thiết bị (điện thoại, máy tính bảng, chống tràn ngang)
 │   ├── 📁 js/
 │   │   ├── 📄 main.js                  -> Xử lý sự kiện phía khách hàng (chọn size/màu giày, xem nhanh, giỏ hàng trượt, lọc sản phẩm, đóng mở popup an toàn)
@@ -58,15 +58,15 @@ SHD-Website/
 │   │       ├── 📄 orders.php           -> Lịch sử các đơn mua giày và trạng thái giao hàng
 │   │       └── 📄 settings.php         -> Đổi mật khẩu và cập nhật hồ sơ cá nhân
 │   │
-│   └── 📁 admin/                       -> Giao diện dành cho quản trị viên (theo mẫu eBazar)
+│   └── 📁 admin/                       -> Giao diện dành cho quản trị viên (theo mẫu quản trị SHD)
 │       ├── 📁 layouts/
 │       │   ├── 📄 header.php           -> Thanh công cụ trên cùng (Tìm kiếm nhanh, thông báo đơn mới, nút xem cửa hàng, tài khoản admin)
 │       │   ├── 📄 footer.php           -> Chân trang quản trị
 │       │   └── 📄 sidebar.php          -> Thanh điều hướng dọc thu gọn được (Tổng quan, Sản phẩm, Biến thể & Kho, Danh mục, Đơn hàng, Khuyến mãi, Khách hàng)
 │       └── 📁 pages/
-│           ├── 📄 dashboard.php        -> Trang tổng quan eBazar (4 thẻ chỉ số KPI, biểu đồ doanh thu, đơn hàng mới nhất, cảnh báo hết size giày)
+│           ├── 📄 dashboard.php        -> Trang tổng quan SHD Admin (4 thẻ chỉ số KPI, biểu đồ doanh thu, đơn hàng mới nhất, cảnh báo hết size giày)
 │           ├── 📁 products/
-│           │   ├── 📄 list.php         -> Danh sách sản phẩm giày (Chuyển đổi linh hoạt chế độ bảng và chế độ lưới thẻ eBazar)
+│           │   ├── 📄 list.php         -> Danh sách sản phẩm giày (Chuyển đổi linh hoạt chế độ bảng và chế độ lưới thẻ SHD Admin)
 │           │   ├── 📄 add.php          -> Biểu mẫu thêm mẫu giày mới kèm ma trận nhập tồn kho theo cỡ 35-45 và màu sắc
 │           │   └── 📄 edit.php         -> Biểu mẫu chỉnh sửa thông tin giày và cập nhật số lượng tồn kho từng cỡ
 │           ├── 📁 categories/
@@ -75,7 +75,7 @@ SHD-Website/
 │           ├── 📁 orders/
 │           │   ├── 📄 list.php         -> Danh sách đơn đặt hàng từ khách (Lọc theo trạng thái chờ duyệt, đang giao, hoàn thành, đã hủy)
 │           │   ├── 📄 detail.php       -> Xem chi tiết đơn hàng, đôi giày/cỡ giày khách đặt và cập nhật trạng thái đơn
-│           │   └── 📄 invoice.php      -> Mẫu phiếu xuất kho kiêm hóa đơn in ấn chuẩn eBazar mang thương hiệu SHD
+│           │   └── 📄 invoice.php      -> Mẫu phiếu xuất kho kiêm hóa đơn in ấn chuẩn SHD Admin mang thương hiệu SHD
 │           ├── 📁 coupons/
 │           │   └── 📄 list.php         -> Quản lý mã giảm giá và chương trình khuyến mãi
 │           └── 📁 users/
@@ -87,7 +87,7 @@ SHD-Website/
 │   ├── 📄 CartController.php           -> Xử lý giỏ hàng, kiểm tra tồn kho theo size, áp mã giảm giá và tạo đơn hàng
 │   ├── 📄 AuthController.php           -> Xử lý đăng nhập, đăng ký, đăng xuất
 │   ├── 📄 UserController.php           -> Xử lý trang cá nhân và tra cứu đơn hàng của khách
-│   └── 📁 admin/                       -> Nhóm bộ điều khiển riêng cho hệ thống quản trị eBazar
+│   └── 📁 admin/                       -> Nhóm bộ điều khiển riêng cho hệ thống quản trị SHD Admin
 │       ├── 📄 AdminController.php      -> Thống kê doanh thu, số lượng đơn, dữ liệu biểu đồ trang tổng quan
 │       ├── 📄 ProductManageController.php -> Thêm, sửa, xóa giày, tải ảnh và quản lý biến thể size/màu/tồn kho
 │       ├── 📄 CategoryManageController.php -> Quản lý danh mục giày
@@ -137,8 +137,8 @@ Trong suốt quá trình xây dựng, ở mỗi bước bạn bắt buộc phả
   + Kích hoạt kỹ năng `05-phan-tich-va-tai-tao-giao-dien` (`phan-tich-mau-nd-shoes.md`), `04-thiet-ke-ban-mau-bao-design` (`khung-bo-cuc-trang-ban-hang.md`) và `06-xay-dung-ky-thuat-end-to-end` (`ky-thuat-giao-dien-storefront.md`).
   + Viết trọn vẹn: `index.php`, các tệp trong `controllers/` phía khách hàng (`HomeController.php`, `ProductController.php`, `CartController.php`, `AuthController.php`, `UserController.php`) và toàn bộ các tệp giao diện trong `views/client/` (`header.php`, `footer.php`, `sidebar.php`, `home.php`, `products.php`, `product-detail.php`, `cart.php`, `checkout.php`, `order-tracking.php`, `login.php`, `register.php`, `contact.php` và thư mục `profile/`).
 
-- Bước 5 (Xây dựng cổng quản trị, Controllers và Views Admin theo mẫu eBazar):
-  + Kích hoạt kỹ năng `05-phan-tich-va-tai-tao-giao-dien` (`phan-tich-mau-ebazar-admin.md`), `04-thiet-ke-ban-mau-bao-design` (`khung-bo-cuc-trang-quan-tri.md`) và `06-xay-dung-ky-thuat-end-to-end` (`ky-thuat-giao-dien-admin.md`).
+- Bước 5 (Xây dựng cổng quản trị, Controllers và Views Admin theo mẫu quản trị SHD):
+  + Kích hoạt kỹ năng `05-phan-tich-va-tai-tao-giao-dien` (`phan-tich-mau-quan-tri-admin.md`), `04-thiet-ke-ban-mau-bao-design` (`khung-bo-cuc-trang-quan-tri.md`) và `06-xay-dung-ky-thuat-end-to-end` (`ky-thuat-giao-dien-admin.md`).
   + Viết trọn vẹn: `admin.php`, các tệp trong `controllers/admin/` (`AdminController.php`, `ProductManageController.php`, `CategoryManageController.php`, `OrderManageController.php`, `CouponManageController.php`, `UserManageController.php`) và toàn bộ các tệp giao diện trong `views/admin/` (`layouts/`, `dashboard.php`, `products/`, `categories/`, `orders/`, `coupons/`, `users/`).
 
 - Bước 6 (Kiểm thử trình duyệt, rà soát bảo mật và nghiệm thu toàn diện):

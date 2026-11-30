@@ -15,7 +15,7 @@ class ProductManageController
     }
 
     /**
-     * Danh sách sản phẩm giày (hỗ trợ cả chế độ bảng và chế độ lưới thẻ của eBazar)
+     * Danh sách sản phẩm giày (hỗ trợ cả chế độ bảng và chế độ lưới thẻ của hệ thống quản trị)
      */
     public function index(): void
     {

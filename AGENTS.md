@@ -5,13 +5,13 @@ Tài liệu này thiết lập các quy tắc cốt lõi luôn được áp dụ
 ## 1. Mục tiêu tổng thể của dự án
 
 - **Giao diện khách hàng (Storefront)**: Xây dựng dựa trên bố cục và trải nghiệm mua sắm của trang mẫu `https://nd-shoes.mysapo.net/`, tối ưu cho ngành hàng giày thể thao và giày thời trang.
-- **Giao diện quản trị (Admin)**: Xây dựng dựa trên cấu trúc bảng điều khiển thương mại điện tử của mẫu `eBazar` (`https://preview.themeforest.net/item/ebazar-ecommerce-react-admin-template/full_screen_preview/38084808`), phục vụ quản lý sản phẩm đa biến thể, tồn kho, đơn hàng, khách hàng và báo cáo doanh thu.
+- **Giao diện quản trị (Admin)**: Xây dựng dựa trên cấu trúc bảng điều khiển thương mại điện tử của mẫu `SHD Admin` (`giao diện quản trị thương mại điện tử`), phục vụ quản lý sản phẩm đa biến thể, tồn kho, đơn hàng, khách hàng và báo cáo doanh thu.
 - **Phạm vi thực hiện**: Xây dựng hoàn chỉnh từ đầu đến cuối (end-to-end), bao gồm thiết kế giao diện, cơ sở dữ liệu, hệ thống xử lý phía máy chủ, kết nối dữ liệu và kiểm thử vận hành.
 
 ## 2. Quy chuẩn ngôn ngữ và trình bày
 
 - Toàn bộ tài liệu, ghi chú, giải thích và giao diện người dùng được viết bằng tiếng Việt tự nhiên.
-- Áp dụng quy tắc **đầu câu viết hoa, còn lại viết thường** (chỉ viết hoa chữ cái đầu câu và các danh từ riêng hoặc tên viết tắt như SHD, Sapo, eBazar, API, HTML, CSS) để văn bản mạch lạc, thoáng mắt và dễ đọc.
+- Áp dụng quy tắc **đầu câu viết hoa, còn lại viết thường** (chỉ viết hoa chữ cái đầu câu và các danh từ riêng hoặc tên viết tắt như SHD, Sapo, SHD Admin, API, HTML, CSS) để văn bản mạch lạc, thoáng mắt và dễ đọc.
 - Không lạm dụng kiểu viết hoa chữ cái đầu của mọi từ hoặc viết in hoa toàn bộ tiêu đề gây mỏi mắt.
 
 ## 3. Quy tắc báo cáo bắt buộc trong suốt quá trình làm việc
@@ -52,7 +52,7 @@ Hệ thống kỹ năng nằm tại thư mục `.agents/skills/`, được tổn
 | | `khung-bo-cuc-trang-quan-tri.md` | Đặc tả bố cục chi tiết cho các màn hình phía người quản trị cửa hàng. |
 | `05-phan-tich-va-tai-tao-giao-dien` | `SKILL.md` | Quy trình khảo sát, bóc tách thành phần từ trang web mẫu và tái tạo theo thương hiệu SHD. |
 | | `phan-tich-mau-nd-shoes.md` | Phân tích cấu trúc, tính năng của `nd-shoes.mysapo.net` và hướng dẫn chuyển sang màu SHD. |
-| | `phan-tich-mau-ebazar-admin.md` | Phân tích cấu trúc, bảng biểu của mẫu quản trị `eBazar` và cách áp dụng cho cửa hàng giày. |
+| | `phan-tich-mau-quan-tri-admin.md` | Phân tích cấu trúc, bảng biểu của mẫu quản trị `SHD Admin` và cách áp dụng cho cửa hàng giày. |
 | `06-xay-dung-ky-thuat-end-to-end` | `SKILL.md` | Quy trình lập trình từng phần từ cơ sở dữ liệu, máy chủ xử lý đến giao diện người dùng. |
 | | `kien-truc-du-lieu-va-api.md` | Thiết kế cấu trúc bảng dữ liệu và các đường dẫn giao tiếp giữa giao diện với máy chủ. |
 | | `ky-thuat-giao-dien-storefront.md` | Hướng dẫn lập trình giao diện khách hàng mượt mà, bộ lọc nhanh và chuẩn tìm kiếm. |

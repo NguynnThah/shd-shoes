@@ -25,4 +25,4 @@ Hình ảnh logo SHD gồm **dãy núi góc cạnh màu xanh chàm đậm (`#2E3
 3. **Thông số điều chỉnh thị giác (theo chuẩn Taste skill)**:
    - **Độ biến thiên bố cục (Design variance - mức 6/10)**: Giữ cấu trúc lưới sản phẩm rõ ràng để khách dễ mua hàng, nhưng tạo sự phá cách ở vùng ảnh quảng cáo đầu trang và khu vực giới thiệu bộ sưu tập nổi bật.
    - **Cường độ chuyển động (Motion intensity - mức 5/10)**: Hiệu ứng mượt mà khi di chuột vào thẻ giày (phóng nhẹ ảnh giày, trượt thanh nút chọn nhanh, đổi góc chụp) mà không gây rối mắt hay làm chậm trang.
-   - **Mật độ thông tin (Visual density - mức 6/10 ở trang bán hàng, mức 8/10 ở trang quản trị)**: Trang bán hàng thoáng đãng, giàu khoảng trắng; trang quản trị eBazar cô đọng, hiển thị được nhiều số liệu và bảng biểu trên một màn hình.
+   - **Mật độ thông tin (Visual density - mức 6/10 ở trang bán hàng, mức 8/10 ở trang quản trị)**: Trang bán hàng thoáng đãng, giàu khoảng trắng; trang quản trị SHD Admin cô đọng, hiển thị được nhiều số liệu và bảng biểu trên một màn hình.

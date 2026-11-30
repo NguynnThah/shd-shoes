@@ -15,7 +15,7 @@ require ROOT_PATH . '/views/client/layouts/header.php';
                     <a href="index.php?page=profile-orders" class="btn btn-outline btn-sm">Lịch sử đơn mua giày</a>
                     <a href="index.php?page=profile-settings" class="btn btn-outline btn-sm">Cập nhật hồ sơ &amp; Mật khẩu</a>
                     <?php if (isAdmin()): ?>
-                        <a href="admin.php" class="btn btn-accent btn-sm">Vào trang Quản trị eBazar</a>
+                        <a href="admin.php" class="btn btn-accent btn-sm">Vào trang Quản trị SHD Admin</a>
                     <?php endif; ?>
                     <a href="index.php?page=logout" class="btn btn-outline btn-sm" style="color:var(--shd-accent); border-color:var(--shd-accent);">Đăng xuất</a>
                 </div>

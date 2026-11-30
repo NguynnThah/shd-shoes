@@ -24,7 +24,7 @@ I. RÀNG BUỘC PHÂN TÁCH THÔNG TIN HIỂN THỊ (KHÁCH HÀNG VS QUẢN TR�
      + Thông tin cơ bản của đôi giày: Màu sắc thân giày và phối màu đế, mô tả chất liệu bề mặt dễ hiểu (da PU bóng sang trọng, da PU vân cá tính, ánh kim tuyến nổi bật, PVC bền nhẹ dễ vệ sinh), kiểu dáng đế (đế thể thao êm ái, đế thấp thời trang), giá bán, bảng hướng dẫn đo chân chọn size, giỏ hàng và đặt hàng nhanh.
    - Bộ lọc phía khách hàng đơn giản, trực quan: Lọc theo Phong cách (`Thể thao`, `Thời trang`), Màu sắc, Kích cỡ chân (`36` đến `44`) và Khoảng giá.
 
-2. Ở Giao diện Quản trị (`admin.html` - Thiết kế theo mẫu `eBazar`):
+2. Ở Giao diện Quản trị (`admin.html` - Thiết kế theo mẫu `SHD Admin`):
    - Nguyên tắc cốt lõi: NẠP CHÍNH XÁC 100% từng ký tự, công thức và con số từ bảng dữ liệu kiểm kho thực tế của cửa hàng để phục vụ quản lý và kiểm hàng.
    - Các bảng dữ liệu bắt buộc phải có mặt đầy đủ và chính xác tuyệt đối trong Admin:
      + Thẻ chỉ số tổng quan: `21 sản phẩm` / `333 đôi` | `4 chất liệu` (`PUG`, `PUT`, `PUS`, `PVC`) | `4 mã đế` (`MN`, `DG`, `CL`, `LW`).
@@ -87,9 +87,9 @@ II. LỘ TRÌNH THỰC HIỆN VÀ GỌI BỘ KỸ NĂNG TƯƠNG ỨNG Ở MỖI 
   + Kích hoạt kỹ năng `03-tham-my-va-nhan-dien-shd` (`he-thong-mau-sac-va-chu-viet.md`, `tieu-chuan-chong-ai-slop.md`), `04-thiet-ke-ban-mau-bao-design` (`khung-bo-cuc-trang-ban-hang.md`) và `05-phan-tich-va-tai-tao-giao-dien` (`phan-tich-mau-nd-shoes.md`).
   + Tạo tệp `index.html` và `assets/js/storefront-app.js`: chỉ hiển thị mẫu giày, chọn size, màu sắc, phong cách (`Thể thao` / `Thời trang`) và thông tin cơ bản; tích hợp giỏ hàng, đặt hàng và đảm bảo tuyệt đối không bị tràn màn hình điện thoại hay lỗi màn hình đen xám khi mở popup.
 
-- Bước 3 (Xây dựng giao diện Quản trị `admin.html` chuẩn eBazar nạp chính xác 100% bảng kiểm kho):
-  + Kích hoạt kỹ năng `04-thiet-ke-ban-mau-bao-design` (`khung-bo-cuc-trang-quan-tri.md`), `05-phan-tich-va-tai-tao-giao-dien` (`phan-tich-mau-ebazar-admin.md`) và `06-xay-dung-ky-thuat-end-to-end` (`ky-thuat-giao-dien-admin.md`).
-  + Tạo tệp `admin.html` và `assets/js/ebazar-admin-app.js` gồm đủ 5 tab chuyên sâu khớp 100% với bảng dữ liệu của bạn:
+- Bước 3 (Xây dựng giao diện Quản trị `admin.html` chuẩn SHD Admin nạp chính xác 100% bảng kiểm kho):
+  + Kích hoạt kỹ năng `04-thiet-ke-ban-mau-bao-design` (`khung-bo-cuc-trang-quan-tri.md`), `05-phan-tich-va-tai-tao-giao-dien` (`phan-tich-mau-quan-tri-admin.md`) và `06-xay-dung-ky-thuat-end-to-end` (`ky-thuat-giao-dien-admin.md`).
+  + Tạo tệp `admin.html` và `assets/js/shd-admin-app.js` gồm đủ 5 tab chuyên sâu khớp 100% với bảng dữ liệu của bạn:
     1. Tổng quan & Ghi chú danh mục (Bảng 4 mã chất liệu, Bảng 4 mã đế, Quy tắc khi kiểm hàng).
     2. Bảng Danh mục giày & Tồn kho (Ma trận 21 mẫu x Size 36–44 = 333 đôi, cho phép chỉnh sửa tồn kho từng size).
     3. Bảng Ảnh đối chiếu 21 sản phẩm (tra theo tên giày, ghi chú chất liệu/đế, trạng thái kiểm hàng).

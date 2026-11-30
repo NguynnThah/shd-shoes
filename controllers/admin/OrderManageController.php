@@ -1,6 +1,6 @@
 <?php
 /**
- * Bộ điều khiển quản lý đơn đặt hàng, duyệt đơn và xuất hóa đơn eBazar (OrderManageController.php)
+ * Bộ điều khiển quản lý đơn đặt hàng, duyệt đơn và xuất hóa đơn SHD Admin (OrderManageController.php)
  */
 
 class OrderManageController
@@ -50,7 +50,7 @@ class OrderManageController
     }
 
     /**
-     * Xuất mẫu hóa đơn bán hàng chuẩn eBazar để in ấn
+     * Xuất mẫu hóa đơn bán hàng chuẩn SHD Admin để in ấn
      */
     public function invoice(): void
     {

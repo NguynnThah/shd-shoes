@@ -227,7 +227,7 @@ INSERT INTO `coupons` (`id`, `code`, `title`, `discount_type`, `discount_value`,
 (2, 'SHDSPORT10', 'Giảm 10% cho toàn bộ dòng giày thể thao và chạy bộ SHD', 'percent', 10, 1000000, 300, 18, '2027-12-31', 1),
 (3, 'SHDVIP250', 'Ưu đãi giảm 250.000₫ cho đơn hàng từ 2.500.000₫', 'fixed', 250000, 2500000, 100, 7, '2027-12-31', 1);
 
--- Nạp đơn hàng mẫu để bảng điều khiển eBazar hiển thị thống kê thực tế ngay khi chạy
+-- Nạp đơn hàng mẫu để bảng điều khiển SHD Admin hiển thị thống kê thực tế ngay khi chạy
 INSERT INTO `orders` (`id`, `order_code`, `user_id`, `customer_name`, `customer_phone`, `customer_email`, `shipping_address`, `order_note`, `subtotal_amount`, `shipping_fee`, `discount_amount`, `coupon_code`, `total_amount`, `payment_method`, `payment_status`, `order_status`, `created_at`) VALUES
 (1, 'SHD-20261101', 2, 'Nguyễn Minh Hoàng', '0987654321', 'hoang.nguyen@gmail.com', '45 Lê Lợi, Quận Hải Châu, TP. Đà Nẵng', 'Giao giờ hành chính giúp mình', 2580000, 0, 100000, 'SHDWELCOME', 2480000, 'cod', 'paid', 'completed', DATE_SUB(NOW(), INTERVAL 5 DAY)),
 (2, 'SHD-20261102', 3, 'Trần Thu Hà', '0912345678', 'thuha.tran@gmail.com', '88 Cầu Giấy, Quận Cầu Giấy, Hà Nội', 'Gọi trước khi giao 15 phút', 1090000, 0, 0, NULL, 1090000, 'bank_transfer', 'paid', 'shipping', DATE_SUB(NOW(), INTERVAL 2 DAY)),

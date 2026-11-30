@@ -1,5 +1,5 @@
 /**
- * Xử lý sự kiện trên bảng điều khiển quản trị SHD Admin theo mẫu eBazar (admin.js)
+ * Xử lý sự kiện trên bảng điều khiển quản trị SHD Admin theo mẫu quản trị SHD (admin.js)
  * Quản lý thanh điều hướng thu gọn, chế độ xem lưới/bảng và thêm dòng kích cỡ giày
  */
 
@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Chuyển đổi giữa chế độ xem bảng (List View) và chế độ lưới thẻ (Grid View) của eBazar
+    // Chuyển đổi giữa chế độ xem bảng (List View) và chế độ lưới thẻ (Grid View) của hệ thống quản trị
     const viewTableBtn = document.getElementById('btnViewTable');
     const viewGridBtn = document.getElementById('btnViewGrid');
     const blockTableView = document.getElementById('productTableView');

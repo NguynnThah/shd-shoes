@@ -12,7 +12,7 @@ $st = getOrderStatusInfo($order['order_status']);
         <p style="color:var(--eb-muted); font-size:0.92rem;">Ngày tạo: <?= date('d/m/Y H:i', strtotime($order['created_at'])) ?></p>
     </div>
     <div style="display:flex; gap:10px;">
-        <a href="admin.php?page=order-invoice&amp;id=<?= (int)$order['id'] ?>" class="btn btn-accent btn-sm">Xuất hóa đơn eBazar</a>
+        <a href="admin.php?page=order-invoice&amp;id=<?= (int)$order['id'] ?>" class="btn btn-accent btn-sm">Xuất hóa đơn SHD Admin</a>
         <a href="admin.php?page=orders" class="btn btn-outline btn-sm">Quay lại danh sách</a>
     </div>
 </div>

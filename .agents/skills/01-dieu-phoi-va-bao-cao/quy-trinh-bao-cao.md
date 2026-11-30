@@ -5,7 +5,7 @@ Tài liệu này quy định chuẩn mực giao tiếp và báo cáo tiến đ�
 ## 1. Quy tắc trình bày ngôn ngữ
 
 - Sử dụng tiếng Việt tự nhiên, mạch lạc, rõ nghĩa.
-- Tuân thủ quy tắc **đầu câu viết hoa, còn lại viết thường** ở tất cả các tiêu đề, mục lục và danh sách gạch đầu dòng (chỉ viết hoa các tên riêng như SHD, Sapo, eBazar hoặc từ viết tắt kỹ thuật như HTML, CSS, API, SQL).
+- Tuân thủ quy tắc **đầu câu viết hoa, còn lại viết thường** ở tất cả các tiêu đề, mục lục và danh sách gạch đầu dòng (chỉ viết hoa các tên riêng như SHD, Sapo, SHD Admin hoặc từ viết tắt kỹ thuật như HTML, CSS, API, SQL).
 - Giải thích các khái niệm kỹ thuật bằng ngôn từ dễ hiểu, đi thẳng vào trọng tâm.
 
 ## 2. Cấu trúc báo cáo 3 phần bắt buộc

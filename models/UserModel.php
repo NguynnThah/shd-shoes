@@ -80,7 +80,7 @@ class UserModel
     }
 
     /**
-     * Lấy danh sách toàn bộ thành viên cho trang quản trị eBazar
+     * Lấy danh sách toàn bộ thành viên cho trang quản trị SHD Admin
      */
     public function getAllForAdmin(): array
     {

@@ -20,7 +20,7 @@ Tài liệu này chia nhỏ toàn bộ quá trình xây dựng website bán già
 - **Chặng 3.3**: Xây dựng trang danh mục có bộ lọc kích cỡ/màu sắc/giá bán và cửa sổ xem nhanh sản phẩm.
 - **Chặng 3.4**: Xây dựng trang chi tiết sản phẩm giày (chọn màu, chọn cỡ, bảng quy đổi size chân, mô tả, đánh giá) cùng luồng giỏ hàng, thanh toán và tra cứu đơn hàng.
 
-## Giai đoạn 4: Xây dựng giao diện quản trị (Admin theo mẫu eBazar)
+## Giai đoạn 4: Xây dựng giao diện quản trị (Admin theo mẫu quản trị SHD)
 
 - **Chặng 4.1**: Xây dựng khung quản trị gồm thanh điều hướng bên trái có thể thu gọn, thanh công cụ phía trên và trang bảng điều khiển thống kê doanh thu, đơn hàng, biểu đồ trực quan.
 - **Chặng 4.2**: Xây dựng các trang quản lý sản phẩm (dạng lưới và dạng bảng), trang thêm/sửa sản phẩm giày kèm quản lý biến thể kích cỡ và tồn kho.

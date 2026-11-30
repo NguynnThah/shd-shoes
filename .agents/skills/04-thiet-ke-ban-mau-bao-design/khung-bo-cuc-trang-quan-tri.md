@@ -1,6 +1,6 @@
 # Khung bố cục chi tiết cho giao diện quản trị (Admin)
 
-Tài liệu này mô tả cấu trúc chi tiết các màn hình quản trị cửa hàng giày SHD dựa trên phong cách thiết kế của mẫu eBazar, được điều chỉnh đồng bộ với màu thương hiệu SHD.
+Tài liệu này mô tả cấu trúc chi tiết các màn hình quản trị cửa hàng giày SHD dựa trên phong cách thiết kế của mẫu quản trị SHD, được điều chỉnh đồng bộ với màu thương hiệu SHD.
 
 ## 1. Cấu trúc khung quản trị chung (Admin layout shell)
 
@@ -23,10 +23,10 @@ Tài liệu này mô tả cấu trúc chi tiết các màn hình quản trị c�
 
 ### 2.2. Màn hình quản lý sản phẩm và kho kích cỡ
 
-- Hỗ trợ chuyển đổi linh hoạt giữa **chế độ xem lưới thẻ (Product grid)** và **chế độ xem bảng chi tiết (Product list)** giống hệt eBazar.
+- Hỗ trợ chuyển đổi linh hoạt giữa **chế độ xem lưới thẻ (Product grid)** và **chế độ xem bảng chi tiết (Product list)** giống hệt SHD Admin.
 - Biểu mẫu thêm/sửa sản phẩm chia thành 2 cột trực quan: cột trái nhập thông tin mô tả, bộ ảnh và bảng kích cỡ; cột phải thiết lập giá bán, danh mục, trạng thái hiển thị và số lượng tồn kho cho từng cỡ giày (35 - 45).
 
 ### 2.3. Màn hình quản lý đơn hàng và hóa đơn
 
 - Bảng danh sách đơn hàng có bộ lọc nhanh theo trạng thái (Tất cả, Chờ xác nhận, Đang giao, Hoàn thành, Đã hủy).
-- Trang chi tiết đơn hàng hiển thị rõ: thông tin người mua, địa chỉ nhận hàng, danh sách từng đôi giày (kèm ảnh, màu sắc, cỡ giày đã chọn), lịch sử cập nhật trạng thái và nút xuất hóa đơn chuẩn mẫu eBazar mang logo SHD.
+- Trang chi tiết đơn hàng hiển thị rõ: thông tin người mua, địa chỉ nhận hàng, danh sách từng đôi giày (kèm ảnh, màu sắc, cỡ giày đã chọn), lịch sử cập nhật trạng thái và nút xuất hóa đơn chuẩn mẫu quản trị SHD mang logo SHD.

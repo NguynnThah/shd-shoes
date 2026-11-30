@@ -1,6 +1,6 @@
 <?php
 /**
- * Bộ điều khiển trang tổng quan quản trị SHD Admin theo mẫu eBazar (AdminController.php)
+ * Bộ điều khiển trang tổng quan quản trị SHD Admin theo mẫu quản trị SHD (AdminController.php)
  */
 
 class AdminController
@@ -23,7 +23,7 @@ class AdminController
         $recentOrders = array_slice($this->orderModel->getAllForAdmin(), 0, 6);
         $lowStockVariants = $this->productModel->getLowStockVariants(6);
 
-        $pageTitle = 'Bảng điều khiển eBazar - SHD Admin';
+        $pageTitle = 'Bảng điều khiển SHD Admin - SHD Admin';
         require ROOT_PATH . '/views/admin/pages/dashboard.php';
     }
 }

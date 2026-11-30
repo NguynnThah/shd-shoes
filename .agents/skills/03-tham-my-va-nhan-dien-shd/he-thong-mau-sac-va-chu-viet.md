@@ -17,7 +17,7 @@ Tài liệu này quy định các thông số thiết kế chuẩn mực đượ
 ### 1.2. Nhóm màu nền, bề mặt và trạng thái (Neutral & semantic colors)
 
 - **Nền chính (Background primary)**: `#FFFFFF` (trắng tinh khiết giống nền logo, giúp ảnh sản phẩm giày có độ tương phản cao nhất).
-- **Nền phân tách vùng (Background secondary)**: `#F8F9FC` (trắng ánh xanh chàm cực nhẹ, dùng làm nền cho các khu vực xen kẽ trên trang chủ và nền tổng thể của trang quản trị eBazar).
+- **Nền phân tách vùng (Background secondary)**: `#F8F9FC` (trắng ánh xanh chàm cực nhẹ, dùng làm nền cho các khu vực xen kẽ trên trang chủ và nền tổng thể của trang quản trị SHD Admin).
 - **Nền nhấn nhẹ thương hiệu (Brand tint)**: `#EEF0FA` (nền xanh nhạt cho thẻ tính năng, dòng đang được chọn trong bảng quản trị) và `#FDE2E3` (nền đỏ phấn nhạt cho nhãn khuyến mãi).
 - **Màu chữ chính (Text primary)**: `#0F172A` (đen xanh than đậm, dễ đọc hơn màu đen thuần `#000000`).
 - **Màu chữ phụ (Text secondary)**: `#475569` (dùng cho mô tả phụ, nhãn thuộc tính, ngày tháng).

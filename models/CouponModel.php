@@ -69,7 +69,7 @@ class CouponModel
     }
 
     /**
-     * Lấy toàn bộ mã giảm giá cho trang quản trị eBazar
+     * Lấy toàn bộ mã giảm giá cho trang quản trị SHD Admin
      */
     public function getAllForAdmin(): array
     {

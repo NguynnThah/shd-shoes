@@ -1,6 +1,6 @@
 <?php
 /**
- * Cổng vào trung tâm của hệ thống quản trị viên SHD Admin theo mẫu eBazar (admin.php)
+ * Cổng vào trung tâm của hệ thống quản trị viên SHD Admin theo mẫu quản trị SHD (admin.php)
  * Kiểm tra quyền quản trị viên nghiêm ngặt trước khi cho phép thao tác dữ liệu
  */
 

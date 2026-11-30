@@ -1,6 +1,6 @@
 # Đặc tả nghiệp vụ và phân tách dữ liệu hiển thị (Khách hàng vs Quản trị) - SHD Shoes
 
-Tài liệu này định nghĩa quy tắc phân tách thông tin hiển thị giữa **giao diện khách hàng (Storefront)** và **giao diện quản trị (Admin eBazar)**, đồng thời khóa chặt bộ dữ liệu kho thực tế **21 mẫu giày / 333 đôi** triển khai trên nền tảng **GitHub Pages**.
+Tài liệu này định nghĩa quy tắc phân tách thông tin hiển thị giữa **giao diện khách hàng (Storefront)** và **giao diện quản trị (Admin SHD Admin)**, đồng thời khóa chặt bộ dữ liệu kho thực tế **21 mẫu giày / 333 đôi** triển khai trên nền tảng **GitHub Pages**.
 
 ## 1. Nguyên tắc phân tách thông tin hiển thị (Rất quan trọng)
 
@@ -12,7 +12,7 @@ Tài liệu này định nghĩa quy tắc phân tách thông tin hiển thị gi
   - Các nút chọn **Size giày (từ 36 đến 44)**: chỉ hiển thị trạng thái còn chọn được hoặc hết size, không hiện con số tồn kho nội bộ gây rối mắt.
   - **Thông tin cơ bản của giày**: màu sắc dễ gọi (Vàng Gold, Xanh Mint, Tím Purple, Bạc Silver, Xanh Blue, Xanh lá Green, Trắng, Đen), chất liệu bề mặt dễ hiểu (da PU bóng, da PU vân, da kim tuyến, PVC bền nhẹ), kiểu dáng đế (đế thể thao êm ái, đế thấp thời trang), giá bán và chính sách đổi size/bảo hành của SHD.
 
-### 1.2. Giao diện Quản trị (`admin.html` - Theo mẫu eBazar)
+### 1.2. Giao diện Quản trị (`admin.html` - Theo mẫu quản trị SHD)
 - **Mục tiêu**: Dành cho người quản lý và kiểm kho của SHD, **bắt buộc nạp chính xác 100% từng ký tự và con số** từ bảng dữ liệu kho thực tế.
 - **Những thông tin nạp chính xác vào Admin**:
   - Tổng quy mô: **21 sản phẩm / 333 đôi**.

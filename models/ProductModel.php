@@ -159,7 +159,7 @@ class ProductModel
     }
 
     /**
-     * Lấy toàn bộ sản phẩm kèm tổng tồn kho và tổng đã bán cho trang quản trị eBazar
+     * Lấy toàn bộ sản phẩm kèm tổng tồn kho và tổng đã bán cho trang quản trị SHD Admin
      */
     public function getAllForAdmin(): array
     {

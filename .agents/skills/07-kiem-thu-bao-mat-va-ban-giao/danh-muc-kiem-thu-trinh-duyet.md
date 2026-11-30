@@ -21,5 +21,5 @@ Thực hiện kiểm tra giao diện ở 3 kích thước màn hình tiêu chu�
 
 - **Kịch bản 1 - Tìm kiếm và lọc giày**: Nhập tên giày vào ô tìm kiếm, chọn lọc theo cỡ giày `41` và khoảng giá -> Danh sách cập nhật đúng sản phẩm thỏa mãn điều kiện.
 - **Kịch bản 2 - Chọn biến thể và giỏ hàng**: Mở chi tiết một đôi giày SHD, đổi màu sắc, chọn cỡ giày còn hàng, thêm vào giỏ, tăng/giảm số lượng trong giỏ hàng -> Tổng tiền tính toán chính xác từng đồng.
-- **Kịch bản 3 - Đặt hàng và đồng bộ quản trị**: Điền thông tin giao hàng, bấm hoàn tất đặt hàng -> Mở sang giao diện quản trị eBazar, kiểm tra đơn hàng mới đã xuất hiện ở đầu danh sách và số lượng tồn kho của cỡ giày đó đã giảm tương ứng.
+- **Kịch bản 3 - Đặt hàng và đồng bộ quản trị**: Điền thông tin giao hàng, bấm hoàn tất đặt hàng -> Mở sang giao diện quản trị SHD Admin, kiểm tra đơn hàng mới đã xuất hiện ở đầu danh sách và số lượng tồn kho của cỡ giày đó đã giảm tương ứng.
 - **Kịch bản 4 - Thao tác quản trị viên**: Thêm một mẫu giày mới hoặc đổi trạng thái đơn hàng bên trang quản trị -> Mở lại trang khách hàng kiểm tra dữ liệu đã được cập nhật ngay lập tức.

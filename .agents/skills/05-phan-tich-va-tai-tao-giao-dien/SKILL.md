@@ -2,7 +2,7 @@
 name: 05-phan-tich-va-tai-tao-giao-dien
 description: >-
   Kỹ năng khảo sát, bóc tách cấu trúc thành phần từ hai trang web mẫu
-  (nd-shoes.mysapo.net và eBazar Admin) để tái tạo thành hệ thống giao diện
+  (nd-shoes.mysapo.net và SHD Admin) để tái tạo thành hệ thống giao diện
   chuẩn thương hiệu SHD. Kích hoạt khi xây dựng các màn hình giao diện theo mẫu.
 ---
 
@@ -14,7 +14,7 @@ Kỹ năng này được Việt hóa và điều chỉnh từ kho mã nguồn `J
 
 - **`SKILL.md`** (tệp hiện tại): Quy định quy trình 5 bước chuẩn mực để phân tích một trang web mẫu và tái cấu trúc thành các thành phần mã nguồn sạch sẽ.
 - **[`phan-tich-mau-nd-shoes.md`](./phan-tich-mau-nd-shoes.md)**: Hồ sơ khảo sát chi tiết giao diện khách hàng `https://nd-shoes.mysapo.net/` và bảng quy đổi sang thiết kế của SHD.
-- **[`phan-tich-mau-ebazar-admin.md`](./phan-tich-mau-ebazar-admin.md)**: Hồ sơ khảo sát chi tiết giao diện quản trị `eBazar` và bảng quy đổi sang hệ thống quản trị của SHD.
+- **[`phan-tich-mau-quan-tri-admin.md`](./phan-tich-mau-quan-tri-admin.md)**: Hồ sơ khảo sát chi tiết giao diện quản trị `SHD Admin` và bảng quy đổi sang hệ thống quản trị của SHD.
 
 ## 2. Quy trình 5 bước tái tạo và chuyển đổi giao diện
 

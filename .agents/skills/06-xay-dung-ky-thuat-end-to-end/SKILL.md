@@ -15,7 +15,7 @@ Kỹ năng này được tổng hợp và Việt hóa từ nhóm kỹ năng xây
 - **`SKILL.md`** (tệp hiện tại): Định nghĩa phương pháp lập trình theo từng lát cắt dọc và quy tắc tổ chức mã nguồn sạch sẽ, dễ mở rộng.
 - **[`kien-truc-du-lieu-va-api.md`](./kien-truc-du-lieu-va-api.md)**: Thiết kế cấu trúc cơ sở dữ liệu chuẩn cho ngành giày dép và danh sách các điểm cuối giao tiếp dữ liệu giữa giao diện với máy chủ.
 - **[`ky-thuat-giao-dien-storefront.md`](./ky-thuat-giao-dien-storefront.md)**: Quy chuẩn lập trình giao diện khách hàng mượt mà, quản lý giỏ hàng, lọc sản phẩm và tối ưu hiển thị đa thiết bị.
-- **[`ky-thuat-giao-dien-admin.md`](./ky-thuat-giao-dien-admin.md)**: Quy chuẩn lập trình hệ thống quản trị eBazar, xử lý biểu mẫu sản phẩm đa biến thể, bảng dữ liệu và biểu đồ thống kê.
+- **[`ky-thuat-giao-dien-admin.md`](./ky-thuat-giao-dien-admin.md)**: Quy chuẩn lập trình hệ thống quản trị SHD Admin, xử lý biểu mẫu sản phẩm đa biến thể, bảng dữ liệu và biểu đồ thống kê.
 
 ## 2. Nguyên tắc lập trình cốt lõi
 

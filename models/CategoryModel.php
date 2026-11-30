@@ -27,7 +27,7 @@ class CategoryModel
     }
 
     /**
-     * Lấy toàn bộ danh mục phục vụ trang quản trị eBazar
+     * Lấy toàn bộ danh mục phục vụ trang quản trị SHD Admin
      */
     public function getAllForAdmin(): array
     {

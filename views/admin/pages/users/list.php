@@ -1,6 +1,6 @@
 <?php
 /**
- * Quản lý danh sách khách hàng và thành viên trên eBazar Admin (views/admin/pages/users/list.php)
+ * Quản lý danh sách khách hàng và thành viên trên SHD Admin (views/admin/pages/users/list.php)
  */
 require ROOT_PATH . '/views/admin/layouts/header.php';
 ?>

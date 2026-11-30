@@ -55,7 +55,7 @@ Lưu ý về tên tệp: Riêng hai tên tệp `AGENTS.md` (ở thư mục gốc
 
 1. **`SKILL.md`**: Tệp hướng dẫn quy trình 5 bước để khảo sát một trang web mẫu, bóc tách từng thành phần giao diện và viết lại bằng mã nguồn hiện đại.
 2. **`phan-tich-mau-nd-shoes.md`**: Dùng làm bản thiết kế chi tiết khi xây dựng giao diện khách hàng dựa trên mẫu `https://nd-shoes.mysapo.net/`, chỉ rõ những điểm cần giữ lại về mặt bố cục và những điểm cần thay đổi sang bộ màu SHD.
-3. **`phan-tich-mau-ebazar-admin.md`**: Dùng làm bản thiết kế chi tiết khi xây dựng giao diện quản trị dựa trên mẫu `eBazar`, liệt kê đầy đủ các màn hình chức năng quản lý cửa hàng cần tái tạo.
+3. **`phan-tich-mau-quan-tri-admin.md`**: Dùng làm bản thiết kế chi tiết khi xây dựng giao diện quản trị dựa trên mẫu `SHD Admin`, liệt kê đầy đủ các màn hình chức năng quản lý cửa hàng cần tái tạo.
 
 ### 2.7. Kỹ năng 06: Xây dựng kỹ thuật end-to-end (`.agents/skills/06-xay-dung-ky-thuat-end-to-end/`)
 *Kế thừa từ nhóm kỹ năng xây dựng (`incremental-implementation`, `frontend-ui-engineering`, `api-and-interface-design`, `test-driven-development`) của `addyosmani/agent-skills`.*

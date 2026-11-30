@@ -1,6 +1,6 @@
 <?php
 /**
- * Màn hình tổng quan kinh doanh chuẩn mẫu eBazar (views/admin/pages/dashboard.php)
+ * Màn hình tổng quan kinh doanh chuẩn mẫu quản trị SHD (views/admin/pages/dashboard.php)
  */
 require ROOT_PATH . '/views/admin/layouts/header.php';
 ?>
@@ -16,7 +16,7 @@ require ROOT_PATH . '/views/admin/layouts/header.php';
     </div>
 </div>
 
-<!-- Hàng 1: 4 Thẻ chỉ số KPI chính chuẩn eBazar -->
+<!-- Hàng 1: 4 Thẻ chỉ số KPI chính chuẩn SHD Admin -->
 <div class="kpi-grid">
     <div class="kpi-card">
         <div class="kpi-info">

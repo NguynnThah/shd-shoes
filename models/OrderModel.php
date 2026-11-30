@@ -164,7 +164,7 @@ class OrderModel
     }
 
     /**
-     * Lấy danh sách toàn bộ đơn hàng cho trang quản trị eBazar (có lọc theo trạng thái)
+     * Lấy danh sách toàn bộ đơn hàng cho trang quản trị SHD Admin (có lọc theo trạng thái)
      */
     public function getAllForAdmin(string $statusFilter = ''): array
     {
@@ -192,7 +192,7 @@ class OrderModel
     }
 
     /**
-     * Thống kê tổng quan cho Dashboard eBazar
+     * Thống kê tổng quan cho Dashboard SHD Admin
      */
     public function getDashboardStats(): array
     {

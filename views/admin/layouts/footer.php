@@ -6,7 +6,7 @@
             </main>
 
             <footer style="padding:18px 28px; border-top:1px solid var(--eb-border); background:#FFFFFF; font-size:0.86rem; color:var(--eb-muted); text-align:center;" class="no-print">
-                &copy; <?= date('Y') ?> Hệ thống quản trị thương mại điện tử SHD Shoes (Thiết kế theo chuẩn eBazar Admin).
+                &copy; <?= date('Y') ?> Hệ thống quản trị thương mại điện tử SHD Shoes (Thiết kế theo chuẩn SHD Admin).
             </footer>
         </div>
     </div>
