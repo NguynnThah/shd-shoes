@@ -16,8 +16,8 @@
     // Cấu hình các hình ảnh tiêu đề (Hero Banner & 4 Banner Bộ sưu tập) trên trang chủ
     const DEFAULT_SITE_IMAGES = {
         heroBanner: {
-            title: 'Ảnh tiêu đề chính đầu trang (Hero Banner)',
-            subtitle: 'Hiển thị ở khối mở đầu trang chủ khách hàng (Kích thước đề xuất: 1000x800px)',
+            title: 'Ảnh tiêu đề chính đầu trang',
+            subtitle: 'Hiển thị ở khối mở đầu trang chủ khách hàng',
             url: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1000&q=85'
         },
         collectionSport: {

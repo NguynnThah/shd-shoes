@@ -73,7 +73,7 @@
             </div>
             <div class="kpi-card">
                 <div class="kpi-info">
-                    <span>Tổng tồn kho thực tế (Size 36–44)</span>
+                    <span>Tổng tồn kho thực tế</span>
                     <strong style="color:var(--eb-accent);">${totalPairs} đôi</strong>
                 </div>
                 <div class="kpi-icon kpi-red">${totalPairs}</div>
@@ -365,7 +365,7 @@
                     <tr>
                         <th>STT</th>
                         <th>MÃ GIÀY &amp; TÊN HIỂN THỊ</th>
-                        <th>ALBUM HÌNH ẢNH HIỆN CÓ (KHÁCH XEM ĐƯỢC TẤT CẢ CÁC ẢNH NÀY)</th>
+                        <th>ALBUM HÌNH ẢNH HIỆN CÓ</th>
                         <th>THÊM NHIỀU ẢNH MỚI</th>
                     </tr>
                 </thead>
@@ -386,7 +386,7 @@
                                 <td><strong>${idx + 1}</strong></td>
                                 <td>
                                     <strong style="color:var(--eb-primary); display:block;">${escapeHtml(p.name)}</strong>
-                                    <span style="font-size:0.8rem; color:var(--eb-muted);">${escapeHtml(p.clientName || '')} (${gallery.length} ảnh)</span>
+                                    <span style="font-size:0.8rem; color:var(--eb-muted);">${escapeHtml(p.clientName || '')}</span>
                                 </td>
                                 <td>
                                     <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
@@ -400,7 +400,7 @@
                                             <input type="file" accept="image/*" multiple style="display:none;" onchange="SHDAdminApp.uploadMultiplePhotosDirect(${p.id}, this)">
                                         </label>
                                         <button type="button" class="btn btn-sm btn-outline" onclick="SHDAdminApp.openEditProductModal(${p.id})">
-                                            Quản lý album (${gallery.length})
+                                            Quản lý album
                                         </button>
                                     </div>
                                 </td>
@@ -474,7 +474,7 @@
                 <tr>
                     <th>STT</th>
                     <th>TÊN SẢN PHẨM</th>
-                    <th>ẢNH THỰC TẾ (ALBUM NHIỀU ẢNH)</th>
+                    <th>ẢNH THỰC TẾ</th>
                     <th>CHẤT LIỆU / ĐẾ</th>
                     <th>GHI CHÚ</th>
                     <th>KIỂM HÀNG</th>
@@ -659,7 +659,7 @@
         return `
             <div style="background:var(--eb-bg); padding:14px 16px; border-radius:12px; border:1px solid var(--eb-border); margin-bottom:16px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-                    <strong style="color:var(--eb-primary); font-size:0.92rem;">Hình ảnh sản phẩm (Có thể chọn thêm nhiều ảnh để khách xem nhiều góc chụp)</strong>
+                    <strong style="color:var(--eb-primary); font-size:0.92rem;">Hình ảnh sản phẩm</strong>
                     <label class="btn btn-sm btn-accent" style="cursor:pointer;">
                         + Chọn nhiều ảnh từ máy
                         <input type="file" accept="image/*" multiple style="display:none;" onchange="SHDAdminApp.handleDraftMultiFileSelect(this)">
@@ -697,11 +697,11 @@
 
         body.innerHTML = `
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom:1px solid var(--eb-border); padding-bottom:12px;">
-                <h3 style="color:var(--eb-primary);">Cập nhật Tồn kho &amp; Album Nhiều ảnh: ${escapeHtml(p.name)}</h3>
+                <h3 style="color:var(--eb-primary);">Cập nhật Tồn kho &amp; Hình ảnh: ${escapeHtml(p.name)}</h3>
                 <button type="button" class="btn btn-sm btn-accent" onclick="SHDAdminApp.closeAdminModal()">Đóng ✕</button>
             </div>
             ${buildMultiImageEditorBlockHtml()}
-            <h4 style="margin-bottom:10px; color:var(--eb-primary);">Số lượng tồn kho theo từng Size (36–44):</h4>
+            <h4 style="margin-bottom:10px; color:var(--eb-primary);">Số lượng tồn kho theo từng Size:</h4>
             <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-bottom:16px;">
                 ${sizeInputsHtml}
             </div>
@@ -759,7 +759,7 @@
 
         body.innerHTML = `
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom:1px solid var(--eb-border); padding-bottom:12px;">
-                <h3 style="color:var(--eb-primary);">Thêm mẫu giày mới (Hỗ trợ tải lên nhiều hình ảnh)</h3>
+                <h3 style="color:var(--eb-primary);">Thêm mẫu giày mới</h3>
                 <button type="button" class="btn btn-sm btn-accent" onclick="SHDAdminApp.closeAdminModal()">Đóng ✕</button>
             </div>
             <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:12px;">
@@ -768,7 +768,7 @@
                     <input type="text" id="newClientName" class="form-control" placeholder="VD: Giày Sneaker SHD Gold Sport Pro">
                 </div>
                 <div class="form-group">
-                    <label>Giá bán lẻ (VNĐ)</label>
+                    <label>Giá bán lẻ</label>
                     <input type="number" id="newSalePrice" class="form-control" value="690000">
                 </div>
             </div>
@@ -776,19 +776,19 @@
                 <div class="form-group">
                     <label>Chất liệu</label>
                     <select id="newMat" class="form-control">
-                        <option value="PUG">PUG (PU Gloss)</option>
-                        <option value="PUT">PUT (PU Textured)</option>
-                        <option value="PUS">PUS (PU Shimmer)</option>
+                        <option value="PUG">PUG - PU bóng</option>
+                        <option value="PUT">PUT - PU vân</option>
+                        <option value="PUS">PUS - PU kim tuyến</option>
                         <option value="PVC">PVC</option>
                     </select>
                 </div>
                 <div class="form-group">
                     <label>Mã đế</label>
                     <select id="newSole" class="form-control">
-                        <option value="MN">MN (Thể thao)</option>
-                        <option value="DG">DG (Thể thao)</option>
-                        <option value="CL">CL (Thể thao)</option>
-                        <option value="LW">LW (Thời trang)</option>
+                        <option value="MN">MN - Thể thao</option>
+                        <option value="DG">DG - Thể thao</option>
+                        <option value="CL">CL - Thể thao</option>
+                        <option value="LW">LW - Thời trang</option>
                     </select>
                 </div>
                 <div class="form-group">
@@ -798,16 +798,16 @@
             </div>
             <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:14px;">
                 <div class="form-group">
-                    <label>Đế chính (*)</label>
+                    <label>Đế chính</label>
                     <input type="text" id="newMainSole" class="form-control" value="White">
                 </div>
                 <div class="form-group">
-                    <label>Đế phụ (Để trống nếu đế 1 màu)</label>
-                    <input type="text" id="newSubSole" class="form-control" placeholder="VD: Black / Orange">
+                    <label>Đế phụ</label>
+                    <input type="text" id="newSubSole" class="form-control" placeholder="Để trống nếu đế 1 màu">
                 </div>
             </div>
             ${buildMultiImageEditorBlockHtml()}
-            <h4 style="margin-bottom:8px; color:var(--eb-primary);">Nhập tồn kho theo từng Size (36–44):</h4>
+            <h4 style="margin-bottom:8px; color:var(--eb-primary);">Nhập tồn kho theo từng Size:</h4>
             <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-bottom:18px;">
                 ${sizeInputsHtml}
             </div>

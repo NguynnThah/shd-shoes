@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SHD Admin - Quản Trị Danh Mục &amp; Kiểm Kho 21 Mẫu Giày (333 Đôi)</title>
-    <link rel="stylesheet" href="assets/css/main.css?v=20261130d">
-    <link rel="stylesheet" href="assets/css/admin.css?v=20261130d">
-    <link rel="stylesheet" href="assets/css/responsive.css?v=20261130d">
+    <title>SHD Admin - Quản Trị Danh Mục &amp; Kiểm Kho Giày SHD</title>
+    <link rel="stylesheet" href="assets/css/main.css?v=20261130e">
+    <link rel="stylesheet" href="assets/css/admin.css?v=20261130e">
+    <link rel="stylesheet" href="assets/css/responsive.css?v=20261130e">
 </head>
 <body class="admin-body">
     <div class="admin-wrapper">
@@ -25,7 +25,7 @@
                     </a>
                 </li>
 
-                <li class="admin-nav-label">2. Quản lý tồn kho (333 đôi)</li>
+                <li class="admin-nav-label">2. Quản lý tồn kho</li>
                 <li>
                     <a href="javascript:void(0)" data-admin-tab="tabInventory">
                         <span>Danh mục giày | Tồn kho</span>
@@ -40,12 +40,12 @@
                 </li>
                 <li>
                     <a href="javascript:void(0)" data-admin-tab="tabPhotoCheck">
-                        <span>Ảnh đối chiếu (21 mẫu)</span>
+                        <span>Ảnh đối chiếu</span>
                     </a>
                 </li>
                 <li>
                     <a href="javascript:void(0)" data-admin-tab="tabSoleCheck">
-                        <span>Mẫu đế (4 mã khuôn)</span>
+                        <span>Mẫu đế</span>
                     </a>
                 </li>
 
@@ -70,8 +70,8 @@
                     <button type="button" class="btn btn-sm btn-primary" onclick="SHDAdminApp.switchTab('tabSiteImages')">
                         Quản lý Hình ảnh Web
                     </button>
-                    <button type="button" class="btn btn-sm btn-outline" onclick="SHDAdminApp.resetOriginalData()" title="Khôi phục đúng 21 mẫu / 333 đôi gốc">
-                        Khôi phục kho gốc (333 đôi)
+                    <button type="button" class="btn btn-sm btn-outline" onclick="SHDAdminApp.resetOriginalData()">
+                        Khôi phục kho gốc
                     </button>
                     <a href="index.html" class="btn btn-sm btn-accent">Xem giao diện Khách hàng</a>
                 </div>
@@ -81,12 +81,12 @@
                 <!-- 4 Thẻ chỉ số KPI tổng quan thực tế từ kho -->
                 <div class="kpi-grid" id="adminKpiSummary"></div>
 
-                <!-- TAB 1: GHI CHÚ DANH MỤC (Chất liệu · mã đế · hướng dẫn kiểm hàng) -->
+                <!-- TAB 1: GHI CHÚ DANH MỤC -->
                 <section id="tabNotes" class="admin-tab-panel">
                     <div class="admin-page-header">
                         <div>
                             <h1>GHI CHÚ DANH MỤC</h1>
-                            <p style="color:var(--eb-muted);">Chất liệu · mã đế · hướng dẫn kiểm hàng (Dữ liệu nội bộ chuẩn của SHD)</p>
+                            <p style="color:var(--eb-muted);">Chất liệu · mã đế · hướng dẫn kiểm hàng</p>
                         </div>
                         <button type="button" class="btn btn-primary btn-sm" onclick="SHDAdminApp.switchTab('tabInventory')">
                             Mở bảng Tồn kho 21 mẫu &rarr;
@@ -103,14 +103,14 @@
 
                         <div style="display:flex; flex-direction:column; gap:20px;">
                             <div class="card-box">
-                                <h3 style="color:var(--eb-primary); margin-bottom:12px;">2. Bảng mã chất liệu (4 chất liệu)</h3>
+                                <h3 style="color:var(--eb-primary); margin-bottom:12px;">2. Bảng mã chất liệu</h3>
                                 <div class="table-responsive">
                                     <table class="shd-table" id="tableMaterialCodes"></table>
                                 </div>
                             </div>
 
                             <div class="card-box">
-                                <h3 style="color:var(--eb-primary); margin-bottom:12px;">3. Bảng mã đế (4 mã đế)</h3>
+                                <h3 style="color:var(--eb-primary); margin-bottom:12px;">3. Bảng mã đế</h3>
                                 <div class="table-responsive">
                                     <table class="shd-table" id="tableSoleCodes"></table>
                                 </div>
@@ -126,12 +126,12 @@
                     </div>
                 </section>
 
-                <!-- TAB 2: DANH MỤC GIÀY | TỒN KHO (Sneaker · 21 mẫu · 333 đôi) -->
+                <!-- TAB 2: DANH MỤC GIÀY | TỒN KHO -->
                 <section id="tabInventory" class="admin-tab-panel" style="display:none;">
                     <div class="admin-page-header">
                         <div>
                             <h1>DANH MỤC GIÀY | TỒN KHO</h1>
-                            <p style="color:var(--eb-muted);" id="inventorySubTitle">Sneaker · 21 mẫu · 333 đôi (Size 36–44)</p>
+                            <p style="color:var(--eb-muted);" id="inventorySubTitle">Sneaker · 21 mẫu · 333 đôi</p>
                         </div>
                         <div style="display:flex; gap:10px; flex-wrap:wrap;">
                             <button type="button" class="btn btn-accent btn-sm" onclick="SHDAdminApp.openAddProductModal()">
@@ -150,14 +150,14 @@
                         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:12px;">
                             <input type="text" id="admFilterKeyword" class="form-control" placeholder="Tìm theo tên mã giày...">
                             <select id="admFilterMaterial" class="form-control">
-                                <option value="">Tất cả chất liệu (4 mã)</option>
-                                <option value="PUG">PUG - PU Gloss (PU bóng)</option>
-                                <option value="PUT">PUT - PU Textured (PU vân)</option>
-                                <option value="PUS">PUS - PU Shimmer (Kim tuyến)</option>
+                                <option value="">Tất cả chất liệu</option>
+                                <option value="PUG">PUG - PU bóng</option>
+                                <option value="PUT">PUT - PU vân</option>
+                                <option value="PUS">PUS - PU kim tuyến</option>
                                 <option value="PVC">PVC - Nhựa PVC</option>
                             </select>
                             <select id="admFilterSole" class="form-control">
-                                <option value="">Tất cả mã đế (4 mã)</option>
+                                <option value="">Tất cả mã đế</option>
                                 <option value="MN">MN - Đế trắng nguyên khối</option>
                                 <option value="DG">DG - Đế ghép khuôn DG</option>
                                 <option value="CL">CL - Đế ghép khuôn CL</option>
@@ -179,21 +179,21 @@
                     </div>
                 </section>
 
-                <!-- TAB MỚI: CẬP NHẬT HÌNH ẢNH TRÊN WEB (ẢNH TIÊU ĐỀ & ALBUM NHIỀU ẢNH SẢN PHẨM) -->
+                <!-- TAB MỚI: CẬP NHẬT HÌNH ẢNH TRÊN WEB -->
                 <section id="tabSiteImages" class="admin-tab-panel" style="display:none;">
                     <div class="admin-page-header">
                         <div>
                             <h1>QUẢN LÝ &amp; CẬP NHẬT HÌNH ẢNH TRÊN WEBSITE</h1>
-                            <p style="color:var(--eb-muted);">Cập nhật ảnh tiêu đề lớn (Hero Banner), 4 ảnh Bộ sưu tập và album nhiều hình ảnh của từng mẫu giày</p>
+                            <p style="color:var(--eb-muted);">Cập nhật ảnh tiêu đề lớn, 4 ảnh Bộ sưu tập và album nhiều hình ảnh của từng mẫu giày</p>
                         </div>
                         <button type="button" class="btn btn-accent btn-sm" onclick="SHDAdminApp.openAddProductModal()">
-                            + Thêm sản phẩm mới (Kèm nhiều ảnh)
+                            + Thêm sản phẩm mới
                         </button>
                     </div>
 
                     <div class="card-box" style="margin-bottom:24px;">
-                        <h3 style="color:var(--eb-primary); margin-bottom:6px;">1. Cập nhật Ảnh tiêu đề (Hero Banner) &amp; Ảnh Bộ sưu tập trang chủ</h3>
-                        <p style="font-size:0.86rem; color:var(--eb-muted); margin-bottom:16px;">Thay đổi hình ảnh hiển thị ngay ở đầu trang khách hàng (hỗ trợ tải ảnh trực tiếp từ máy tính hoặc dán đường dẫn URL ảnh):</p>
+                        <h3 style="color:var(--eb-primary); margin-bottom:6px;">1. Cập nhật Ảnh tiêu đề &amp; Ảnh Bộ sưu tập trang chủ</h3>
+                        <p style="font-size:0.86rem; color:var(--eb-muted); margin-bottom:16px;">Thay đổi hình ảnh hiển thị ngay ở đầu trang khách hàng:</p>
                         <div class="table-responsive">
                             <table class="shd-table" id="tableSiteBannersManager"></table>
                         </div>
@@ -233,7 +233,7 @@
                     <div class="admin-page-header">
                         <div>
                             <h1>MẪU ĐẾ | 4 MÃ</h1>
-                            <p style="color:var(--eb-muted);">Đối chiếu khuôn đế theo ảnh thực tế (MN / DG / CL / LW)</p>
+                            <p style="color:var(--eb-muted);">Đối chiếu khuôn đế theo ảnh thực tế</p>
                         </div>
                     </div>
 
@@ -274,7 +274,7 @@
         <div id="adminEditModalBody"></div>
     </div>
 
-    <script src="assets/js/shd-store-data.js?v=20261130d"></script>
-    <script src="assets/js/shd-admin-app.js?v=20261130d"></script>
+    <script src="assets/js/shd-store-data.js?v=20261130e"></script>
+    <script src="assets/js/shd-admin-app.js?v=20261130e"></script>
 </body>
 </html>
