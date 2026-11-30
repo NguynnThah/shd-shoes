@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SHD Sneaker - Giày Thể Thao &amp; Thời Trang Chính Hãng</title>
-    <link rel="stylesheet" href="assets/css/main.css?v=20261130">
-    <link rel="stylesheet" href="assets/css/responsive.css?v=20261130">
+    <link rel="stylesheet" href="assets/css/main.css?v=20261130b">
+    <link rel="stylesheet" href="assets/css/responsive.css?v=20261130b">
 </head>
 <body>
     <!-- 1. Thanh Promo Topbar chuẩn EGA Sneaker -->
@@ -40,10 +40,18 @@
                 <ul class="ega-nav-list" id="clientTopNav">
                     <li><a href="#top" class="active" data-style-filter="">Trang chủ</a></li>
                     <li><a href="#flashSaleSection">Flash Sale <span class="hot-dot">Hot</span></a></li>
-                    <li><a href="#catalogSection" data-style-filter="Thể thao">Sneaker Thể thao</a></li>
-                    <li><a href="#catalogSection" data-style-filter="Thời trang">Sneaker Thời trang</a></li>
-                    <li><a href="#couponSection">Mã ưu đãi</a></li>
-                    <li><a href="javascript:void(0)" onclick="SHDClientApp.openSizeGuideModal()">Bảng chọn Size</a></li>
+                    <li class="ega-nav-dropdown-wrap">
+                        <a href="#catalogSection" data-style-filter="all">
+                            Sản phẩm
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+                        </a>
+                        <div class="ega-nav-dropdown">
+                            <a href="#catalogSection" data-style-filter="all">Tất cả sản phẩm</a>
+                            <a href="#catalogSection" data-style-filter="Thể thao">Sneaker Thể thao</a>
+                            <a href="#catalogSection" data-style-filter="Thời trang">Sneaker Thời trang</a>
+                        </div>
+                    </li>
+                    <li><a href="javascript:void(0)" onclick="SHDClientApp.openSizeGuideModal()">Bảng size</a></li>
                 </ul>
             </nav>
 
@@ -219,19 +227,6 @@
                     </div>
                 </a>
             </div>
-        </div>
-    </section>
-
-    <!-- 6. Khối Mã giảm giá dạng Thẻ vé đục lỗ (EGA Coupon Tickets) -->
-    <section class="section-block" id="couponSection" style="padding-top:0;">
-        <div class="container">
-            <div class="section-header">
-                <div class="section-title-wrap">
-                    <span class="sub-kicker">Quà tặng từ SHD Sneaker</span>
-                    <h2>Mã ưu đãi dành riêng cho bạn</h2>
-                </div>
-            </div>
-            <div class="ega-coupon-grid" id="egaCouponList"></div>
         </div>
     </section>
 
@@ -458,10 +453,10 @@
                 <div class="footer-col">
                     <h3>Bộ sưu tập Sneaker</h3>
                     <ul>
+                        <li><a href="#catalogSection" onclick="SHDClientApp.setStyleFilter('all')">Tất cả sản phẩm</a></li>
                         <li><a href="#catalogSection" onclick="SHDClientApp.setStyleFilter('Thể thao')">Giày Sneaker Thể thao</a></li>
                         <li><a href="#catalogSection" onclick="SHDClientApp.setStyleFilter('Thời trang')">Giày Sneaker Thời trang</a></li>
                         <li><a href="#flashSaleSection">Săn Deal Flash Sale</a></li>
-                        <li><a href="#couponSection">Mã giảm giá tháng 11</a></li>
                     </ul>
                 </div>
 
@@ -490,7 +485,7 @@
         </div>
     </footer>
 
-    <script src="assets/js/shd-store-data.js?v=20261130"></script>
-    <script src="assets/js/storefront-app.js?v=20261130"></script>
+    <script src="assets/js/shd-store-data.js?v=20261130b"></script>
+    <script src="assets/js/storefront-app.js?v=20261130b"></script>
 </body>
 </html>
