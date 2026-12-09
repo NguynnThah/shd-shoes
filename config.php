@@ -78,6 +78,14 @@ if (isset($_POST['shd_auto_import_sql']) && $_POST['shd_auto_import_sql'] === '1
 $dbStatus = Database::verifyReadyState();
 if (!$dbStatus['connected'] || !$dbStatus['tables_ready']) {
     http_response_code(503);
+    if (defined('SHD_IS_API') && SHD_IS_API) {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'ok' => false,
+            'error' => $dbStatus['message'] ?? 'Chưa kết nối được cơ sở dữ liệu MySQL.'
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
     require_once ROOT_PATH . '/views/errors/db-error.php';
     exit;
 }

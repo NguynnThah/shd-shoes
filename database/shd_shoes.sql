@@ -1,6 +1,7 @@
 -- =========================================================================
 -- CƠ SỞ DỮ LIỆU HỆ THỐNG WEBSITE BÁN GIÀY THƯƠNG HIỆU SHD (shd_shoes.sql)
--- Thiết kế chuẩn cho cửa hàng giày đa biến thể (Kích cỡ 35-45 & Màu sắc)
+-- Đồng bộ chính xác 100% với bộ kiểm kho 21 mẫu Sneaker / 333 đôi (Size 36-44)
+-- Hỗ trợ album nhiều hình ảnh sản phẩm & quản lý ảnh tiêu đề trang chủ
 -- =========================================================================
 
 SET NAMES utf8mb4;
@@ -33,34 +34,45 @@ CREATE TABLE `categories` (
     `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 3. Bảng sản phẩm giày SHD
+-- 3. Bảng sản phẩm giày SHD (21 mẫu thực tế kèm dữ liệu nội bộ & tên thương mại)
 DROP TABLE IF EXISTS `products`;
 CREATE TABLE `products` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    `category_id` INT UNSIGNED NOT NULL,
+    `category_id` INT UNSIGNED NOT NULL DEFAULT 1,
     `sku_code` VARCHAR(50) NOT NULL UNIQUE,
-    `name` VARCHAR(180) NOT NULL,
+    `name` VARCHAR(180) NOT NULL COMMENT 'Tên mã nội bộ: Chất liệu + Mã đế + Màu thân + Đế chính + Đế phụ',
+    `client_name` VARCHAR(180) NOT NULL COMMENT 'Tên thương mại hiển thị cho khách mua lẻ',
     `slug` VARCHAR(200) NOT NULL UNIQUE,
+    `shoe_type` VARCHAR(60) NOT NULL DEFAULT 'Sneaker',
+    `style` VARCHAR(60) NOT NULL DEFAULT 'Thể thao' COMMENT 'Thể thao / Thời trang',
+    `material_code` VARCHAR(20) NOT NULL DEFAULT 'PUT' COMMENT 'PUG / PUT / PUS / PVC',
+    `sole_code` VARCHAR(20) NOT NULL DEFAULT 'DG' COMMENT 'MN / DG / CL / LW',
+    `body_color` VARCHAR(60) NOT NULL DEFAULT 'White',
+    `main_sole` VARCHAR(60) NOT NULL DEFAULT 'White',
+    `sub_sole` VARCHAR(60) DEFAULT '',
+    `note` VARCHAR(255) DEFAULT '',
     `gender` ENUM('nam', 'nu', 'unisex') NOT NULL DEFAULT 'unisex',
     `original_price` DECIMAL(12, 0) NOT NULL DEFAULT 0,
     `sale_price` DECIMAL(12, 0) NOT NULL DEFAULT 0,
     `short_desc` VARCHAR(500) DEFAULT NULL,
     `description` TEXT DEFAULT NULL,
-    `material` VARCHAR(180) DEFAULT 'Vải dệt thoáng khí Mesh kết hợp đế cao su đàn hồi SHD-Boost',
-    `thumbnail` VARCHAR(255) NOT NULL,
-    `gallery_json` TEXT DEFAULT NULL,
+    `material` VARCHAR(180) DEFAULT NULL,
+    `thumbnail` VARCHAR(500) NOT NULL,
+    `gallery_json` LONGTEXT DEFAULT NULL COMMENT 'Danh sách nhiều hình ảnh sản phẩm dạng mảng JSON',
     `is_featured` TINYINT(1) NOT NULL DEFAULT 0,
     `is_flash_sale` TINYINT(1) NOT NULL DEFAULT 0,
     `is_new` TINYINT(1) NOT NULL DEFAULT 1,
+    `sold_progress` INT NOT NULL DEFAULT 75,
     `rating_avg` DECIMAL(3, 1) NOT NULL DEFAULT 4.9,
-    `rating_count` INT UNSIGNED NOT NULL DEFAULT 18,
+    `rating_count` INT UNSIGNED NOT NULL DEFAULT 24,
+    `checked` TINYINT(1) NOT NULL DEFAULT 1 COMMENT '1: Đã kiểm khớp, 0: Chưa kiểm',
     `views` INT UNSIGNED NOT NULL DEFAULT 120,
     `status` TINYINT(1) NOT NULL DEFAULT 1,
     `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT `fk_products_category` FOREIGN KEY (`category_id`) REFERENCES `categories`(`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 4. Bảng biến thể kích cỡ (35-45) và màu sắc của từng mẫu giày
+-- 4. Bảng biến thể kích cỡ (Size 36-44) và số lượng tồn kho chính xác từng size
 DROP TABLE IF EXISTS `product_variants`;
 CREATE TABLE `product_variants` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -68,13 +80,24 @@ CREATE TABLE `product_variants` (
     `variant_sku` VARCHAR(80) NOT NULL UNIQUE,
     `color_name` VARCHAR(60) NOT NULL,
     `color_hex` VARCHAR(20) NOT NULL DEFAULT '#2E3092',
-    `size_number` INT NOT NULL COMMENT 'Kích cỡ giày từ 35 đến 45',
-    `stock_qty` INT NOT NULL DEFAULT 15,
+    `size_number` INT NOT NULL COMMENT 'Kích cỡ giày từ 36 đến 44',
+    `stock_qty` INT NOT NULL DEFAULT 0,
     `sold_qty` INT NOT NULL DEFAULT 0,
+    UNIQUE KEY `uk_product_size` (`product_id`, `size_number`),
     CONSTRAINT `fk_variants_product` FOREIGN KEY (`product_id`) REFERENCES `products`(`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 5. Bảng mã giảm giá khuyến mãi
+-- 5. Bảng quản lý hình ảnh tiêu đề & bộ sưu tập trên trang chủ
+DROP TABLE IF EXISTS `site_images`;
+CREATE TABLE `site_images` (
+    `image_key` VARCHAR(60) PRIMARY KEY,
+    `title` VARCHAR(180) NOT NULL,
+    `subtitle` VARCHAR(255) DEFAULT '',
+    `url` LONGTEXT NOT NULL,
+    `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 6. Bảng mã giảm giá khuyến mãi
 DROP TABLE IF EXISTS `coupons`;
 CREATE TABLE `coupons` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -90,7 +113,7 @@ CREATE TABLE `coupons` (
     `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 6. Bảng đơn đặt hàng của khách
+-- 7. Bảng đơn đặt hàng của khách
 DROP TABLE IF EXISTS `orders`;
 CREATE TABLE `orders` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -114,7 +137,7 @@ CREATE TABLE `orders` (
     CONSTRAINT `fk_orders_user` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 7. Bảng chi tiết từng đôi giày trong đơn hàng
+-- 8. Bảng chi tiết từng đôi giày trong đơn hàng
 DROP TABLE IF EXISTS `order_items`;
 CREATE TABLE `order_items` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -122,7 +145,8 @@ CREATE TABLE `order_items` (
     `product_id` INT UNSIGNED NOT NULL,
     `variant_id` INT UNSIGNED DEFAULT NULL,
     `product_name` VARCHAR(180) NOT NULL,
-    `product_thumbnail` VARCHAR(255) NOT NULL,
+    `client_name` VARCHAR(180) DEFAULT NULL,
+    `product_thumbnail` VARCHAR(500) NOT NULL,
     `color_name` VARCHAR(60) NOT NULL,
     `size_number` INT NOT NULL,
     `unit_price` DECIMAL(12, 0) NOT NULL,
@@ -131,7 +155,7 @@ CREATE TABLE `order_items` (
     CONSTRAINT `fk_items_order` FOREIGN KEY (`order_id`) REFERENCES `orders`(`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 8. Bảng tin nhắn liên hệ từ khách hàng
+-- 9. Bảng tin nhắn liên hệ từ khách hàng
 DROP TABLE IF EXISTS `contacts`;
 CREATE TABLE `contacts` (
     `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -140,103 +164,151 @@ CREATE TABLE `contacts` (
     `phone` VARCHAR(20) NOT NULL,
     `subject` VARCHAR(200) NOT NULL,
     `message` TEXT NOT NULL,
-    `status` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '0: Chưa xử lý, 1: Đã phản hồi',
+    `status` TINYINT(1) NOT NULL DEFAULT 0,
     `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- =========================================================================
--- NẠP DỮ LIỆU MẪU CHUẨN THƯƠNG HIỆU GIÀY SHD
--- Mật khẩu mặc định cho cả Admin và Khách hàng là: 123456
+-- NẠP TÀI KHOẢN MẶC ĐỊNH (Mật khẩu mặc định: 123456)
+-- Lưu ý: Hãy đổi mật khẩu ngay sau khi đưa lên hosting chính thức
 -- =========================================================================
 
 INSERT INTO `users` (`id`, `full_name`, `email`, `phone`, `password_hash`, `address`, `role`, `status`) VALUES
-(1, 'Quản trị viên SHD', 'admin@shdshoes.vn', '0901234567', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '128 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh', 'admin', 1),
-(2, 'Nguyễn Minh Hoàng', 'hoang.nguyen@gmail.com', '0987654321', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '45 Lê Lợi, Quận Hải Châu, TP. Đà Nẵng', 'customer', 1),
-(3, 'Trần Thu Hà', 'thuha.tran@gmail.com', '0912345678', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '88 Cầu Giấy, Quận Cầu Giấy, Hà Nội', 'customer', 1);
+(1, 'Quản trị viên SHD', 'admin@shdshoes.vn', '0901234567', 'sha256:8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', '128 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh', 'admin', 1),
+(2, 'Nguyễn Minh Hoàng', 'hoang.nguyen@gmail.com', '0987654321', 'sha256:8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', '45 Lê Lợi, Quận Hải Châu, TP. Đà Nẵng', 'customer', 1);
 
+-- Nạp 2 danh mục phong cách chính khớp bảng kho
 INSERT INTO `categories` (`id`, `name`, `slug`, `description`, `image`, `status`) VALUES
-(1, 'Giày chạy bộ SHD Run', 'giay-chay-bo-shd-run', 'Dòng giày chạy bộ siêu nhẹ với công nghệ đệm đàn hồi cao cấp bảo vệ cổ chân.', 'assets/images/shoe-run-blue.svg', 1),
-(2, 'Giày thể thao đường phố', 'giay-the-thao-duong-pho', 'Thiết kế năng động, trẻ trung, dễ dàng phối đồ đi học, đi làm và dạo phố.', 'assets/images/shoe-street-red.svg', 1),
-(3, 'Giày bóng rổ SHD Court', 'giay-bong-ro-shd-court', 'Cổ giày ôm sát bảo vệ cổ chân, đế cao su bám sân chống trượt vượt trội.', 'assets/images/shoe-court-indigo.svg', 1),
-(4, 'Giày leo núi & dã ngoại', 'giay-leo-nui-da-ngoai', 'Lấy cảm hứng từ biểu tượng đỉnh núi SHD, chống thấm nước và bám địa hình hiểm trở.', 'assets/images/shoe-trail-mountain.svg', 1);
+(1, 'Sneaker Thể thao', 'sneaker-the-thao', 'Dòng giày Sneaker thể thao năng động, đệm đàn hồi êm nhẹ.', 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=80', 1),
+(2, 'Sneaker Thời trang', 'sneaker-thoi-trang', 'Dòng giày Sneaker đế thấp tối giản, thanh lịch, dễ phối đồ.', 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=700&q=80', 1);
 
-INSERT INTO `products` (`id`, `category_id`, `sku_code`, `name`, `slug`, `gender`, `original_price`, `sale_price`, `short_desc`, `description`, `material`, `thumbnail`, `is_featured`, `is_flash_sale`, `is_new`, `rating_avg`, `rating_count`, `views`, `status`) VALUES
-(1, 1, 'SHD-RUN-01', 'Giày chạy bộ SHD Mountain Peak Pro', 'giay-chay-bo-shd-mountain-peak-pro', 'nam', 1850000, 1390000, 'Mẫu giày chạy bộ chủ lực của SHD với đệm êm ái và phối màu xanh chàm - đỏ thể thao đặc trưng.', 'Giày chạy bộ SHD Mountain Peak Pro được thiết kế dành riêng cho các vận động viên và người yêu chạy bộ đường dài. Phần thân giày sử dụng sợi dệt thoáng khí đa điểm kết hợp khung đỡ gót chân vững chắc như ngọn núi SHD.', 'Vải dệt Fly-Mesh 3D kết hợp đế đệm SHD-Cloud siêu nhẹ', 'assets/images/shoe-run-blue.svg', 1, 1, 1, 4.9, 46, 540, 1),
-(2, 2, 'SHD-STR-02', 'Giày sneaker SHD Red Velocity V2', 'giay-sneaker-shd-red-velocity-v2', 'unisex', 1590000, 1190000, 'Phối màu đỏ thể thao SHD rực rỡ trên nền trắng tinh khiết, tạo điểm nhấn nổi bật ở mọi góc nhìn.', 'SHD Red Velocity V2 mang hơi thở thời trang đường phố hiện đại. Form giày chuẩn bàn chân người Việt, lót giày kháng khuẩn êm ái suốt ngày dài di chuyển.', 'Da vi sợi cao cấp phối lưới thoáng khí, đế cao su đúc nguyên khối', 'assets/images/shoe-street-red.svg', 1, 1, 1, 4.8, 38, 410, 1),
-(3, 3, 'SHD-CRT-03', 'Giày bóng rổ SHD Cobalt Dunk High', 'giay-bong-ro-shd-cobalt-dunk-high', 'nam', 2250000, 1790000, 'Thiết kế cổ cao ôm trọn mắt cá chân, hỗ trợ bật nhảy và chuyển hướng tốc độ cao trên sân đấu.', 'Được phát triển cho những pha bứt tốc mạnh mẽ, SHD Cobalt Dunk High sở hữu hệ thống rãnh đế xương cá chống trượt tuyệt đối cùng đệm giảm chấn kép ở gót và mũi chân.', 'Da tổng hợp chịu lực kết hợp khung TPU chống lật cổ chân', 'assets/images/shoe-court-indigo.svg', 1, 1, 1, 5.0, 29, 380, 1),
-(4, 4, 'SHD-TRL-04', 'Giày leo núi SHD Alpine Explorer', 'giay-leo-nui-shd-alpine-explorer', 'unisex', 2400000, 1890000, 'Biểu tượng chinh phục đỉnh cao của thương hiệu SHD với khả năng chống nước và bám đá vượt trội.', 'SHD Alpine Explorer là người bạn đồng hành tin cậy trong mọi chuyến trekking và leo núi. Mũi giày bọc cao su chống va đập đá sỏi, màng chống thấm giữ chân luôn khô ráo.', 'Vải Cordura chống rách, màng chống nước và đế gai địa hình sâu 5mm', 'assets/images/shoe-trail-mountain.svg', 1, 1, 0, 4.9, 34, 310, 1),
-(5, 1, 'SHD-RUN-05', 'Giày chạy bộ nữ SHD Aero Feather', 'giay-chay-bo-nu-shd-aero-feather', 'nu', 1490000, 1090000, 'Trọng lượng siêu nhẹ chỉ 195g mỗi chiếc, tôn dáng thể thao thanh lịch cho phái đẹp.', 'Thiết kế ôm gọn bàn chân nữ giới, hỗ trợ tập gym, chạy bộ trên máy và chạy ngoài trời cực kỳ linh hoạt.', 'Sợi dệt nguyên tấm co giãn 4 chiều, đế EVA đàn hồi cao', 'assets/images/shoe-aero-white.svg', 1, 0, 1, 4.8, 22, 275, 1),
-(6, 2, 'SHD-STR-06', 'Giày thời trang SHD Classic Court White', 'giay-thoi-trang-shd-classic-court-white', 'unisex', 1350000, 990000, 'Vẻ đẹp tối giản tinh tế với nền trắng chủ đạo và logo núi xanh chữ đỏ SHD thêu nổi sắc sảo.', 'Mẫu giày không thể thiếu trong tủ đồ hàng ngày, dễ dàng kết hợp cùng quần jeans, quần âu hay trang phục năng động.', 'Da Microfiber mềm mại chống nhăn, dễ vệ sinh lau chùi', 'assets/images/shoe-classic-white.svg', 1, 0, 1, 4.9, 51, 620, 1),
-(7, 1, 'SHD-RUN-07', 'Giày chạy marathon SHD Carbon Nitro', 'giay-chay-marathon-shd-carbon-nitro', 'nam', 2890000, 2350000, 'Tích hợp tấm sợi carbon toàn bàn chân giúp hoàn trả năng lượng tối đa cho các giải chạy chuyên nghiệp.', 'Dòng sản phẩm cao cấp nhất của SHD Run, giúp tối ưu sải chân và giảm mỏi cơ khi chinh phục cự ly 21km và 42km.', 'Lưới Mono-mesh siêu thoáng kết hợp tấm đẩy Carbon Fiber', 'assets/images/shoe-run-blue.svg', 1, 0, 1, 5.0, 19, 290, 1),
-(8, 2, 'SHD-STR-08', 'Giày nữ SHD Urban Pulse Rose', 'giay-nu-shd-urban-pulse-rose', 'nu', 1550000, 1250000, 'Đế độn tôn chiều cao 4.5cm kín đáo nhưng vẫn giữ trọn sự êm ái của một đôi giày thể thao chính hiệu.', 'Sự kết hợp hài hòa giữa đường nét khỏe khoắn của thương hiệu SHD và gam màu trẻ trung dành cho phái nữ.', 'Da tổng hợp phối lưới thoáng khí, lót đệm Memory Foam', 'assets/images/shoe-street-red.svg', 0, 1, 1, 4.8, 27, 330, 1);
+-- Nạp 5 hình ảnh tiêu đề & bộ sưu tập trang chủ
+INSERT INTO `site_images` (`image_key`, `title`, `subtitle`, `url`) VALUES
+('heroBanner', 'Ảnh tiêu đề chính đầu trang', 'Hiển thị ở khối mở đầu trang chủ khách hàng', 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1000&q=85'),
+('collectionSport', 'Ảnh bộ sưu tập: Sneaker Thể Thao', 'Hiển thị ở thẻ bộ sưu tập số 1 trên trang chủ', 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=80'),
+('collectionFashion', 'Ảnh bộ sưu tập: Sneaker Thời Trang', 'Hiển thị ở thẻ bộ sưu tập số 2 trên trang chủ', 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=700&q=80'),
+('collectionGold', 'Ảnh bộ sưu tập: Gold & Shimmer', 'Hiển thị ở thẻ bộ sưu tập số 3 trên trang chủ', 'https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=700&q=80'),
+('collectionMint', 'Ảnh bộ sưu tập: Phối Màu Mint & Pastel', 'Hiển thị ở thẻ bộ sưu tập số 4 trên trang chủ', 'https://images.unsplash.com/photo-1560769629-975ec94e6a86?auto=format&fit=crop&w=700&q=80');
 
--- Nạp ma trận biến thể kích cỡ (từ 36 đến 44) và màu sắc cho từng mẫu giày
-INSERT INTO `product_variants` (`product_id`, `variant_sku`, `color_name`, `color_hex`, `size_number`, `stock_qty`, `sold_qty`) VALUES
-(1, 'SHD-RUN-01-BLU-39', 'Xanh chàm SHD', '#2E3092', 39, 12, 8),
-(1, 'SHD-RUN-01-BLU-40', 'Xanh chàm SHD', '#2E3092', 40, 18, 15),
-(1, 'SHD-RUN-01-BLU-41', 'Xanh chàm SHD', '#2E3092', 41, 20, 22),
-(1, 'SHD-RUN-01-BLU-42', 'Xanh chàm SHD', '#2E3092', 42, 15, 19),
-(1, 'SHD-RUN-01-BLU-43', 'Xanh chàm SHD', '#2E3092', 43, 8, 6),
-(1, 'SHD-RUN-01-RED-40', 'Đỏ thể thao SHD', '#ED1B23', 40, 10, 9),
-(1, 'SHD-RUN-01-RED-41', 'Đỏ thể thao SHD', '#ED1B23', 41, 14, 11),
-(1, 'SHD-RUN-01-RED-42', 'Đỏ thể thao SHD', '#ED1B23', 42, 3, 14),
+-- =========================================================================
+-- NẠP CHÍNH XÁC 21 MẪU GIÀY SNEAKER SHD (TỔNG 333 ĐÔI)
+-- =========================================================================
 
-(2, 'SHD-STR-02-RED-37', 'Trắng phối Đỏ SHD', '#ED1B23', 37, 10, 7),
-(2, 'SHD-STR-02-RED-38', 'Trắng phối Đỏ SHD', '#ED1B23', 38, 14, 12),
-(2, 'SHD-STR-02-RED-39', 'Trắng phối Đỏ SHD', '#ED1B23', 39, 16, 10),
-(2, 'SHD-STR-02-RED-40', 'Trắng phối Đỏ SHD', '#ED1B23', 40, 20, 18),
-(2, 'SHD-STR-02-RED-41', 'Trắng phối Đỏ SHD', '#ED1B23', 41, 15, 13),
-(2, 'SHD-STR-02-RED-42', 'Trắng phối Đỏ SHD', '#ED1B23', 42, 12, 9),
+INSERT INTO `products` (`id`, `category_id`, `sku_code`, `name`, `client_name`, `slug`, `shoe_type`, `style`, `material_code`, `sole_code`, `body_color`, `main_sole`, `sub_sole`, `note`, `original_price`, `sale_price`, `thumbnail`, `gallery_json`, `is_featured`, `is_flash_sale`, `sold_progress`, `rating_avg`, `rating_count`, `checked`, `status`) VALUES
+(1, 1, 'SHD-01', 'PUG MN Gold White', 'SHD Air Max Gold White Edition', 'pug-mn-gold-white', 'Sneaker', 'Thể thao', 'PUG', 'MN', 'Gold', 'White', '', 'Đế trắng nguyên khối', 890000, 690000, 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=85', '["https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=800&q=85"]', 1, 1, 84, 4.9, 42, 1, 1),
+(2, 1, 'SHD-02', 'PUG DG Gold Light Blue Orange', 'SHD Velocity Gold Ice Orange', 'pug-dg-gold-light-blue-orange', 'Sneaker', 'Thể thao', 'PUG', 'DG', 'Gold', 'Light Blue', 'Orange', '', 950000, 720000, 'https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=800&q=85', '["https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=800&q=85"]', 1, 1, 78, 4.9, 31, 1, 1),
+(3, 1, 'SHD-03', 'PUG DG Gold White Black', 'SHD Glossy Gold Contrast Black', 'pug-dg-gold-white-black', 'Sneaker', 'Thể thao', 'PUG', 'DG', 'Gold', 'White', 'Black', '', 920000, 720000, 'https://images.unsplash.com/photo-1579338559194-a162d19bf842?auto=format&fit=crop&w=800&q=85', '["https://images.unsplash.com/photo-1579338559194-a162d19bf842?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=800&q=85"]', 1, 0, 65, 4.8, 27, 1, 1),
+(4, 1, 'SHD-04', 'PUT DG Mint Light Blue Orange', 'SHD Fresh Mint Sunset Runner', 'put-dg-mint-light-blue-orange', 'Sneaker', 'Thể thao', 'PUT', 'DG', 'Mint', 'Light Blue', 'Orange', '', 850000, 680000, 'https://images.unsplash.com/photo-1560769629-975ec94e6a86?auto=format&fit=crop&w=800&q=85', '["https://images.unsplash.com/photo-1560769629-975ec94e6a86?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=800&q=85"]', 1, 1, 88, 4.9, 19, 1, 1),
+(5, 1, 'SHD-05', 'PUT DG Mint White Black', 'SHD Mint Breeze Panda Sole', 'put-dg-mint-white-black', 'Sneaker', 'Thể thao', 'PUT', 'DG', 'Mint', 'White', 'Black', '', 850000, 680000, 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=800&q=85', '["https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=800&q=85"]', 0, 0, 60, 4.8, 16, 1, 1),
+(6, 1, 'SHD-06', 'PUT DG Mint White Gray', 'SHD Mint Cloud Neutral Gray', 'put-dg-mint-white-gray', 'Sneaker', 'Thể thao', 'PUT', 'DG', 'Mint', 'White', 'Gray', '', 850000, 680000, 'https://images.unsplash.com/photo-1560769629-975ec94e6a86?auto=format&fit=crop&w=800&q=85', '["https://images.unsplash.com/photo-1560769629-975ec94e6a86?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=800&q=85"]', 0, 0, 72, 4.7, 14, 1, 1),
+(7, 1, 'SHD-07', 'PUT DG Purple White Black', 'SHD Violet Pulse Black Trim', 'put-dg-purple-white-black', 'Sneaker', 'Thể thao', 'PUT', 'DG', 'Purple', 'White', 'Black', '', 850000, 680000, 'https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2?auto=format&fit=crop&w=800&q=85', '["https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=800&q=85"]', 0, 0, 81, 4.9, 22, 1, 1),
+(8, 1, 'SHD-08', 'PUT DG Purple White Gray', 'SHD Lavender Mist Soft Gray', 'put-dg-purple-white-gray', 'Sneaker', 'Thể thao', 'PUT', 'DG', 'Purple', 'White', 'Gray', '', 850000, 680000, 'https://images.unsplash.com/photo-1608231387042-66d1773070a5?auto=format&fit=crop&w=800&q=85', '["https://images.unsplash.com/photo-1608231387042-66d1773070a5?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=800&q=85"]', 0, 0, 74, 4.8, 18, 1, 1),
+(9, 1, 'SHD-09', 'PUT CL Mint White Blue', 'SHD Wave CL Mint Cobalt', 'put-cl-mint-white-blue', 'Sneaker', 'Thể thao', 'PUT', 'CL', 'Mint', 'White', 'Blue', 'Khuôn CL, khác DG', 890000, 710000, 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=800&q=85', '["https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=800&q=85"]', 1, 0, 69, 4.9, 25, 1, 1),
+(10, 1, 'SHD-10', 'PUT CL Purple White Blue', 'SHD Wave CL Purple Royal', 'put-cl-purple-white-blue', 'Sneaker', 'Thể thao', 'PUT', 'CL', 'Purple', 'White', 'Blue', 'Khuôn CL, khác DG', 890000, 710000, 'https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2?auto=format&fit=crop&w=800&q=85', '["https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=800&q=85"]', 0, 0, 77, 4.8, 15, 1, 1),
+(11, 1, 'SHD-11', 'PUS DG Gold White Black', 'SHD Shimmer Star Gold Black', 'pus-dg-gold-white-black', 'Sneaker', 'Thể thao', 'PUS', 'DG', 'Gold', 'White', 'Black', '', 980000, 750000, 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=85', '["https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=800&q=85"]', 1, 1, 91, 5.0, 39, 1, 1),
+(12, 1, 'SHD-12', 'PUS DG Gold White Gray', 'SHD Shimmer Star Gold Platinum', 'pus-dg-gold-white-gray', 'Sneaker', 'Thể thao', 'PUS', 'DG', 'Gold', 'White', 'Gray', '', 980000, 750000, 'https://images.unsplash.com/photo-1579338559194-a162d19bf842?auto=format&fit=crop&w=800&q=85', '["https://images.unsplash.com/photo-1579338559194-a162d19bf842?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=800&q=85"]', 0, 0, 64, 4.9, 21, 1, 1),
+(13, 1, 'SHD-13', 'PUS DG Silver White Black', 'SHD Metallic Silver Carbon', 'pus-dg-silver-white-black', 'Sneaker', 'Thể thao', 'PUS', 'DG', 'Silver', 'White', 'Black', '', 980000, 750000, 'https://images.unsplash.com/photo-1539185441755-769473a23570?auto=format&fit=crop&w=800&q=85', '["https://images.unsplash.com/photo-1539185441755-769473a23570?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=800&q=85"]', 0, 0, 95, 4.9, 28, 1, 1),
+(14, 1, 'SHD-14', 'PUS DG Silver White Gray', 'SHD Metallic Silver Pure', 'pus-dg-silver-white-gray', 'Sneaker', 'Thể thao', 'PUS', 'DG', 'Silver', 'White', 'Gray', '', 980000, 750000, 'https://images.unsplash.com/photo-1539185441755-769473a23570?auto=format&fit=crop&w=800&q=85', '["https://images.unsplash.com/photo-1539185441755-769473a23570?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=800&q=85"]', 0, 0, 94, 4.8, 19, 1, 1),
+(15, 1, 'SHD-15', 'PVC DG Blue Light Blue Orange', 'SHD Hydro Cobalt Blaze', 'pvc-dg-blue-light-blue-orange', 'Sneaker', 'Thể thao', 'PVC', 'DG', 'Blue', 'Light Blue', 'Orange', '', 820000, 650000, 'https://images.unsplash.com/photo-1515955656352-a1fa3ffcd111?auto=format&fit=crop&w=800&q=85', '["https://images.unsplash.com/photo-1515955656352-a1fa3ffcd111?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=800&q=85"]', 1, 1, 86, 5.0, 54, 1, 1),
+(16, 1, 'SHD-16', 'PVC DG Green Light Blue Orange', 'SHD Emerald Trail Blaze', 'pvc-dg-green-light-blue-orange', 'Sneaker', 'Thể thao', 'PVC', 'DG', 'Green', 'Light Blue', 'Orange', '', 820000, 650000, 'https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?auto=format&fit=crop&w=800&q=85', '["https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=800&q=85"]', 1, 0, 75, 4.9, 33, 1, 1),
+(17, 1, 'SHD-17', 'PVC DG White Orange Blue Gray', 'SHD White Solar Horizon', 'pvc-dg-white-orange-blue-gray', 'Sneaker', 'Thể thao', 'PVC', 'DG', 'White', 'Orange', 'Blue Gray', '', 820000, 650000, 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=800&q=85', '["https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=800&q=85"]', 0, 0, 70, 4.8, 24, 1, 1),
+(18, 1, 'SHD-18', 'PVC DG White Turquoise Black', 'SHD White Aqua Core', 'pvc-dg-white-turquoise-black', 'Sneaker', 'Thể thao', 'PVC', 'DG', 'White', 'Turquoise', 'Black', '', 820000, 650000, 'https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=800&q=85', '["https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=800&q=85"]', 1, 1, 82, 4.9, 36, 1, 1),
+(19, 2, 'SHD-19', 'PUT LW Black White', 'SHD Court Low Classic Black', 'put-lw-black-white', 'Sneaker', 'Thời trang', 'PUT', 'LW', 'Black', 'White', '', 'Đế thấp', 790000, 620000, 'https://images.unsplash.com/photo-1491553895911-0055eca6402d?auto=format&fit=crop&w=800&q=85', '["https://images.unsplash.com/photo-1491553895911-0055eca6402d?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=800&q=85"]', 1, 0, 79, 4.9, 48, 1, 1),
+(20, 2, 'SHD-20', 'PUT LW Blue White', 'SHD Court Low Navy White', 'put-lw-blue-white', 'Sneaker', 'Thời trang', 'PUT', 'LW', 'Blue', 'White', '', 'Đế thấp', 790000, 620000, 'https://images.unsplash.com/photo-1515955656352-a1fa3ffcd111?auto=format&fit=crop&w=800&q=85', '["https://images.unsplash.com/photo-1515955656352-a1fa3ffcd111?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=800&q=85"]', 0, 0, 73, 4.8, 29, 1, 1),
+(21, 2, 'SHD-21', 'PUT LW White White', 'SHD Court Low Triple White', 'put-lw-white-white', 'Sneaker', 'Thời trang', 'PUT', 'LW', 'White', 'White', '', 'Đế thấp', 790000, 620000, 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=800&q=85', '["https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=800&q=85","https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=800&q=85"]', 1, 0, 89, 5.0, 62, 1, 1);
 
-(3, 'SHD-CRT-03-COB-40', 'Xanh Coban', '#232DB0', 40, 9, 5),
-(3, 'SHD-CRT-03-COB-41', 'Xanh Coban', '#232DB0', 41, 14, 11),
-(3, 'SHD-CRT-03-COB-42', 'Xanh Coban', '#232DB0', 42, 16, 14),
-(3, 'SHD-CRT-03-COB-43', 'Xanh Coban', '#232DB0', 43, 11, 8),
-(3, 'SHD-CRT-03-COB-44', 'Xanh Coban', '#232DB0', 44, 4, 6),
+-- =========================================================================
+-- NẠP CHÍNH XÁC TỒN KHO TỪNG SIZE 36-44 (TỔNG ĐÚNG 333 ĐÔI)
+-- Size 36:25 | 37:75 | 38:42 | 39:63 | 40:24 | 41:35 | 42:24 | 43:33 | 44:12
+-- =========================================================================
 
-(4, 'SHD-TRL-04-IND-39', 'Xanh đỉnh núi', '#1E2068', 39, 8, 4),
-(4, 'SHD-TRL-04-IND-40', 'Xanh đỉnh núi', '#1E2068', 40, 12, 9),
-(4, 'SHD-TRL-04-IND-41', 'Xanh đỉnh núi', '#1E2068', 41, 15, 12),
-(4, 'SHD-TRL-04-IND-42', 'Xanh đỉnh núi', '#1E2068', 42, 10, 8),
-(4, 'SHD-TRL-04-IND-43', 'Xanh đỉnh núi', '#1E2068', 43, 6, 5),
+INSERT INTO `product_variants` (`product_id`, `variant_sku`, `color_name`, `color_hex`, `size_number`, `stock_qty`) VALUES
+-- 1. PUG MN Gold White (46 đôi)
+(1, 'SHD-01-40', 'Gold', '#D4AF37', 40, 11),
+(1, 'SHD-01-41', 'Gold', '#D4AF37', 41, 10),
+(1, 'SHD-01-42', 'Gold', '#D4AF37', 42, 10),
+(1, 'SHD-01-43', 'Gold', '#D4AF37', 43, 15),
+-- 2. PUG DG Gold Light Blue Orange (26 đôi)
+(2, 'SHD-02-38', 'Gold', '#D4AF37', 38, 12),
+(2, 'SHD-02-39', 'Gold', '#D4AF37', 39, 14),
+-- 3. PUG DG Gold White Black (27 đôi)
+(3, 'SHD-03-36', 'Gold', '#D4AF37', 36, 8),
+(3, 'SHD-03-37', 'Gold', '#D4AF37', 37, 19),
+-- 4. PUT DG Mint Light Blue Orange (8 đôi)
+(4, 'SHD-04-38', 'Mint', '#34D399', 38, 8),
+-- 5. PUT DG Mint White Black (9 đôi)
+(5, 'SHD-05-37', 'Mint', '#34D399', 37, 9),
+-- 6. PUT DG Mint White Gray (5 đôi)
+(6, 'SHD-06-36', 'Mint', '#34D399', 36, 5),
+-- 7. PUT DG Purple White Black (3 đôi)
+(7, 'SHD-07-38', 'Purple', '#A855F7', 38, 3),
+-- 8. PUT DG Purple White Gray (4 đôi)
+(8, 'SHD-08-37', 'Purple', '#A855F7', 37, 4),
+-- 9. PUT CL Mint White Blue (6 đôi)
+(9, 'SHD-09-39', 'Mint', '#34D399', 39, 6),
+-- 10. PUT CL Purple White Blue (3 đôi)
+(10, 'SHD-10-39', 'Purple', '#A855F7', 39, 3),
+-- 11. PUS DG Gold White Black (34 đôi)
+(11, 'SHD-11-38', 'Gold', '#D4AF37', 38, 9),
+(11, 'SHD-11-39', 'Gold', '#D4AF37', 39, 25),
+-- 12. PUS DG Gold White Gray (15 đôi)
+(12, 'SHD-12-37', 'Gold', '#D4AF37', 37, 15),
+-- 13. PUS DG Silver White Black (1 đôi)
+(13, 'SHD-13-38', 'Silver', '#94A3B8', 38, 1),
+-- 14. PUS DG Silver White Gray (1 đôi)
+(14, 'SHD-14-37', 'Silver', '#94A3B8', 37, 1),
+-- 15. PVC DG Blue Light Blue Orange (44 đôi)
+(15, 'SHD-15-37', 'Blue', '#2563EB', 37, 15),
+(15, 'SHD-15-38', 'Blue', '#2563EB', 38, 3),
+(15, 'SHD-15-39', 'Blue', '#2563EB', 39, 8),
+(15, 'SHD-15-40', 'Blue', '#2563EB', 40, 5),
+(15, 'SHD-15-41', 'Blue', '#2563EB', 41, 5),
+(15, 'SHD-15-43', 'Blue', '#2563EB', 43, 4),
+(15, 'SHD-15-44', 'Blue', '#2563EB', 44, 4),
+-- 16. PVC DG Green Light Blue Orange (20 đôi)
+(16, 'SHD-16-37', 'Green', '#10B981', 37, 1),
+(16, 'SHD-16-38', 'Green', '#10B981', 38, 4),
+(16, 'SHD-16-39', 'Green', '#10B981', 39, 5),
+(16, 'SHD-16-41', 'Green', '#10B981', 41, 2),
+(16, 'SHD-16-42', 'Green', '#10B981', 42, 2),
+(16, 'SHD-16-43', 'Green', '#10B981', 43, 3),
+(16, 'SHD-16-44', 'Green', '#10B981', 44, 3),
+-- 17. PVC DG White Orange Blue Gray (11 đôi)
+(17, 'SHD-17-42', 'White', '#FFFFFF', 42, 3),
+(17, 'SHD-17-43', 'White', '#FFFFFF', 43, 3),
+(17, 'SHD-17-44', 'White', '#FFFFFF', 44, 5),
+-- 18. PVC DG White Turquoise Black (20 đôi)
+(18, 'SHD-18-36', 'White', '#FFFFFF', 36, 7),
+(18, 'SHD-18-37', 'White', '#FFFFFF', 37, 3),
+(18, 'SHD-18-38', 'White', '#FFFFFF', 38, 2),
+(18, 'SHD-18-39', 'White', '#FFFFFF', 39, 2),
+(18, 'SHD-18-41', 'White', '#FFFFFF', 41, 6),
+-- 19. PUT LW Black White (20 đôi)
+(19, 'SHD-19-40', 'Black', '#1E293B', 40, 4),
+(19, 'SHD-19-41', 'Black', '#1E293B', 41, 8),
+(19, 'SHD-19-42', 'Black', '#1E293B', 42, 4),
+(19, 'SHD-19-43', 'Black', '#1E293B', 43, 4),
+-- 20. PUT LW Blue White (13 đôi)
+(20, 'SHD-20-36', 'Blue', '#2563EB', 36, 5),
+(20, 'SHD-20-37', 'Blue', '#2563EB', 37, 8),
+-- 21. PUT LW White White (17 đôi)
+(21, 'SHD-21-40', 'White', '#FFFFFF', 40, 4),
+(21, 'SHD-21-41', 'White', '#FFFFFF', 41, 4),
+(21, 'SHD-21-42', 'White', '#FFFFFF', 42, 5),
+(21, 'SHD-21-43', 'White', '#FFFFFF', 43, 4);
 
-(5, 'SHD-RUN-05-WHT-36', 'Trắng xanh nhạt', '#FFFFFF', 36, 12, 6),
-(5, 'SHD-RUN-05-WHT-37', 'Trắng xanh nhạt', '#FFFFFF', 37, 18, 14),
-(5, 'SHD-RUN-05-WHT-38', 'Trắng xanh nhạt', '#FFFFFF', 38, 16, 11),
-(5, 'SHD-RUN-05-WHT-39', 'Trắng xanh nhạt', '#FFFFFF', 39, 9, 7),
-
-(6, 'SHD-STR-06-WHT-38', 'Trắng tinh khiết', '#FFFFFF', 38, 15, 13),
-(6, 'SHD-STR-06-WHT-39', 'Trắng tinh khiết', '#FFFFFF', 39, 20, 19),
-(6, 'SHD-STR-06-WHT-40', 'Trắng tinh khiết', '#FFFFFF', 40, 22, 25),
-(6, 'SHD-STR-06-WHT-41', 'Trắng tinh khiết', '#FFFFFF', 41, 18, 21),
-(6, 'SHD-STR-06-WHT-42', 'Trắng tinh khiết', '#FFFFFF', 42, 14, 15),
-
-(7, 'SHD-RUN-07-PRO-40', 'Đỏ Carbon SHD', '#ED1B23', 40, 8, 5),
-(7, 'SHD-RUN-07-PRO-41', 'Đỏ Carbon SHD', '#ED1B23', 41, 10, 9),
-(7, 'SHD-RUN-07-PRO-42', 'Đỏ Carbon SHD', '#ED1B23', 42, 7, 8),
-(7, 'SHD-RUN-07-PRO-43', 'Đỏ Carbon SHD', '#ED1B23', 43, 2, 4),
-
-(8, 'SHD-STR-08-ROS-36', 'Đỏ phấn SHD', '#F57F83', 36, 10, 5),
-(8, 'SHD-STR-08-ROS-37', 'Đỏ phấn SHD', '#F57F83', 37, 15, 11),
-(8, 'SHD-STR-08-ROS-38', 'Đỏ phấn SHD', '#F57F83', 38, 14, 9),
-(8, 'SHD-STR-08-ROS-39', 'Đỏ phấn SHD', '#F57F83', 39, 8, 6);
-
--- Nạp danh sách mã giảm giá khuyến mãi
+-- Nạp mã giảm giá mẫu
 INSERT INTO `coupons` (`id`, `code`, `title`, `discount_type`, `discount_value`, `min_order_amount`, `usage_limit`, `used_count`, `expiry_date`, `status`) VALUES
-(1, 'SHDWELCOME', 'Giảm ngay 100.000₫ cho đơn hàng đầu tiên từ 800.000₫', 'fixed', 100000, 800000, 500, 24, '2027-12-31', 1),
-(2, 'SHDSPORT10', 'Giảm 10% cho toàn bộ dòng giày thể thao và chạy bộ SHD', 'percent', 10, 1000000, 300, 18, '2027-12-31', 1),
-(3, 'SHDVIP250', 'Ưu đãi giảm 250.000₫ cho đơn hàng từ 2.500.000₫', 'fixed', 250000, 2500000, 100, 7, '2027-12-31', 1);
+(1, 'SHD50K', 'Giảm ngay 50.000₫ cho đơn hàng từ 600.000₫', 'fixed', 50000, 600000, 500, 0, '2027-12-31', 1),
+(2, 'SHDVIP100', 'Giảm ngay 100.000₫ cho đơn từ 1.200.000₫', 'fixed', 100000, 1200000, 200, 0, '2027-12-31', 1),
+(3, 'SHDSPORT10', 'Giảm 10% cho bộ sưu tập Sneaker SHD', 'percent', 10, 800000, 300, 0, '2027-12-31', 1);
 
--- Nạp đơn hàng mẫu để bảng điều khiển SHD Admin hiển thị thống kê thực tế ngay khi chạy
-INSERT INTO `orders` (`id`, `order_code`, `user_id`, `customer_name`, `customer_phone`, `customer_email`, `shipping_address`, `order_note`, `subtotal_amount`, `shipping_fee`, `discount_amount`, `coupon_code`, `total_amount`, `payment_method`, `payment_status`, `order_status`, `created_at`) VALUES
-(1, 'SHD-20261101', 2, 'Nguyễn Minh Hoàng', '0987654321', 'hoang.nguyen@gmail.com', '45 Lê Lợi, Quận Hải Châu, TP. Đà Nẵng', 'Giao giờ hành chính giúp mình', 2580000, 0, 100000, 'SHDWELCOME', 2480000, 'cod', 'paid', 'completed', DATE_SUB(NOW(), INTERVAL 5 DAY)),
-(2, 'SHD-20261102', 3, 'Trần Thu Hà', '0912345678', 'thuha.tran@gmail.com', '88 Cầu Giấy, Quận Cầu Giấy, Hà Nội', 'Gọi trước khi giao 15 phút', 1090000, 0, 0, NULL, 1090000, 'bank_transfer', 'paid', 'shipping', DATE_SUB(NOW(), INTERVAL 2 DAY)),
-(3, 'SHD-20261103', NULL, 'Lê Quốc Bảo', '0938112233', 'quocbao.le@gmail.com', '19 Nguyễn Văn Linh, Quận 7, TP. Hồ Chí Minh', 'Kiểm tra kỹ size 42 giúp mình', 1790000, 0, 100000, 'SHDWELCOME', 1690000, 'cod', 'unpaid', 'pending', DATE_SUB(NOW(), INTERVAL 3 HOUR));
+-- Nạp 1 đơn hàng mẫu
+INSERT INTO `orders` (`id`, `order_code`, `user_id`, `customer_name`, `customer_phone`, `customer_email`, `shipping_address`, `subtotal_amount`, `shipping_fee`, `discount_amount`, `total_amount`, `payment_method`, `payment_status`, `order_status`, `created_at`) VALUES
+(1, 'SHD-261101', 2, 'Nguyễn Minh Hoàng', '0987654321', 'hoang.nguyen@gmail.com', '45 Lê Lợi, Quận Hải Châu, TP. Đà Nẵng', 1410000, 0, 0, 1410000, 'cod', 'paid', 'completed', '2026-11-16 15:30:00');
 
-INSERT INTO `order_items` (`order_id`, `product_id`, `variant_id`, `product_name`, `product_thumbnail`, `color_name`, `size_number`, `unit_price`, `quantity`, `line_total`) VALUES
-(1, 1, 3, 'Giày chạy bộ SHD Mountain Peak Pro', 'assets/images/shoe-run-blue.svg', 'Xanh chàm SHD', 41, 1390000, 1, 1390000),
-(1, 2, 12, 'Giày sneaker SHD Red Velocity V2', 'assets/images/shoe-street-red.svg', 'Trắng phối Đỏ SHD', 40, 1190000, 1, 1190000),
-(2, 5, 25, 'Giày chạy bộ nữ SHD Aero Feather', 'assets/images/shoe-aero-white.svg', 'Trắng xanh nhạt', 37, 1090000, 1, 1090000),
-(3, 3, 17, 'Giày bóng rổ SHD Cobalt Dunk High', 'assets/images/shoe-court-indigo.svg', 'Xanh Coban', 42, 1790000, 1, 1790000);
+INSERT INTO `order_items` (`order_id`, `product_id`, `product_name`, `client_name`, `product_thumbnail`, `color_name`, `size_number`, `unit_price`, `quantity`, `line_total`) VALUES
+(1, 1, 'PUG MN Gold White', 'SHD Air Max Gold White Edition', 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=85', 'Gold', 41, 690000, 1, 690000),
+(1, 2, 'PUG DG Gold Light Blue Orange', 'SHD Velocity Gold Ice Orange', 'https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=800&q=85', 'Gold', 39, 720000, 1, 720000);
 
 SET FOREIGN_KEY_CHECKS = 1;

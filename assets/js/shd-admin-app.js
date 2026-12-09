@@ -412,8 +412,28 @@
         }
     }
 
-    function uploadSiteBannerFile(bannerKey, fileInput) {
+    async function uploadSiteBannerFile(bannerKey, fileInput) {
         if (!fileInput.files || !fileInput.files[0]) return;
+
+        if (window.SHDStore.IS_PHP_MODE) {
+            try {
+                const fd = new FormData();
+                fd.append('folder', 'banners');
+                fd.append('file', fileInput.files[0]);
+                const upRes = await window.SHDStore.callApi('upload_image', { formData: fd });
+                const newUrl = upRes.urls[0];
+                const saveRes = await window.SHDStore.callApi('save_site_image', {
+                    jsonBody: { imageKey: bannerKey, url: newUrl }
+                });
+                window.SHDStore.saveSiteImages(saveRes.siteImages);
+                renderSiteImagesTab();
+                alert('Đã tải ảnh lên máy chủ và cập nhật thành công!');
+            } catch (err) {
+                alert(err.message || 'Lỗi khi tải ảnh lên hosting.');
+            }
+            return;
+        }
+
         const reader = new FileReader();
         reader.onload = function (e) {
             const siteImgs = window.SHDStore.getSiteImages();
@@ -426,26 +446,61 @@
         reader.readAsDataURL(fileInput.files[0]);
     }
 
-    function saveSiteBannerUrl(bannerKey) {
+    async function saveSiteBannerUrl(bannerKey) {
         const inp = document.getElementById('bannerUrlInput_' + bannerKey);
         if (!inp || !inp.value.trim()) return;
+        const cleanUrl = inp.value.trim();
+
+        if (window.SHDStore.IS_PHP_MODE) {
+            try {
+                const saveRes = await window.SHDStore.callApi('save_site_image', {
+                    jsonBody: { imageKey: bannerKey, url: cleanUrl }
+                });
+                window.SHDStore.saveSiteImages(saveRes.siteImages);
+                renderSiteImagesTab();
+                alert('Đã lưu đường dẫn ảnh tiêu đề vào cơ sở dữ liệu MySQL!');
+            } catch (err) {
+                alert(err.message || 'Không thể lưu URL ảnh.');
+            }
+            return;
+        }
+
         const siteImgs = window.SHDStore.getSiteImages();
         if (siteImgs[bannerKey]) {
-            siteImgs[bannerKey].url = inp.value.trim();
+            siteImgs[bannerKey].url = cleanUrl;
             window.SHDStore.saveSiteImages(siteImgs);
             renderSiteImagesTab();
             alert('Đã cập nhật hình ảnh tiêu đề thành công! Hãy mở trang Khách hàng để xem.');
         }
     }
 
-    function uploadMultiplePhotosDirect(productId, fileInput) {
+    async function uploadMultiplePhotosDirect(productId, fileInput) {
         if (!fileInput.files || fileInput.files.length === 0) return;
         const files = Array.from(fileInput.files);
         const products = window.SHDStore.getProducts();
         const p = products.find(function (item) { return item.id === productId; });
         if (!p) return;
 
-        const currentGallery = window.SHDStore.getProductGallery(p);
+        const currentGallery = window.SHDStore.getProductGallery(p).slice();
+
+        if (window.SHDStore.IS_PHP_MODE) {
+            try {
+                const fd = new FormData();
+                fd.append('folder', 'products');
+                files.forEach(function (f) { fd.append('files[]', f); });
+                const upRes = await window.SHDStore.callApi('upload_image', { formData: fd });
+                const updatedGallery = upRes.urls.concat(currentGallery);
+                const saveRes = await window.SHDStore.callApi('update_product', {
+                    jsonBody: { id: productId, gallery: updatedGallery }
+                });
+                window.SHDStore.saveProducts(saveRes.products);
+                refreshAllAdminViews();
+            } catch (err) {
+                alert(err.message || 'Lỗi khi tải nhiều ảnh lên hosting.');
+            }
+            return;
+        }
+
         let loaded = 0;
 
         files.forEach(function (file) {
@@ -618,9 +673,24 @@
         }).join('');
     }
 
-    function handleDraftMultiFileSelect(fileInput) {
+    async function handleDraftMultiFileSelect(fileInput) {
         if (!fileInput.files || fileInput.files.length === 0) return;
         const files = Array.from(fileInput.files);
+
+        if (window.SHDStore.IS_PHP_MODE) {
+            try {
+                const fd = new FormData();
+                fd.append('folder', 'products');
+                files.forEach(function (f) { fd.append('files[]', f); });
+                const upRes = await window.SHDStore.callApi('upload_image', { formData: fd });
+                upRes.urls.forEach(function (u) { modalGalleryDraft.push(u); });
+                renderModalDraftGallery();
+            } catch (err) {
+                alert(err.message || 'Lỗi khi tải ảnh lên máy chủ.');
+            }
+            return;
+        }
+
         let count = 0;
         files.forEach(function (file) {
             const reader = new FileReader();
@@ -718,23 +788,45 @@
         openAdminModal();
     }
 
-    function saveEditedProduct(productId) {
+    async function saveEditedProduct(productId) {
         const products = window.SHDStore.getProducts();
         const p = products.find(function (item) { return item.id === productId; });
         if (!p) return;
 
+        const sizesPayload = {};
         document.querySelectorAll('.js-edit-size-input').forEach(function (inp) {
             const sz = Number(inp.getAttribute('data-size'));
-            p.sizes[sz] = Math.max(0, Number(inp.value || 0));
+            sizesPayload[sz] = Math.max(0, Number(inp.value || 0));
         });
 
+        const noteEl = document.getElementById('editProductNote');
+        const noteVal = noteEl ? noteEl.value.trim() : (p.note || '');
+
+        if (window.SHDStore.IS_PHP_MODE) {
+            try {
+                const res = await window.SHDStore.callApi('update_product', {
+                    jsonBody: {
+                        id: productId,
+                        sizes: sizesPayload,
+                        gallery: modalGalleryDraft.slice(),
+                        note: noteVal
+                    }
+                });
+                window.SHDStore.saveProducts(res.products);
+                closeAdminModal();
+                refreshAllAdminViews();
+            } catch (err) {
+                alert(err.message || 'Không thể lưu cập nhật vào MySQL.');
+            }
+            return;
+        }
+
+        p.sizes = sizesPayload;
         if (modalGalleryDraft.length > 0) {
             p.gallery = modalGalleryDraft.slice();
             p.customImage = modalGalleryDraft[0];
         }
-
-        const noteEl = document.getElementById('editProductNote');
-        if (noteEl) p.note = noteEl.value.trim();
+        p.note = noteVal;
 
         window.SHDStore.saveProducts(products);
         closeAdminModal();
@@ -818,7 +910,7 @@
         openAdminModal();
     }
 
-    function saveNewProduct() {
+    async function saveNewProduct() {
         const mat = document.getElementById('newMat').value;
         const sole = document.getElementById('newSole').value;
         const bodyColor = document.getElementById('newBodyColor').value.trim() || 'White';
@@ -835,6 +927,30 @@
             const sz = Number(inp.getAttribute('data-size'));
             sizes[sz] = Math.max(0, Number(inp.value || 0));
         });
+
+        if (window.SHDStore.IS_PHP_MODE) {
+            try {
+                const res = await window.SHDStore.callApi('add_product', {
+                    jsonBody: {
+                        material: mat,
+                        sole: sole,
+                        bodyColor: bodyColor,
+                        mainSole: mainSole,
+                        subSole: subSole,
+                        clientName: customClientTitle,
+                        price: salePrice,
+                        sizes: sizes,
+                        gallery: modalGalleryDraft.slice()
+                    }
+                });
+                window.SHDStore.saveProducts(res.products);
+                closeAdminModal();
+                refreshAllAdminViews();
+            } catch (err) {
+                alert(err.message || 'Không thể thêm sản phẩm vào MySQL.');
+            }
+            return;
+        }
 
         const products = window.SHDStore.getProducts();
         const newId = products.reduce(function (m, p) { return Math.max(m, p.id); }, 0) + 1;
@@ -870,7 +986,17 @@
         refreshAllAdminViews();
     }
 
-    function toggleCheckStatus(productId, isChecked) {
+    async function toggleCheckStatus(productId, isChecked) {
+        if (window.SHDStore.IS_PHP_MODE) {
+            try {
+                await window.SHDStore.callApi('toggle_check', {
+                    jsonBody: { id: productId, checked: Boolean(isChecked) }
+                });
+            } catch (err) {
+                alert(err.message || 'Không thể cập nhật trạng thái kiểm hàng.');
+                return;
+            }
+        }
         const products = window.SHDStore.getProducts();
         const p = products.find(function (item) { return item.id === productId; });
         if (p) {
@@ -881,21 +1007,49 @@
         }
     }
 
-    function toggleOrderStatus(orderCode) {
+    async function toggleOrderStatus(orderCode) {
         const orders = window.SHDStore.getOrders();
         const ord = orders.find(function (o) { return o.orderCode === orderCode; });
-        if (ord) {
-            ord.status = (ord.status === 'completed') ? 'pending' : 'completed';
-            window.SHDStore.saveOrders(orders);
-            renderOrdersTab();
+        if (!ord) return;
+        const nextStatus = (ord.status === 'completed') ? 'pending' : 'completed';
+
+        if (window.SHDStore.IS_PHP_MODE) {
+            try {
+                const res = await window.SHDStore.callApi('update_order_status', {
+                    jsonBody: { orderCode: orderCode, status: nextStatus }
+                });
+                window.SHDStore.saveOrders(res.orders);
+                renderOrdersTab();
+            } catch (err) {
+                alert(err.message || 'Không thể cập nhật trạng thái đơn hàng.');
+            }
+            return;
         }
+
+        ord.status = nextStatus;
+        window.SHDStore.saveOrders(orders);
+        renderOrdersTab();
     }
 
-    function resetOriginalData() {
-        if (confirm('Khôi phục toàn bộ bảng kho và hình ảnh về đúng 21 sản phẩm / 333 đôi gốc?')) {
-            window.SHDStore.resetToOriginalInventory();
-            refreshAllAdminViews();
+    async function resetOriginalData() {
+        if (!confirm('Khôi phục toàn bộ bảng kho và hình ảnh về đúng 21 sản phẩm / 333 đôi gốc?')) {
+            return;
         }
+        if (window.SHDStore.IS_PHP_MODE) {
+            try {
+                const res = await window.SHDStore.callApi('reset_inventory', { jsonBody: {} });
+                window.SHDStore.saveProducts(res.products);
+                window.SHDStore.saveSiteImages(res.siteImages);
+                window.SHDStore.saveOrders(res.orders);
+                refreshAllAdminViews();
+                alert('Đã khôi phục dữ liệu gốc 21 sản phẩm / 333 đôi trong MySQL!');
+            } catch (err) {
+                alert(err.message || 'Không thể khôi phục kho gốc.');
+            }
+            return;
+        }
+        window.SHDStore.resetToOriginalInventory();
+        refreshAllAdminViews();
     }
 
     function refreshAllAdminViews() {

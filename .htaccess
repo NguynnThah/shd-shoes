@@ -1,3 +1,6 @@
+# Ưu tiên chạy bản PHP + MySQL khi triển khai trên hosting Apache/LiteSpeed
+DirectoryIndex index.php index.html
+
 # Bật bộ máy viết lại đường dẫn của Apache
 <IfModule mod_rewrite.c>
     RewriteEngine On

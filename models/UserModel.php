@@ -68,6 +68,29 @@ class UserModel
     }
 
     /**
+     * Xác thực mật khẩu an toàn và tự động nâng cấp mã băm sang chuẩn Bcrypt mới nhất
+     */
+    public function verifyPassword(array $user, string $plainPassword): bool
+    {
+        $stored = (string)($user['password_hash'] ?? '');
+        if ($stored === '') {
+            return false;
+        }
+
+        if (strpos($stored, 'sha256:') === 0) {
+            $expected = substr($stored, 7);
+            $actual = hash('sha256', $plainPassword);
+            if (hash_equals($expected, $actual)) {
+                $this->updatePassword((int)$user['id'], $plainPassword);
+                return true;
+            }
+            return false;
+        }
+
+        return password_verify($plainPassword, $stored);
+    }
+
+    /**
      * Đổi mật khẩu tài khoản
      */
     public function updatePassword(int $userId, string $newPassword): bool

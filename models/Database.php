@@ -74,7 +74,7 @@ class Database
         }
 
         try {
-            $requiredTables = ['users', 'categories', 'products', 'product_variants', 'orders', 'order_items', 'coupons'];
+            $requiredTables = ['users', 'categories', 'products', 'product_variants', 'site_images', 'orders', 'order_items', 'coupons'];
             $stmt = $pdo->query('SHOW TABLES');
             $existingTables = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
@@ -105,7 +105,7 @@ class Database
     }
 
     /**
-     * Hỗ trợ tự động tạo cơ sở dữ liệu và nạp tệp database/shd_shoes.sql chỉ với 1 nút bấm
+     * Hỗ trợ tự động nạp tệp database/shd_shoes.sql (tương thích cả localhost lẫn Shared Hosting cPanel)
      */
     public static function autoImportSqlFile(string $sqlFilePath): array
     {
@@ -116,23 +116,27 @@ class Database
             ];
         }
 
+        $sqlContent = file_get_contents($sqlFilePath);
+
         try {
-            $serverDsn = sprintf('mysql:host=%s;port=%s;charset=%s', DB_HOST, DB_PORT, DB_CHARSET);
-            $pdo = new PDO($serverDsn, DB_USER, DB_PASS, [
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION
-            ]);
+            // Ưu tiên kết nối thẳng vào CSDL đã tạo sẵn trên Shared Hosting
+            $pdo = self::getConnection();
+            if ($pdo === null) {
+                $serverDsn = sprintf('mysql:host=%s;port=%s;charset=%s', DB_HOST, DB_PORT, DB_CHARSET);
+                $pdo = new PDO($serverDsn, DB_USER, DB_PASS, [
+                    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION
+                ]);
+                $dbNameSafe = str_replace('`', '``', DB_NAME);
+                $pdo->exec("CREATE DATABASE IF NOT EXISTS `{$dbNameSafe}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+                $pdo->exec("USE `{$dbNameSafe}`");
+            }
 
-            $dbNameSafe = str_replace('`', '``', DB_NAME);
-            $pdo->exec("CREATE DATABASE IF NOT EXISTS `{$dbNameSafe}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
-            $pdo->exec("USE `{$dbNameSafe}`");
-
-            $sqlContent = file_get_contents($sqlFilePath);
             $pdo->exec($sqlContent);
 
             self::$instance = null;
             return [
                 'success' => true,
-                'message' => 'Đã khởi tạo cơ sở dữ liệu và nạp dữ liệu mẫu SHD Shoes thành công.'
+                'message' => 'Đã khởi tạo cơ sở dữ liệu và nạp chính xác 21 mẫu giày (333 đôi) SHD Shoes thành công.'
             ];
         } catch (PDOException $e) {
             return [

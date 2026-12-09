@@ -13,6 +13,45 @@
     const STORAGE_KEY_CART = 'shd_ega_cart_v4';
     const STORAGE_KEY_ORDERS = 'shd_ega_orders_v4';
 
+    // Chế độ kết nối máy chủ PHP + MySQL khi chạy trên hosting (index.php / admin.php)
+    const IS_PHP_MODE = window.SHD_APP_MODE === 'php';
+    const API_BASE = window.SHD_API_URL || 'api.php';
+    const serverState = {
+        products: (IS_PHP_MODE && window.SHD_INITIAL_BOOTSTRAP && Array.isArray(window.SHD_INITIAL_BOOTSTRAP.products))
+            ? window.SHD_INITIAL_BOOTSTRAP.products
+            : null,
+        siteImages: (IS_PHP_MODE && window.SHD_INITIAL_BOOTSTRAP && window.SHD_INITIAL_BOOTSTRAP.siteImages)
+            ? window.SHD_INITIAL_BOOTSTRAP.siteImages
+            : null,
+        orders: (IS_PHP_MODE && window.SHD_INITIAL_BOOTSTRAP && Array.isArray(window.SHD_INITIAL_BOOTSTRAP.orders))
+            ? window.SHD_INITIAL_BOOTSTRAP.orders
+            : null
+    };
+
+    async function callApi(action, options) {
+        const opts = options || {};
+        const url = API_BASE + '?action=' + encodeURIComponent(action) + (opts.query ? ('&' + opts.query) : '');
+        const fetchOpts = {
+            method: opts.method || 'GET',
+            credentials: 'same-origin',
+            headers: opts.headers || {}
+        };
+        if (opts.jsonBody !== undefined) {
+            fetchOpts.method = 'POST';
+            fetchOpts.headers['Content-Type'] = 'application/json';
+            fetchOpts.body = JSON.stringify(opts.jsonBody);
+        } else if (opts.formData !== undefined) {
+            fetchOpts.method = 'POST';
+            fetchOpts.body = opts.formData;
+        }
+        const res = await fetch(url, fetchOpts);
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+            throw new Error(data.error || 'Không thể kết nối máy chủ dữ liệu SHD.');
+        }
+        return data;
+    }
+
     // Cấu hình các hình ảnh tiêu đề (Hero Banner & 4 Banner Bộ sưu tập) trên trang chủ
     const DEFAULT_SITE_IMAGES = {
         heroBanner: {
@@ -747,6 +786,9 @@
      * Lấy cấu hình hình ảnh tiêu đề & banner trên trang chủ
      */
     function getSiteImages() {
+        if (IS_PHP_MODE && serverState.siteImages) {
+            return Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_SITE_IMAGES)), serverState.siteImages);
+        }
         try {
             const raw = localStorage.getItem(STORAGE_KEY_SITE_IMGS);
             if (raw) {
@@ -761,6 +803,10 @@
      * Lưu cấu hình hình ảnh tiêu đề & banner
      */
     function saveSiteImages(siteImgs) {
+        if (IS_PHP_MODE) {
+            serverState.siteImages = siteImgs;
+            return;
+        }
         localStorage.setItem(STORAGE_KEY_SITE_IMGS, JSON.stringify(siteImgs));
     }
 
@@ -776,6 +822,9 @@
     }
 
     function getProducts() {
+        if (IS_PHP_MODE && Array.isArray(serverState.products)) {
+            return serverState.products;
+        }
         try {
             const raw = localStorage.getItem(STORAGE_KEY_PRODUCTS);
             if (raw) {
@@ -790,6 +839,10 @@
     }
 
     function saveProducts(products) {
+        if (IS_PHP_MODE) {
+            serverState.products = products;
+            return;
+        }
         localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(products));
     }
 
@@ -850,6 +903,9 @@
     }
 
     function getOrders() {
+        if (IS_PHP_MODE && Array.isArray(serverState.orders)) {
+            return serverState.orders;
+        }
         try {
             const raw = localStorage.getItem(STORAGE_KEY_ORDERS);
             if (raw) return JSON.parse(raw);
@@ -876,6 +932,10 @@
     }
 
     function saveOrders(orders) {
+        if (IS_PHP_MODE) {
+            serverState.orders = orders;
+            return;
+        }
         localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(orders));
     }
 
@@ -884,6 +944,8 @@
     }
 
     window.SHDStore = {
+        IS_PHP_MODE: IS_PHP_MODE,
+        callApi: callApi,
         CATALOG_NOTES: CATALOG_NOTES,
         MATERIAL_CODES: MATERIAL_CODES,
         SOLE_CODES: SOLE_CODES,

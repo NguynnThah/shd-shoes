@@ -566,7 +566,7 @@
         openCartDrawer(false);
     }
 
-    function submitOrder() {
+    async function submitOrder() {
         const nameEl = document.getElementById('orderCustomerName');
         const phoneEl = document.getElementById('orderCustomerPhone');
         const addrEl = document.getElementById('orderShippingAddress');
@@ -582,6 +582,41 @@
 
         const cart = window.SHDStore.getCart();
         if (cart.length === 0) return;
+
+        // Chế độ Hosting PHP + MySQL: Gửi đơn hàng lên máy chủ để xác thực giá, trừ tồn kho thật và lưu SQL
+        if (window.SHDStore.IS_PHP_MODE) {
+            try {
+                const res = await window.SHDStore.callApi('place_order', {
+                    jsonBody: {
+                        customerName: name,
+                        customerPhone: phone,
+                        shippingAddress: addr,
+                        couponCode: state.appliedCouponCode || '',
+                        items: cart.map(function (i) {
+                            return { productId: i.productId, size: i.size, quantity: i.quantity };
+                        })
+                    }
+                });
+
+                // Nạp lại danh sách sản phẩm mới nhất từ MySQL sau khi trừ tồn kho
+                const fresh = await window.SHDStore.callApi('bootstrap_client');
+                if (fresh.products) window.SHDStore.saveProducts(fresh.products);
+
+                window.SHDStore.saveCart([]);
+                updateCartBadge();
+                renderProductGrid();
+                renderFlashSaleSection();
+                closeAllModals();
+
+                const trackInput = document.getElementById('trackingInput');
+                if (trackInput && res.order) trackInput.value = res.order.orderCode;
+                openOrderTrackingModal();
+                searchOrder();
+            } catch (err) {
+                alert(err.message || 'Không thể tạo đơn hàng lúc này. Vui lòng thử lại.');
+            }
+            return;
+        }
 
         const products = window.SHDStore.getProducts();
         cart.forEach(function (item) {
@@ -631,32 +666,56 @@
         openOverlayWith('clientOrderTrackingModal');
     }
 
-    function searchOrder() {
+    async function searchOrder() {
         const input = document.getElementById('trackingInput');
         const box = document.getElementById('trackingResultBox');
         if (!input || !box) return;
 
-        const q = input.value.trim().toLowerCase();
+        const rawQ = input.value.trim();
+        const q = rawQ.toLowerCase();
         if (!q) {
             box.innerHTML = `<p style="color:var(--shd-muted);">Vui lòng nhập mã đơn hàng hoặc số điện thoại để tra cứu.</p>`;
             return;
         }
 
-        const orders = window.SHDStore.getOrders();
-        const found = orders.find(function (o) {
-            return o.orderCode.toLowerCase() === q || o.customerPhone.toLowerCase() === q;
-        });
+        let found = null;
+        if (window.SHDStore.IS_PHP_MODE) {
+            box.innerHTML = `<p style="color:var(--shd-muted);">Đang tra cứu đơn hàng từ máy chủ...</p>`;
+            try {
+                const res = await window.SHDStore.callApi('track_order', {
+                    query: 'q=' + encodeURIComponent(rawQ)
+                });
+                found = res.order || null;
+            } catch (err) {
+                box.innerHTML = `<p style="color:var(--shd-accent); font-weight:600;">${escapeHtml(err.message)}</p>`;
+                return;
+            }
+        } else {
+            const orders = window.SHDStore.getOrders();
+            found = orders.find(function (o) {
+                return o.orderCode.toLowerCase() === q || o.customerPhone.toLowerCase() === q;
+            });
+        }
 
         if (!found) {
             box.innerHTML = `<p style="color:var(--shd-accent); font-weight:600;">Không tìm thấy đơn hàng với thông tin "${escapeHtml(input.value)}".</p>`;
             return;
         }
 
+        const statusLabels = {
+            pending: 'Chờ xác nhận',
+            confirmed: 'Đã xác nhận',
+            shipping: 'Đang giao hàng',
+            completed: 'Đã hoàn tất',
+            cancelled: 'Đã hủy'
+        };
+        const statusText = statusLabels[found.status] || 'Đang xử lý giao hàng';
+
         box.innerHTML = `
             <div style="background:var(--shd-surface); padding:18px; border-radius:14px; border:1px solid var(--shd-border);">
                 <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
                     <strong>Mã đơn: ${escapeHtml(found.orderCode)}</strong>
-                    <span class="badge badge-success">${found.status === 'completed' ? 'Đã hoàn tất' : 'Đang xử lý giao hàng'}</span>
+                    <span class="badge ${found.status === 'completed' ? 'badge-success' : 'badge-primary'}">${escapeHtml(statusText)}</span>
                 </div>
                 <p style="font-size:0.88rem;">Người nhận: <strong>${escapeHtml(found.customerName)}</strong> (${escapeHtml(found.customerPhone)})</p>
                 <p style="font-size:0.88rem; margin-bottom:10px;">Địa chỉ: ${escapeHtml(found.shippingAddress)}</p>

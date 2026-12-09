@@ -30,7 +30,7 @@ class AuthController
             $password = $_POST['password'] ?? '';
 
             $user = $this->userModel->findByEmail($email);
-            if (!$user || !password_verify($password, $user['password_hash'])) {
+            if (!$user || !$this->userModel->verifyPassword($user, $password)) {
                 setFlash('error', 'Email hoặc mật khẩu không chính xác. Vui lòng thử lại.');
             } elseif ((int)$user['status'] === 0) {
                 setFlash('error', 'Tài khoản của bạn hiện đang bị tạm khóa. Vui lòng liên hệ tổng đài hỗ trợ.');
