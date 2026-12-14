@@ -12,6 +12,43 @@
     const STORAGE_KEY_SITE_IMGS = 'shd_ega_site_imgs_v4';
     const STORAGE_KEY_CART = 'shd_ega_cart_v4';
     const STORAGE_KEY_ORDERS = 'shd_ega_orders_v4';
+    const STORAGE_KEY_STOCK_LOGS = 'shd_ega_stock_logs_v4';
+
+    const ORDER_STATUS_META = {
+        pending: { label: 'Chờ xác nhận', badge: 'badge-warning', phase: 'reserved' },
+        confirmed: { label: 'Đã xác nhận & Đóng gói', badge: 'badge-info', phase: 'reserved' },
+        shipping: { label: 'Đang giao vận chuyển', badge: 'badge-primary', phase: 'deducted' },
+        completed: { label: 'Giao thành công', badge: 'badge-success', phase: 'deducted' },
+        cancelled: { label: 'Đã hủy', badge: 'badge-danger', phase: 'released' },
+        returned: { label: 'Hoàn trả', badge: 'badge-danger', phase: 'released' }
+    };
+
+    const DISPLAY_STATUS_META = {
+        active: { label: 'Đang bán', badge: 'badge-success' },
+        hidden: { label: 'Tạm ẩn', badge: 'badge-warning' },
+        discontinued: { label: 'Ngừng bán', badge: 'badge-danger' }
+    };
+
+    const MARKETING_TAG_META = {
+        '': { label: 'Không nhãn', badge: '' },
+        new: { label: 'Mới về', badge: 'badge-info' },
+        bestseller: { label: 'Bán chạy', badge: 'badge-primary' },
+        sale: { label: 'Sale', badge: 'badge-danger' }
+    };
+
+    const STOCK_REASONS = [
+        'Nhập hàng mới',
+        'Kiểm kê lệch',
+        'Hàng lỗi'
+    ];
+
+    const CARRIER_OPTIONS = [
+        'Giao Hàng Nhanh (GHN)',
+        'Giao Hàng Tiết Kiệm (GHTK)',
+        'Viettel Post',
+        'J&T Express',
+        'Tự giao nội thành'
+    ];
 
     // Chế độ kết nối máy chủ PHP + MySQL khi chạy trên hosting (index.php / admin.php)
     const IS_PHP_MODE = window.SHD_APP_MODE === 'php';
@@ -722,6 +759,57 @@
         }
     ];
 
+    function createEmptySizeMap() {
+        return { 36: 0, 37: 0, 38: 0, 39: 0, 40: 0, 41: 0, 42: 0, 43: 0, 44: 0 };
+    }
+
+    function normalizeProduct(product) {
+        const p = Object.assign({}, product);
+        const price = Number(p.price || 680000);
+        const originalPrice = Number(p.originalPrice || Math.round(price * 1.25 / 10000) * 10000);
+        const defaultCost = Math.round((price * 0.58) / 10000) * 10000;
+
+        p.price = price;
+        p.originalPrice = originalPrice;
+        p.costPrice = (p.costPrice !== undefined && p.costPrice !== null && p.costPrice !== '')
+            ? Number(p.costPrice)
+            : defaultCost;
+        p.displayStatus = p.displayStatus && DISPLAY_STATUS_META[p.displayStatus] ? p.displayStatus : 'active';
+        if (p.marketingTag === undefined || p.marketingTag === null) {
+            p.marketingTag = p.isFlashSale ? 'sale' : (p.isFeatured ? 'bestseller' : 'new');
+        }
+
+        const normSizes = createEmptySizeMap();
+        const normReserved = createEmptySizeMap();
+        for (let sz = 36; sz <= 44; sz++) {
+            normSizes[sz] = Math.max(0, Number((p.sizes && p.sizes[sz]) || 0));
+            normReserved[sz] = Math.max(0, Number((p.reservedSizes && p.reservedSizes[sz]) || 0));
+        }
+        p.sizes = normSizes;
+        p.reservedSizes = normReserved;
+        return p;
+    }
+
+    function normalizeOrder(order) {
+        const o = Object.assign({}, order);
+        const st = ORDER_STATUS_META[o.status] ? o.status : 'pending';
+        o.status = st;
+        o.stockPhase = o.stockPhase || ORDER_STATUS_META[st].phase;
+        o.paymentMethod = o.paymentMethod || 'COD';
+        o.paymentStatus = o.paymentStatus || (st === 'completed' ? 'paid' : 'unpaid');
+        o.carrier = o.carrier || '';
+        o.trackingCode = o.trackingCode || '';
+        o.items = Array.isArray(o.items) ? o.items : [];
+        return o;
+    }
+
+    function getSizeStockBreakdown(product, sz) {
+        const physical = Math.max(0, Number((product.sizes && product.sizes[sz]) || 0));
+        const reserved = Math.max(0, Number((product.reservedSizes && product.reservedSizes[sz]) || 0));
+        const available = Math.max(0, physical - reserved);
+        return { physical: physical, reserved: reserved, available: available };
+    }
+
     function getProductTotalStock(product) {
         let sum = 0;
         for (let sz = 36; sz <= 44; sz++) {
@@ -730,13 +818,29 @@
         return sum;
     }
 
+    function getProductReservedTotal(product) {
+        let sum = 0;
+        for (let sz = 36; sz <= 44; sz++) {
+            sum += Number((product.reservedSizes && product.reservedSizes[sz]) || 0);
+        }
+        return sum;
+    }
+
+    function getProductAvailableTotal(product) {
+        let sum = 0;
+        for (let sz = 36; sz <= 44; sz++) {
+            sum += getSizeStockBreakdown(product, sz).available;
+        }
+        return sum;
+    }
+
     function getAvailableSizesForClient(product) {
         const list = [];
         for (let sz = 36; sz <= 44; sz++) {
-            const qty = Number((product.sizes && product.sizes[sz]) || 0);
+            const info = getSizeStockBreakdown(product, sz);
             list.push({
                 size: sz,
-                available: qty > 0
+                available: info.available > 0
             });
         }
         return list;
@@ -821,36 +925,123 @@
         return STUDIO_PHOTOS.black_1;
     }
 
+    function buildSeedProducts() {
+        const list = JSON.parse(JSON.stringify(INITIAL_PRODUCTS)).map(normalizeProduct);
+        // Đồng bộ giữ chỗ mặc định cho đơn chờ xác nhận mẫu SHD-261202 (Tồn vật lý vẫn giữ nguyên đúng 333 đôi)
+        const p1 = list.find(function (x) { return x.id === 1; });
+        const p21 = list.find(function (x) { return x.id === 21; });
+        if (p1) p1.reservedSizes[41] = 1;
+        if (p21) p21.reservedSizes[42] = 1;
+        return list;
+    }
+
     function getProducts() {
         if (IS_PHP_MODE && Array.isArray(serverState.products)) {
-            return serverState.products;
+            return serverState.products.map(normalizeProduct);
         }
         try {
             const raw = localStorage.getItem(STORAGE_KEY_PRODUCTS);
             if (raw) {
                 const parsed = JSON.parse(raw);
                 if (Array.isArray(parsed) && parsed.length >= 21) {
-                    return parsed;
+                    return parsed.map(normalizeProduct);
                 }
             }
         } catch (e) {}
-        localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(INITIAL_PRODUCTS));
-        return JSON.parse(JSON.stringify(INITIAL_PRODUCTS));
+        const seeded = buildSeedProducts();
+        localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(seeded));
+        return seeded;
     }
 
     function saveProducts(products) {
+        const normalized = products.map(normalizeProduct);
         if (IS_PHP_MODE) {
-            serverState.products = products;
+            serverState.products = normalized;
             return;
         }
-        localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(products));
+        localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(normalized));
+    }
+
+    function getInitialStockLogs() {
+        return [
+            {
+                id: 2,
+                createdAt: '14/12/2026 09:15',
+                productId: 1,
+                productName: 'PUG MN Gold White',
+                size: 41,
+                delta: 0,
+                reservedDelta: 1,
+                beforePhysical: 10,
+                afterPhysical: 10,
+                reason: 'Đơn hàng mới (giữ chỗ)',
+                note: 'Tự động giữ chỗ cho đơn SHD-261202',
+                actor: 'Hệ thống'
+            },
+            {
+                id: 1,
+                createdAt: '14/12/2026 09:15',
+                productId: 21,
+                productName: 'PUT LW White White',
+                size: 42,
+                delta: 0,
+                reservedDelta: 1,
+                beforePhysical: 5,
+                afterPhysical: 5,
+                reason: 'Đơn hàng mới (giữ chỗ)',
+                note: 'Tự động giữ chỗ cho đơn SHD-261202',
+                actor: 'Hệ thống'
+            }
+        ];
+    }
+
+    function getStockLogs() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY_STOCK_LOGS);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) return parsed;
+            }
+        } catch (e) {}
+        const seed = getInitialStockLogs();
+        localStorage.setItem(STORAGE_KEY_STOCK_LOGS, JSON.stringify(seed));
+        return seed;
+    }
+
+    function saveStockLogs(logs) {
+        localStorage.setItem(STORAGE_KEY_STOCK_LOGS, JSON.stringify(logs));
+    }
+
+    function appendStockLog(entry) {
+        const logs = getStockLogs();
+        const item = Object.assign({
+            id: Date.now() + Math.floor(Math.random() * 1000),
+            createdAt: new Date().toLocaleString('vi-VN'),
+            productId: 0,
+            productName: '',
+            size: 0,
+            delta: 0,
+            reservedDelta: 0,
+            beforePhysical: 0,
+            afterPhysical: 0,
+            reason: 'Nhập hàng mới',
+            note: '',
+            actor: 'Quản trị viên'
+        }, entry || {});
+        logs.unshift(item);
+        if (logs.length > 300) logs.length = 300;
+        saveStockLogs(logs);
+        return item;
     }
 
     function resetToOriginalInventory() {
-        localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(INITIAL_PRODUCTS));
+        const seeded = buildSeedProducts();
+        localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(seeded));
         localStorage.removeItem(STORAGE_KEY_SOLE_IMGS);
         localStorage.removeItem(STORAGE_KEY_SITE_IMGS);
-        return JSON.parse(JSON.stringify(INITIAL_PRODUCTS));
+        localStorage.removeItem(STORAGE_KEY_ORDERS);
+        localStorage.setItem(STORAGE_KEY_STOCK_LOGS, JSON.stringify(getInitialStockLogs()));
+        return seeded;
     }
 
     function toClientViewProduct(product) {
@@ -872,6 +1063,8 @@
             id: product.id,
             title: product.clientName || ('Giày Sneaker SHD ' + bodyInfo.labelVi),
             style: product.style,
+            displayStatus: product.displayStatus || 'active',
+            marketingTag: product.marketingTag || '',
             bodyColorKey: product.bodyColor,
             colorSummary: 'Phối màu: ' + bodyInfo.labelVi + ' · Đế ' + mainSoleInfo.labelVi + (subSoleInfo ? (' / ' + subSoleInfo.labelVi) : ''),
             swatches: swatches,
@@ -880,7 +1073,7 @@
             price: product.price || 680000,
             originalPrice: product.originalPrice || 850000,
             isFeatured: Boolean(product.isFeatured),
-            isFlashSale: Boolean(product.isFlashSale),
+            isFlashSale: Boolean(product.isFlashSale) || product.marketingTag === 'sale',
             soldProgress: product.soldProgress || 75,
             rating: product.rating || 4.9,
             reviews: product.reviews || 24,
@@ -904,13 +1097,35 @@
 
     function getOrders() {
         if (IS_PHP_MODE && Array.isArray(serverState.orders)) {
-            return serverState.orders;
+            return serverState.orders.map(normalizeOrder);
         }
         try {
             const raw = localStorage.getItem(STORAGE_KEY_ORDERS);
-            if (raw) return JSON.parse(raw);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) return parsed.map(normalizeOrder);
+            }
         } catch (e) {}
         const sampleOrders = [
+            {
+                id: 2,
+                orderCode: 'SHD-261202',
+                customerName: 'Trần Thị Thu Hà',
+                customerPhone: '0912345678',
+                shippingAddress: '128 Nguyễn Văn Linh, Quận 7, TP. Hồ Chí Minh',
+                paymentMethod: 'Chuyển khoản',
+                paymentStatus: 'unpaid',
+                carrier: 'Viettel Post',
+                trackingCode: '',
+                status: 'pending',
+                stockPhase: 'reserved',
+                createdAt: '14/12/2026 09:15',
+                totalAmount: 1310000,
+                items: [
+                    { productId: 1, name: 'PUG MN Gold White', clientName: 'SHD Air Max Gold White Edition', size: 41, quantity: 1, price: 690000 },
+                    { productId: 21, name: 'PUT LW White White', clientName: 'SHD Court Low Triple White', size: 42, quantity: 1, price: 620000 }
+                ]
+            },
             {
                 id: 1,
                 orderCode: 'SHD-261101',
@@ -918,7 +1133,11 @@
                 customerPhone: '0987654321',
                 shippingAddress: '45 Lê Lợi, Quận Hải Châu, TP. Đà Nẵng',
                 paymentMethod: 'COD',
+                paymentStatus: 'paid',
+                carrier: 'Giao Hàng Nhanh (GHN)',
+                trackingCode: 'GHN88261101',
                 status: 'completed',
+                stockPhase: 'deducted',
                 createdAt: '16/11/2026 15:30',
                 totalAmount: 1410000,
                 items: [
@@ -926,17 +1145,18 @@
                     { productId: 2, name: 'PUG DG Gold Light Blue Orange', clientName: 'SHD Velocity Gold Ice Orange', size: 39, quantity: 1, price: 720000 }
                 ]
             }
-        ];
+        ].map(normalizeOrder);
         localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(sampleOrders));
         return sampleOrders;
     }
 
     function saveOrders(orders) {
+        const normalized = orders.map(normalizeOrder);
         if (IS_PHP_MODE) {
-            serverState.orders = orders;
+            serverState.orders = normalized;
             return;
         }
-        localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(orders));
+        localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(normalized));
     }
 
     function formatVnd(amount) {
@@ -946,16 +1166,33 @@
     window.SHDStore = {
         IS_PHP_MODE: IS_PHP_MODE,
         callApi: callApi,
+        STORAGE_KEYS: {
+            PRODUCTS: STORAGE_KEY_PRODUCTS,
+            ORDERS: STORAGE_KEY_ORDERS,
+            SITE_IMGS: STORAGE_KEY_SITE_IMGS,
+            SOLE_IMGS: STORAGE_KEY_SOLE_IMGS,
+            STOCK_LOGS: STORAGE_KEY_STOCK_LOGS
+        },
+        ORDER_STATUS_META: ORDER_STATUS_META,
+        DISPLAY_STATUS_META: DISPLAY_STATUS_META,
+        MARKETING_TAG_META: MARKETING_TAG_META,
+        STOCK_REASONS: STOCK_REASONS,
+        CARRIER_OPTIONS: CARRIER_OPTIONS,
         CATALOG_NOTES: CATALOG_NOTES,
         MATERIAL_CODES: MATERIAL_CODES,
         SOLE_CODES: SOLE_CODES,
         INSPECTION_RULES: INSPECTION_RULES,
         EGA_COUPONS: EGA_COUPONS,
         COLOR_MAP: COLOR_MAP,
+        normalizeProduct: normalizeProduct,
+        normalizeOrder: normalizeOrder,
+        getSizeStockBreakdown: getSizeStockBreakdown,
         getProducts: getProducts,
         saveProducts: saveProducts,
         resetToOriginalInventory: resetToOriginalInventory,
         getProductTotalStock: getProductTotalStock,
+        getProductReservedTotal: getProductReservedTotal,
+        getProductAvailableTotal: getProductAvailableTotal,
         getProductGallery: getProductGallery,
         getSiteImages: getSiteImages,
         saveSiteImages: saveSiteImages,
@@ -966,6 +1203,9 @@
         saveCart: saveCart,
         getOrders: getOrders,
         saveOrders: saveOrders,
+        getStockLogs: getStockLogs,
+        saveStockLogs: saveStockLogs,
+        appendStockLog: appendStockLog,
         formatVnd: formatVnd
     };
 })(window);

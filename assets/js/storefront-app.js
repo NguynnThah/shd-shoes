@@ -144,12 +144,14 @@
         ` : '';
 
         const photoCount = Array.isArray(p.gallery) ? p.gallery.length : 1;
+        const tagLabels = { new: 'Mới về', bestseller: 'Bán chạy', sale: 'Sale' };
+        const marketingBadge = p.marketingTag && tagLabels[p.marketingTag] ? (' · ' + tagLabels[p.marketingTag]) : '';
 
         return `
             <div class="product-card">
                 <div class="product-thumb-wrap">
                     ${discountPercent > 0 ? `<span class="discount-tag">-${discountPercent}%</span>` : ''}
-                    <span class="new-tag">${escapeHtml(p.style)}${photoCount > 1 ? ` · ${photoCount} ảnh` : ''}</span>
+                    <span class="new-tag">${escapeHtml(p.style)}${marketingBadge}${photoCount > 1 ? ` · ${photoCount} ảnh` : ''}</span>
                     <a href="javascript:void(0)" onclick="SHDClientApp.openProductModal(${p.id})">
                         <img src="${p.image}" alt="${escapeHtml(p.title)}" loading="lazy">
                     </a>
@@ -188,7 +190,7 @@
         const rawProducts = window.SHDStore.getProducts();
         const flashList = rawProducts
             .map(window.SHDStore.toClientViewProduct)
-            .filter(function (p) { return p.isFlashSale; })
+            .filter(function (p) { return p.displayStatus === 'active' && p.isFlashSale; })
             .slice(0, 4);
 
         grid.innerHTML = flashList.map(function (p) {
@@ -226,7 +228,9 @@
 
     function getFilteredClientProducts() {
         const rawProducts = window.SHDStore.getProducts();
-        const clientProducts = rawProducts.map(window.SHDStore.toClientViewProduct);
+        const clientProducts = rawProducts
+            .map(window.SHDStore.toClientViewProduct)
+            .filter(function (p) { return p.displayStatus === 'active'; });
 
         const filtered = clientProducts.filter(function (p) {
             if (state.style && p.style !== state.style) return false;
@@ -619,18 +623,47 @@
         }
 
         const products = window.SHDStore.getProducts();
-        cart.forEach(function (item) {
+        for (let idx = 0; idx < cart.length; idx++) {
+            const item = cart[idx];
             const p = products.find(function (prod) { return prod.id === item.productId; });
-            if (p && p.sizes && p.sizes[item.size] > 0) {
-                p.sizes[item.size] = Math.max(0, Number(p.sizes[item.size]) - Number(item.quantity));
+            if (p && window.SHDStore.getSizeStockBreakdown) {
+                const info = window.SHDStore.getSizeStockBreakdown(p, item.size);
+                if (info.available < Number(item.quantity)) {
+                    alert('Mẫu ' + (item.title || p.clientName) + ' (Size ' + item.size + ') hiện chỉ còn ' + info.available + ' đôi khả dụng.');
+                    return;
+                }
             }
-        });
-        window.SHDStore.saveProducts(products);
+        }
 
         const orders = window.SHDStore.getOrders();
         const newCode = 'SHD-' + Math.floor(100000 + Math.random() * 900000);
         const subtotal = cart.reduce(function (s, i) { return s + i.price * i.quantity; }, 0);
         const nowStr = new Date().toLocaleString('vi-VN');
+
+        // Tự động cộng số lượng đúng size vào mục "Đang giữ chỗ" (chưa trừ tồn vật lý cho đến khi Admin chuyển sang Đang giao vận chuyển)
+        cart.forEach(function (item) {
+            const p = products.find(function (prod) { return prod.id === item.productId; });
+            if (p && p.reservedSizes) {
+                const sz = Number(item.size);
+                const qty = Number(item.quantity || 1);
+                p.reservedSizes[sz] = Number(p.reservedSizes[sz] || 0) + qty;
+                if (window.SHDStore.appendStockLog) {
+                    window.SHDStore.appendStockLog({
+                        productId: p.id,
+                        productName: p.name,
+                        size: sz,
+                        delta: 0,
+                        reservedDelta: qty,
+                        beforePhysical: Number(p.sizes[sz] || 0),
+                        afterPhysical: Number(p.sizes[sz] || 0),
+                        reason: 'Đơn hàng mới (giữ chỗ)',
+                        note: 'Khách đặt đơn ' + newCode + ' từ trang cửa hàng',
+                        actor: 'Khách hàng'
+                    });
+                }
+            }
+        });
+        window.SHDStore.saveProducts(products);
 
         orders.unshift({
             id: Date.now(),
@@ -639,10 +672,17 @@
             customerPhone: phone,
             shippingAddress: addr,
             paymentMethod: 'COD',
+            paymentStatus: 'unpaid',
+            carrier: '',
+            trackingCode: '',
             status: 'pending',
+            stockPhase: 'reserved',
             createdAt: nowStr,
             totalAmount: subtotal,
-            items: cart
+            items: cart.map(function (c) {
+                const prod = products.find(function (pr) { return pr.id === c.productId; });
+                return Object.assign({}, c, { name: prod ? prod.name : c.title, clientName: c.title });
+            })
         });
 
         window.SHDStore.saveOrders(orders);
@@ -704,21 +744,26 @@
 
         const statusLabels = {
             pending: 'Chờ xác nhận',
-            confirmed: 'Đã xác nhận',
-            shipping: 'Đang giao hàng',
-            completed: 'Đã hoàn tất',
-            cancelled: 'Đã hủy'
+            confirmed: 'Đã xác nhận & Đóng gói',
+            shipping: 'Đang giao vận chuyển',
+            completed: 'Giao thành công',
+            cancelled: 'Đã hủy',
+            returned: 'Hoàn trả'
         };
         const statusText = statusLabels[found.status] || 'Đang xử lý giao hàng';
+        const shippingInfoHtml = (found.carrier || found.trackingCode)
+            ? `<p style="font-size:0.86rem; margin-bottom:8px; color:var(--shd-primary);">Vận chuyển: <strong>${escapeHtml(found.carrier || 'Đang cập nhật')}</strong>${found.trackingCode ? (' · Mã vận đơn: <strong>' + escapeHtml(found.trackingCode) + '</strong>') : ''}</p>`
+            : '';
 
         box.innerHTML = `
             <div style="background:var(--shd-surface); padding:18px; border-radius:14px; border:1px solid var(--shd-border);">
                 <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
                     <strong>Mã đơn: ${escapeHtml(found.orderCode)}</strong>
-                    <span class="badge ${found.status === 'completed' ? 'badge-success' : 'badge-primary'}">${escapeHtml(statusText)}</span>
+                    <span class="badge ${found.status === 'completed' ? 'badge-success' : (found.status === 'cancelled' || found.status === 'returned' ? 'badge-danger' : 'badge-primary')}">${escapeHtml(statusText)}</span>
                 </div>
                 <p style="font-size:0.88rem;">Người nhận: <strong>${escapeHtml(found.customerName)}</strong> (${escapeHtml(found.customerPhone)})</p>
-                <p style="font-size:0.88rem; margin-bottom:10px;">Địa chỉ: ${escapeHtml(found.shippingAddress)}</p>
+                <p style="font-size:0.88rem; margin-bottom:8px;">Địa chỉ: ${escapeHtml(found.shippingAddress)}</p>
+                ${shippingInfoHtml}
                 <div style="border-top:1px solid var(--shd-border); padding-top:10px; font-weight:800; color:var(--shd-accent);">
                     Tổng thanh toán: ${window.SHDStore.formatVnd(found.totalAmount)}
                 </div>

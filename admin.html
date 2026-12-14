@@ -3,12 +3,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SHD Admin - Quản Trị Danh Mục &amp; Kiểm Kho Giày SHD</title>
-    <link rel="stylesheet" href="assets/css/main.css?v=20261209">
-    <link rel="stylesheet" href="assets/css/admin.css?v=20261209">
-    <link rel="stylesheet" href="assets/css/responsive.css?v=20261209">
+    <title>SHD Admin - Hệ thống quản trị bán hàng &amp; tồn kho giày SHD</title>
+    <link rel="stylesheet" href="assets/css/main.css?v=20261214">
+    <link rel="stylesheet" href="assets/css/admin.css?v=20261214">
+    <link rel="stylesheet" href="assets/css/responsive.css?v=20261214">
 </head>
 <body class="admin-body">
+    <!-- Màn hình khóa đăng nhập quản trị (Lưu xác thực phiên bằng sessionStorage) -->
+    <div class="admin-lock-screen" id="adminLockScreen">
+        <div class="admin-lock-card">
+            <img src="assets/brand/shd-logo.png" alt="Logo thương hiệu giày SHD">
+            <h2>Đăng nhập SHD Admin</h2>
+            <p>Nhập mật khẩu quản trị để truy cập bảng điều khiển tồn kho và đơn hàng</p>
+            <div class="admin-lock-error" id="lockAdminError"></div>
+            <form id="adminLockForm" style="text-align:left;">
+                <div class="form-group" style="margin-bottom:12px;">
+                    <label for="lockAdminUser">Tài khoản quản trị</label>
+                    <input type="text" id="lockAdminUser" class="form-control" value="admin@shdshoes.vn" required>
+                </div>
+                <div class="form-group" style="margin-bottom:16px;">
+                    <label for="lockAdminPassword">Mật khẩu quản trị</label>
+                    <input type="password" id="lockAdminPassword" class="form-control" placeholder="Nhập mật khẩu quản trị..." autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn btn-accent btn-block">Mở khóa trang quản trị</button>
+            </form>
+            <div class="admin-lock-hint">
+                Mật khẩu mặc định bản vận hành thử: <strong>shd2026</strong> hoặc <strong>123456</strong>.<br>
+                Phiên đăng nhập tự động khóa lại khi bạn đóng trình duyệt hoặc bấm nút Khóa phiên.
+            </div>
+        </div>
+    </div>
+
     <div class="admin-wrapper">
         <!-- Thanh điều hướng dọc bên trái -->
         <aside class="admin-sidebar" id="shdAdminSidebar">
@@ -18,24 +43,29 @@
             </div>
 
             <ul class="admin-nav" id="adminSidebarNav">
-                <li class="admin-nav-label">1. Ghi chú &amp; Tổng quan</li>
+                <li class="admin-nav-label">1. Quản lý sản phẩm &amp; kho</li>
                 <li>
-                    <a href="javascript:void(0)" class="active" data-admin-tab="tabNotes">
-                        <span>Ghi chú danh mục &amp; Mã</span>
+                    <a href="javascript:void(0)" class="active" data-admin-tab="tabInventory">
+                        <span>Danh mục giày | Tồn kho</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="javascript:void(0)" data-admin-tab="tabStockHistory">
+                        <span>Lịch sử xuất nhập kho</span>
                     </a>
                 </li>
 
-                <li class="admin-nav-label">2. Quản lý tồn kho</li>
+                <li class="admin-nav-label">2. Vận hành bán hàng</li>
                 <li>
-                    <a href="javascript:void(0)" data-admin-tab="tabInventory">
-                        <span>Danh mục giày | Tồn kho</span>
+                    <a href="javascript:void(0)" data-admin-tab="tabOrders">
+                        <span>Đơn đặt hàng &amp; Hóa đơn</span>
                     </a>
                 </li>
 
                 <li class="admin-nav-label">3. Đối chiếu &amp; Hình ảnh Web</li>
                 <li>
                     <a href="javascript:void(0)" data-admin-tab="tabSiteImages">
-                        <span>Cập nhật Hình ảnh Web</span>
+                        <span>Cập nhật hình ảnh web</span>
                     </a>
                 </li>
                 <li>
@@ -48,107 +78,64 @@
                         <span>Mẫu đế</span>
                     </a>
                 </li>
-
-                <li class="admin-nav-label">4. Vận hành bán hàng</li>
-                <li>
-                    <a href="javascript:void(0)" data-admin-tab="tabOrders">
-                        <span>Đơn đặt hàng &amp; Hóa đơn</span>
-                    </a>
-                </li>
             </ul>
         </aside>
 
         <!-- Vùng nội dung chính bên phải -->
         <div class="admin-main">
             <header class="admin-topbar">
-                <div style="display:flex; align-items:center; gap:14px;">
+                <div style="display:flex; align-items:center; gap:12px;">
                     <button type="button" class="btn btn-sm btn-outline" id="shdAdminToggleBtn">Menu</button>
-                    <strong style="color:var(--shd-primary); font-size:1.02rem;">Hệ thống Quản trị &amp; Kiểm kho SHD Shoes</strong>
+                    <strong style="color:var(--shd-primary); font-size:1.02rem;">Hệ thống quản trị bán hàng &amp; kiểm kho SHD Shoes</strong>
                 </div>
 
-                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-sm btn-handbook" onclick="SHDAdminApp.openHandbookModal()" title="Tra cứu quy tắc mã chất liệu PUG/PUT/PUS/PVC, mã đế MN/DG/CL/LW và quy trình kiểm hàng">
+                        Sổ tay mã hàng (?)
+                    </button>
                     <button type="button" class="btn btn-sm btn-primary" onclick="SHDAdminApp.switchTab('tabSiteImages')">
-                        Quản lý Hình ảnh Web
+                        Quản lý hình ảnh web
                     </button>
                     <button type="button" class="btn btn-sm btn-outline" onclick="SHDAdminApp.resetOriginalData()">
                         Khôi phục kho gốc
                     </button>
-                    <a href="index.html" class="btn btn-sm btn-accent">Xem giao diện Khách hàng</a>
+                    <a href="index.html" class="btn btn-sm btn-accent">Xem trang khách hàng</a>
+                    <button type="button" class="btn btn-sm btn-outline" onclick="SHDAdminApp.lockAdminSession()" title="Khóa phiên làm việc quản trị">
+                        Khóa phiên
+                    </button>
                 </div>
             </header>
 
             <main class="admin-content">
-                <!-- 4 Thẻ chỉ số KPI tổng quan thực tế từ kho -->
+                <!-- 4 Thẻ chỉ số KPI tổng quan tự động tính toán -->
                 <div class="kpi-grid" id="adminKpiSummary"></div>
 
-                <!-- TAB 1: GHI CHÚ DANH MỤC -->
-                <section id="tabNotes" class="admin-tab-panel">
+                <!-- TAB 1: DANH MỤC GIÀY | TỒN KHO 3 CHỈ SỐ THEO SIZE -->
+                <section id="tabInventory" class="admin-tab-panel">
                     <div class="admin-page-header">
                         <div>
-                            <h1>GHI CHÚ DANH MỤC</h1>
-                            <p style="color:var(--eb-muted);">Chất liệu · mã đế · hướng dẫn kiểm hàng</p>
-                        </div>
-                        <button type="button" class="btn btn-primary btn-sm" onclick="SHDAdminApp.switchTab('tabInventory')">
-                            Mở bảng Tồn kho 21 mẫu &rarr;
-                        </button>
-                    </div>
-
-                    <div class="dashboard-row" style="grid-template-columns: 1fr 1.2fr;">
-                        <div class="card-box">
-                            <h3 style="color:var(--eb-primary); margin-bottom:14px;">1. Quy tắc cấu trúc danh mục &amp; sản phẩm</h3>
-                            <div class="table-responsive">
-                                <table class="shd-table" id="tableCatalogNotes"></table>
-                            </div>
-                        </div>
-
-                        <div style="display:flex; flex-direction:column; gap:20px;">
-                            <div class="card-box">
-                                <h3 style="color:var(--eb-primary); margin-bottom:12px;">2. Bảng mã chất liệu</h3>
-                                <div class="table-responsive">
-                                    <table class="shd-table" id="tableMaterialCodes"></table>
-                                </div>
-                            </div>
-
-                            <div class="card-box">
-                                <h3 style="color:var(--eb-primary); margin-bottom:12px;">3. Bảng mã đế</h3>
-                                <div class="table-responsive">
-                                    <table class="shd-table" id="tableSoleCodes"></table>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="card-box">
-                        <h3 style="color:var(--eb-primary); margin-bottom:12px;">4. Quy trình &amp; Hướng dẫn khi kiểm hàng</h3>
-                        <div class="table-responsive">
-                            <table class="shd-table" id="tableInspectionRules"></table>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- TAB 2: DANH MỤC GIÀY | TỒN KHO -->
-                <section id="tabInventory" class="admin-tab-panel" style="display:none;">
-                    <div class="admin-page-header">
-                        <div>
-                            <h1>DANH MỤC GIÀY | TỒN KHO</h1>
+                            <h1>Danh mục giày | Tồn kho theo size</h1>
                             <p style="color:var(--eb-muted);" id="inventorySubTitle">Sneaker · 21 mẫu · 333 đôi</p>
                         </div>
                         <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-outline btn-sm" onclick="SHDAdminApp.switchTab('tabStockHistory')">
+                                Xem lịch sử xuất nhập kho
+                            </button>
                             <button type="button" class="btn btn-accent btn-sm" onclick="SHDAdminApp.openAddProductModal()">
                                 + Thêm mẫu giày mới
                             </button>
                         </div>
                     </div>
 
-                    <!-- Thanh tóm tắt danh mục / tồn kho chuẩn sheet -->
-                    <div class="card-box" style="margin-bottom:20px; padding:14px 20px; background:var(--shd-tint-blue);">
+                    <!-- Thanh tóm tắt tồn kho 3 chỉ số -->
+                    <div class="card-box" style="margin-bottom:16px; padding:14px 20px; background:var(--shd-tint-blue);">
                         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; font-size:0.92rem; font-weight:700; color:var(--eb-primary);" id="inventorySummaryStrip"></div>
                     </div>
 
-                    <!-- Thanh công cụ lọc nhanh trong Admin -->
-                    <div class="card-box" style="margin-bottom:20px; padding:16px 20px;">
-                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:12px;">
-                            <input type="text" id="admFilterKeyword" class="form-control" placeholder="Tìm theo tên mã giày...">
+                    <!-- Thanh bộ lọc thương mại & kỹ thuật -->
+                    <div class="card-box" style="margin-bottom:16px; padding:16px 20px;">
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap:10px;">
+                            <input type="text" id="admFilterKeyword" class="form-control" placeholder="Tìm mã giày, tên bán, màu...">
                             <select id="admFilterMaterial" class="form-control">
                                 <option value="">Tất cả chất liệu</option>
                                 <option value="PUG">PUG - PU bóng</option>
@@ -168,10 +155,32 @@
                                 <option value="Thể thao">Thể thao</option>
                                 <option value="Thời trang">Thời trang</option>
                             </select>
+                            <select id="admFilterDisplayStatus" class="form-control">
+                                <option value="">Tất cả trạng thái</option>
+                                <option value="active">Đang bán</option>
+                                <option value="hidden">Tạm ẩn</option>
+                                <option value="discontinued">Ngừng bán</option>
+                            </select>
+                            <select id="admFilterMarketingTag" class="form-control">
+                                <option value="">Tất cả nhãn tiếp thị</option>
+                                <option value="new">Mới về</option>
+                                <option value="bestseller">Bán chạy</option>
+                                <option value="sale">Sale</option>
+                            </select>
                         </div>
                     </div>
 
-                    <!-- Bảng ma trận tồn kho từng size 36-44 -->
+                    <!-- Chú thích 3 chỉ số trên từng ô Size -->
+                    <div class="stock-legend-bar">
+                        <span><strong>Cách đọc từng ô Size (36–44):</strong> Số lớn màu đậm = <strong>Khả dụng bán</strong> (= Vật lý − Giữ chỗ)</span>
+                        <span><strong>VL</strong> = Tồn vật lý trong kho</span>
+                        <span><strong style="color:#B45309;">G</strong> = Đang giữ chỗ cho đơn chưa giao</span>
+                        <span><span class="legend-dot" style="background:#FEF3C7; border:1px solid #F59E0B;"></span>Sắp hết (≤ 3 đôi)</span>
+                        <span><span class="legend-dot" style="background:#FEE2E2; border:1px solid #EF4444;"></span>Hết khả dụng bán</span>
+                        <span style="margin-left:auto; color:var(--eb-primary); font-weight:700;">Bấm trực tiếp vào bất kỳ ô Size nào để tăng/giảm nhanh (+/-)</span>
+                    </div>
+
+                    <!-- Bảng ma trận tồn kho chi tiết 3 chỉ số theo từng Size 36-44 -->
                     <div class="card-box">
                         <div class="table-responsive">
                             <table class="shd-table" id="tableInventoryMatrix"></table>
@@ -179,12 +188,81 @@
                     </div>
                 </section>
 
-                <!-- TAB MỚI: CẬP NHẬT HÌNH ẢNH TRÊN WEB -->
+                <!-- TAB 2: LỊCH SỬ XUẤT NHẬP KHO -->
+                <section id="tabStockHistory" class="admin-tab-panel" style="display:none;">
+                    <div class="admin-page-header">
+                        <div>
+                            <h1>Lịch sử xuất nhập kho</h1>
+                            <p style="color:var(--eb-muted);">Ghi nhận mọi thao tác điều chỉnh tồn kho thủ công và tự động giữ chỗ / trừ kho / hoàn kho từ đơn hàng</p>
+                        </div>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="SHDAdminApp.switchTab('tabInventory')">
+                            &larr; Quay lại bảng tồn kho
+                        </button>
+                    </div>
+
+                    <div class="card-box" style="margin-bottom:16px; padding:14px 20px;">
+                        <div style="display:grid; grid-template-columns: 1.5fr 1fr; gap:12px;">
+                            <input type="text" id="admLogFilterKeyword" class="form-control" placeholder="Tìm theo mã giày, mã đơn hàng hoặc ghi chú...">
+                            <select id="admLogFilterReason" class="form-control">
+                                <option value="">Tất cả lý do biến động</option>
+                                <option value="Nhập hàng mới">Nhập hàng mới</option>
+                                <option value="Kiểm kê lệch">Kiểm kê lệch</option>
+                                <option value="Hàng lỗi">Hàng lỗi</option>
+                                <option value="Đơn hàng mới (giữ chỗ)">Đơn hàng mới (giữ chỗ)</option>
+                                <option value="Xuất kho giao vận chuyển">Xuất kho giao vận chuyển</option>
+                                <option value="Hủy đơn - Giải phóng giữ chỗ">Hủy đơn - Giải phóng giữ chỗ</option>
+                                <option value="Hoàn kho đơn hủy/trả">Hoàn kho đơn hủy/trả</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="card-box">
+                        <div class="table-responsive">
+                            <table class="shd-table" id="tableStockHistory"></table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 3: VÒNG ĐỜI ĐƠN HÀNG & HÓA ĐƠN -->
+                <section id="tabOrders" class="admin-tab-panel" style="display:none;">
+                    <div class="admin-page-header">
+                        <div>
+                            <h1>Đơn đặt hàng &amp; Hóa đơn</h1>
+                            <p style="color:var(--eb-muted);">Luồng chuẩn: Chờ xác nhận &rarr; Đã xác nhận &amp; Đóng gói &rarr; Đang giao vận chuyển &rarr; Giao thành công (tự động giữ chỗ, trừ vật lý và hoàn kho)</p>
+                        </div>
+                        <button type="button" class="btn btn-accent btn-sm" onclick="SHDAdminApp.openCreateTestOrderModal()">
+                            + Tạo đơn mới / Đơn test kho
+                        </button>
+                    </div>
+
+                    <div class="card-box" style="margin-bottom:16px; padding:14px 20px;">
+                        <div style="display:grid; grid-template-columns: 1.5fr 1fr; gap:12px;">
+                            <input type="text" id="admOrderFilterKeyword" class="form-control" placeholder="Tìm theo mã đơn, tên khách, số điện thoại hoặc mã vận đơn...">
+                            <select id="admOrderFilterStatus" class="form-control">
+                                <option value="">Tất cả trạng thái đơn hàng</option>
+                                <option value="pending">Chờ xác nhận</option>
+                                <option value="confirmed">Đã xác nhận &amp; Đóng gói</option>
+                                <option value="shipping">Đang giao vận chuyển</option>
+                                <option value="completed">Giao thành công</option>
+                                <option value="cancelled">Đã hủy</option>
+                                <option value="returned">Hoàn trả</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="card-box">
+                        <div class="table-responsive">
+                            <table class="shd-table" id="tableAdminOrders"></table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 4: CẬP NHẬT HÌNH ẢNH TRÊN WEB -->
                 <section id="tabSiteImages" class="admin-tab-panel" style="display:none;">
                     <div class="admin-page-header">
                         <div>
-                            <h1>QUẢN LÝ &amp; CẬP NHẬT HÌNH ẢNH TRÊN WEBSITE</h1>
-                            <p style="color:var(--eb-muted);">Cập nhật ảnh tiêu đề lớn, 4 ảnh Bộ sưu tập và album nhiều hình ảnh của từng mẫu giày</p>
+                            <h1>Quản lý &amp; cập nhật hình ảnh trên website</h1>
+                            <p style="color:var(--eb-muted);">Cập nhật ảnh tiêu đề lớn, 4 ảnh bộ sưu tập và album nhiều hình ảnh của từng mẫu giày</p>
                         </div>
                         <button type="button" class="btn btn-accent btn-sm" onclick="SHDAdminApp.openAddProductModal()">
                             + Thêm sản phẩm mới
@@ -192,7 +270,7 @@
                     </div>
 
                     <div class="card-box" style="margin-bottom:24px;">
-                        <h3 style="color:var(--eb-primary); margin-bottom:6px;">1. Cập nhật Ảnh tiêu đề &amp; Ảnh Bộ sưu tập trang chủ</h3>
+                        <h3 style="color:var(--eb-primary); margin-bottom:6px;">1. Cập nhật ảnh tiêu đề &amp; ảnh bộ sưu tập trang chủ</h3>
                         <p style="font-size:0.86rem; color:var(--eb-muted); margin-bottom:16px;">Thay đổi hình ảnh hiển thị ngay ở đầu trang khách hàng:</p>
                         <div class="table-responsive">
                             <table class="shd-table" id="tableSiteBannersManager"></table>
@@ -202,7 +280,7 @@
                     <div class="card-box">
                         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
                             <div>
-                                <h3 style="color:var(--eb-primary); margin-bottom:4px;">2. Cập nhật Album nhiều hình ảnh cho từng Sản phẩm giày</h3>
+                                <h3 style="color:var(--eb-primary); margin-bottom:4px;">2. Cập nhật album nhiều hình ảnh cho từng sản phẩm giày</h3>
                                 <p style="font-size:0.86rem; color:var(--eb-muted);">Mỗi mẫu giày có thể thêm nhiều góc chụp để khách hàng bấm chuyển xem chi tiết trên trang mua sắm</p>
                             </div>
                         </div>
@@ -212,11 +290,11 @@
                     </div>
                 </section>
 
-                <!-- TAB 3: ẢNH ĐỐI CHIẾU | 21 SẢN PHẨM -->
+                <!-- TAB 5: ẢNH ĐỐI CHIẾU -->
                 <section id="tabPhotoCheck" class="admin-tab-panel" style="display:none;">
                     <div class="admin-page-header">
                         <div>
-                            <h1>ẢNH ĐỐI CHIẾU | 21 SẢN PHẨM</h1>
+                            <h1>Ảnh đối chiếu sản phẩm</h1>
                             <p style="color:var(--eb-muted);">Hình sản phẩm thực tế, tra theo tên giày · Kiểm tra màu thân, màu đế và đánh dấu kiểm hàng</p>
                         </div>
                     </div>
@@ -228,34 +306,18 @@
                     </div>
                 </section>
 
-                <!-- TAB 4: MẪU ĐẾ | 4 MÃ -->
+                <!-- TAB 6: MẪU ĐẾ -->
                 <section id="tabSoleCheck" class="admin-tab-panel" style="display:none;">
                     <div class="admin-page-header">
                         <div>
-                            <h1>MẪU ĐẾ | 4 MÃ</h1>
-                            <p style="color:var(--eb-muted);">Đối chiếu khuôn đế theo ảnh thực tế</p>
+                            <h1>Đối chiếu mẫu đế giày</h1>
+                            <p style="color:var(--eb-muted);">Đối chiếu 4 mã khuôn đế MN, DG, CL, LW theo ảnh thực tế</p>
                         </div>
                     </div>
 
                     <div class="card-box">
                         <div class="table-responsive">
                             <table class="shd-table" id="tableSoleMoldReference"></table>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- TAB 5: QUẢN LÝ ĐƠN HÀNG & HÓA ĐƠN -->
-                <section id="tabOrders" class="admin-tab-panel" style="display:none;">
-                    <div class="admin-page-header">
-                        <div>
-                            <h1>Quản lý đơn đặt hàng từ khách</h1>
-                            <p style="color:var(--eb-muted);">Theo dõi đơn hàng khách đặt từ giao diện bán hàng và in phiếu xuất kho</p>
-                        </div>
-                    </div>
-
-                    <div class="card-box">
-                        <div class="table-responsive">
-                            <table class="shd-table" id="tableAdminOrders"></table>
                         </div>
                     </div>
                 </section>
@@ -267,14 +329,555 @@
         </div>
     </div>
 
-    <!-- Lớp phủ và Cửa sổ chỉnh sửa tồn kho từng size 36-44 -->
+    <!-- Lớp phủ và Cửa sổ dùng chung (Sổ tay mã hàng, Chỉnh sửa nhanh tồn kho, Nhập kho nhanh, Thêm/Sửa sản phẩm, In hóa đơn) -->
     <div class="shd-overlay" id="adminGlobalOverlay"></div>
 
     <div class="shd-modal" id="adminEditModal" style="max-width:740px;">
         <div id="adminEditModalBody"></div>
     </div>
 
-    <script src="assets/js/shd-store-data.js?v=20261209"></script>
-    <script src="assets/js/shd-admin-app.js?v=20261209"></script>
+    <!-- Kho dữ liệu nền tảng dùng chung giữa trang khách và trang quản trị -->
+    <script src="assets/js/shd-store-data.js?v=20261214"></script>
+
+    <!-- =========================================================================
+         KIẾN TRÚC TẦNG DỮ LIỆU SẴN SÀNG LÊN HOSTING / CLOUD (DataService)
+         Tách biệt hoàn toàn thao tác đọc/ghi dữ liệu khỏi giao diện.
+         Hiện tại lưu JSON chuẩn vào localStorage để đồng bộ tức thì với index.html.
+         Khi nâng cấp lên Firebase Firestore hoặc Supabase, chỉ cần thay phần thân
+         của các phương thức bên dưới mà không cần sửa giao diện.
+         ========================================================================= -->
+    <script>
+        class DataService {
+            constructor(store) {
+                this.store = store;
+            }
+
+            /**
+             * 1. Nạp toàn bộ dữ liệu sản phẩm, đơn hàng, banner web và lịch sử kho
+             * [CLOUD HOOK - FIREBASE / SUPABASE]:
+             * - Firebase: const [prodSnap, ordSnap, imgSnap, logSnap] = await Promise.all([getDocs(collection(db, 'products')), ...]);
+             * - Supabase: const [{ data: products }, { data: orders }, ...] = await Promise.all([supabase.from('products').select('*'), ...]);
+             */
+            async loadData() {
+                return {
+                    products: this.store.getProducts(),
+                    orders: this.store.getOrders(),
+                    siteImages: this.store.getSiteImages(),
+                    stockLogs: this.store.getStockLogs()
+                };
+            }
+
+            /**
+             * 2. Thêm mới hoặc cập nhật thông tin thương mại, hình ảnh và tồn kho của sản phẩm
+             * [CLOUD HOOK - FIREBASE / SUPABASE]:
+             * - Firebase: await setDoc(doc(db, 'products', String(product.id)), product, { merge: true });
+             * - Supabase: await supabase.from('products').upsert(product);
+             */
+            async saveProduct(payload, isNew) {
+                if (this.store.IS_PHP_MODE) {
+                    const action = isNew ? 'add_product' : 'update_product';
+                    const res = await this.store.callApi(action, { jsonBody: payload });
+                    this.store.saveProducts(res.products);
+                    return res.products;
+                }
+
+                const products = this.store.getProducts();
+                const actor = payload.actor || 'Quản trị viên';
+
+                if (isNew) {
+                    const newId = products.reduce(function (m, item) { return Math.max(m, item.id); }, 0) + 1;
+                    const generatedName = [payload.material, payload.sole, payload.bodyColor, payload.mainSole, payload.subSole].filter(Boolean).join(' ');
+                    const style = payload.sole === 'LW' ? 'Thời trang' : 'Thể thao';
+
+                    const created = this.store.normalizeProduct({
+                        id: newId,
+                        category: 'Giày',
+                        shoeType: 'Sneaker',
+                        style: style,
+                        name: generatedName,
+                        clientName: payload.clientName || ('Giày Sneaker SHD ' + payload.bodyColor + ' ' + payload.mainSole),
+                        material: payload.material,
+                        sole: payload.sole,
+                        bodyColor: payload.bodyColor,
+                        mainSole: payload.mainSole,
+                        subSole: payload.subSole || '',
+                        sizes: payload.sizes || {},
+                        reservedSizes: {},
+                        note: payload.sole === 'LW' ? 'Đế thấp' : '',
+                        price: payload.price,
+                        originalPrice: payload.originalPrice,
+                        costPrice: payload.costPrice,
+                        displayStatus: payload.displayStatus || 'active',
+                        marketingTag: payload.marketingTag || '',
+                        isFeatured: payload.marketingTag === 'bestseller',
+                        isFlashSale: payload.marketingTag === 'sale',
+                        soldProgress: 75,
+                        rating: 5.0,
+                        reviews: 1,
+                        checked: true,
+                        gallery: payload.gallery || [],
+                        customImage: (payload.gallery && payload.gallery[0]) || ''
+                    });
+
+                    products.push(created);
+                    this.store.saveProducts(products);
+
+                    for (let sz = 36; sz <= 44; sz++) {
+                        if (created.sizes[sz] > 0) {
+                            this.store.appendStockLog({
+                                productId: created.id,
+                                productName: created.name,
+                                size: sz,
+                                delta: created.sizes[sz],
+                                beforePhysical: 0,
+                                afterPhysical: created.sizes[sz],
+                                reason: 'Nhập hàng mới',
+                                note: 'Khởi tạo tồn kho mẫu giày mới',
+                                actor: actor
+                            });
+                        }
+                    }
+                    return created;
+                }
+
+                const idx = products.findIndex(function (x) { return x.id === payload.id; });
+                if (idx === -1) throw new Error('Không tìm thấy sản phẩm cần cập nhật.');
+
+                const current = products[idx];
+                const updatedSizes = Object.assign({}, current.sizes);
+                if (payload.sizes) {
+                    for (let sz = 36; sz <= 44; sz++) {
+                        const oldPhys = Number(current.sizes[sz] || 0);
+                        const reserved = Number((current.reservedSizes && current.reservedSizes[sz]) || 0);
+                        const nextPhys = Math.max(reserved, Number(payload.sizes[sz] || 0));
+                        updatedSizes[sz] = nextPhys;
+                        if (nextPhys !== oldPhys) {
+                            this.store.appendStockLog({
+                                productId: current.id,
+                                productName: current.name,
+                                size: sz,
+                                delta: nextPhys - oldPhys,
+                                beforePhysical: oldPhys,
+                                afterPhysical: nextPhys,
+                                reason: nextPhys > oldPhys ? 'Nhập hàng mới' : 'Kiểm kê lệch',
+                                note: 'Cập nhật từ cửa sổ chỉnh sửa sản phẩm',
+                                actor: actor
+                            });
+                        }
+                    }
+                }
+
+                const nextGallery = (Array.isArray(payload.gallery) && payload.gallery.length > 0)
+                    ? payload.gallery.slice()
+                    : this.store.getProductGallery(current);
+
+                products[idx] = this.store.normalizeProduct(Object.assign({}, current, {
+                    clientName: payload.clientName !== undefined ? payload.clientName : current.clientName,
+                    price: payload.price !== undefined ? payload.price : current.price,
+                    originalPrice: payload.originalPrice !== undefined ? payload.originalPrice : current.originalPrice,
+                    costPrice: payload.costPrice !== undefined ? payload.costPrice : current.costPrice,
+                    displayStatus: payload.displayStatus !== undefined ? payload.displayStatus : current.displayStatus,
+                    marketingTag: payload.marketingTag !== undefined ? payload.marketingTag : current.marketingTag,
+                    isFlashSale: payload.marketingTag === 'sale',
+                    isFeatured: payload.marketingTag === 'bestseller' || current.isFeatured,
+                    note: payload.note !== undefined ? payload.note : current.note,
+                    sizes: updatedSizes,
+                    gallery: nextGallery,
+                    customImage: nextGallery[0] || current.customImage
+                }));
+
+                this.store.saveProducts(products);
+                return products[idx];
+            }
+
+            /**
+             * 3. Điều chỉnh nhanh tồn kho theo từng Size (+ / -) và ghi lịch sử biến động
+             * [CLOUD HOOK - FIREBASE / SUPABASE]:
+             * - Firebase: await runTransaction(db, async (tx) => { tx.update(prodRef, ...); tx.set(logRef, ...); });
+             * - Supabase: await supabase.rpc('adjust_size_stock', { p_product_id, p_size, p_delta, p_reason, p_note });
+             */
+            async updateStock(params) {
+                const productId = Number(params.productId);
+                const size = Number(params.size);
+                const delta = Number(params.delta || 0);
+                const reason = params.reason || 'Kiểm kê lệch';
+                const note = params.note || '';
+                const actor = params.actor || 'Quản trị viên';
+
+                if (!delta) throw new Error('Số lượng điều chỉnh phải khác 0.');
+
+                const products = this.store.getProducts();
+                const p = products.find(function (item) { return item.id === productId; });
+                if (!p) throw new Error('Không tìm thấy sản phẩm trong kho.');
+
+                const beforePhysical = Number((p.sizes && p.sizes[size]) || 0);
+                const reserved = Number((p.reservedSizes && p.reservedSizes[size]) || 0);
+                const afterPhysical = beforePhysical + delta;
+
+                if (afterPhysical < reserved) {
+                    throw new Error('Không thể giảm tồn vật lý xuống thấp hơn số lượng đang giữ chỗ (' + reserved + ' đôi).');
+                }
+
+                p.sizes[size] = Math.max(0, afterPhysical);
+
+                if (this.store.IS_PHP_MODE) {
+                    const res = await this.store.callApi('update_product', {
+                        jsonBody: { id: productId, sizes: p.sizes }
+                    });
+                    this.store.saveProducts(res.products);
+                } else {
+                    this.store.saveProducts(products);
+                }
+
+                const logEntry = this.store.appendStockLog({
+                    productId: p.id,
+                    productName: p.name,
+                    size: size,
+                    delta: p.sizes[size] - beforePhysical,
+                    beforePhysical: beforePhysical,
+                    afterPhysical: p.sizes[size],
+                    reason: reason,
+                    note: note,
+                    actor: actor
+                });
+
+                return { product: p, log: logEntry };
+            }
+
+            /**
+             * 4. Tạo đơn hàng mới và TỰ ĐỘNG cộng số lượng đúng size vào mục Đang giữ chỗ
+             * [CLOUD HOOK - FIREBASE / SUPABASE]:
+             * - Firebase: await runTransaction(db, ...) để vừa tạo doc orders vừa tăng reservedSizes[size]
+             * - Supabase: await supabase.rpc('create_order_and_reserve_stock', orderPayload)
+             */
+            async createOrder(orderPayload) {
+                const products = this.store.getProducts();
+                const items = Array.isArray(orderPayload.items) ? orderPayload.items : [];
+                if (items.length === 0) throw new Error('Đơn hàng cần ít nhất 1 đôi giày.');
+
+                // Kiểm tra khả dụng bán trước khi giữ chỗ
+                for (let i = 0; i < items.length; i++) {
+                    const it = items[i];
+                    const prod = products.find(function (x) { return x.id === Number(it.productId); });
+                    if (!prod) throw new Error('Sản phẩm không tồn tại trong kho.');
+                    const info = this.store.getSizeStockBreakdown(prod, Number(it.size));
+                    if (info.available < Number(it.quantity)) {
+                        throw new Error('Mẫu ' + prod.name + ' (Size ' + it.size + ') chỉ còn ' + info.available + ' đôi khả dụng.');
+                    }
+                }
+
+                const newCode = 'SHD-' + Math.floor(100000 + Math.random() * 900000);
+                const totalAmount = items.reduce(function (sum, it) {
+                    return sum + Number(it.price || 0) * Number(it.quantity || 1);
+                }, 0);
+
+                // Cộng vào mục Đang giữ chỗ
+                items.forEach((it) => {
+                    const prod = products.find(function (x) { return x.id === Number(it.productId); });
+                    const sz = Number(it.size);
+                    const qty = Number(it.quantity || 1);
+                    prod.reservedSizes[sz] = Number(prod.reservedSizes[sz] || 0) + qty;
+                    this.store.appendStockLog({
+                        productId: prod.id,
+                        productName: prod.name,
+                        size: sz,
+                        delta: 0,
+                        reservedDelta: qty,
+                        beforePhysical: prod.sizes[sz],
+                        afterPhysical: prod.sizes[sz],
+                        reason: 'Đơn hàng mới (giữ chỗ)',
+                        note: 'Tự động giữ chỗ cho đơn ' + newCode,
+                        actor: orderPayload.actor || 'Hệ thống'
+                    });
+                });
+
+                this.store.saveProducts(products);
+
+                const orders = this.store.getOrders();
+                const createdOrder = this.store.normalizeOrder({
+                    id: Date.now(),
+                    orderCode: newCode,
+                    customerName: orderPayload.customerName,
+                    customerPhone: orderPayload.customerPhone,
+                    shippingAddress: orderPayload.shippingAddress,
+                    paymentMethod: orderPayload.paymentMethod || 'COD',
+                    paymentStatus: orderPayload.paymentStatus || 'unpaid',
+                    carrier: orderPayload.carrier || '',
+                    trackingCode: orderPayload.trackingCode || '',
+                    status: 'pending',
+                    stockPhase: 'reserved',
+                    createdAt: new Date().toLocaleString('vi-VN'),
+                    totalAmount: totalAmount,
+                    items: items
+                });
+
+                orders.unshift(createdOrder);
+                this.store.saveOrders(orders);
+                return createdOrder;
+            }
+
+            /**
+             * 5. Chuyển vòng đời đơn hàng & TỰ ĐỘNG ĐỒNG BỘ KHO theo máy trạng thái 3 pha:
+             * - reserved (Chờ xác nhận / Đã xác nhận & Đóng gói)
+             * - deducted (Đang giao vận chuyển / Giao thành công) -> trừ Tồn vật lý & trừ Giữ chỗ
+             * - released (Đã hủy / Hoàn trả) -> giải phóng giữ chỗ hoặc hoàn lại Tồn vật lý
+             * [CLOUD HOOK - FIREBASE / SUPABASE]:
+             * - Firebase: await runTransaction(db, ...) cập nhật order.status + cập nhật sizes/reservedSizes
+             * - Supabase: await supabase.rpc('transition_order_status', { p_order_code, p_next_status })
+             */
+            async updateOrderStatus(orderCode, nextStatus, meta) {
+                const statusMeta = this.store.ORDER_STATUS_META[nextStatus];
+                if (!statusMeta) throw new Error('Trạng thái đơn hàng không hợp lệ.');
+
+                const orders = this.store.getOrders();
+                const ord = orders.find(function (o) { return o.orderCode === orderCode; });
+                if (!ord) throw new Error('Không tìm thấy đơn hàng ' + orderCode);
+
+                const prevPhase = ord.stockPhase || this.store.ORDER_STATUS_META[ord.status].phase;
+                const nextPhase = statusMeta.phase;
+                const actor = (meta && meta.actor) || 'Quản trị viên';
+
+                const products = this.store.getProducts();
+
+                if (prevPhase !== nextPhase) {
+                    // Kiểm tra tồn khả dụng nếu khôi phục đơn từ Đã hủy/Hoàn trả về lại trạng thái đang xử lý
+                    if (prevPhase === 'released' && (nextPhase === 'reserved' || nextPhase === 'deducted')) {
+                        for (let i = 0; i < ord.items.length; i++) {
+                            const it = ord.items[i];
+                            const p = products.find(function (x) { return x.id === Number(it.productId); });
+                            if (!p) continue;
+                            const info = this.store.getSizeStockBreakdown(p, Number(it.size));
+                            if (info.available < Number(it.quantity)) {
+                                throw new Error('Không đủ tồn khả dụng cho ' + p.name + ' Size ' + it.size + ' để mở lại đơn.');
+                            }
+                        }
+                    }
+
+                    ord.items.forEach((it) => {
+                        const p = products.find(function (x) { return x.id === Number(it.productId); });
+                        if (!p) return;
+                        const sz = Number(it.size);
+                        const qty = Number(it.quantity || 1);
+                        const beforePhys = Number(p.sizes[sz] || 0);
+
+                        if (prevPhase === 'reserved' && nextPhase === 'deducted') {
+                            // Bàn giao vận chuyển: trừ cả Tồn vật lý và Đang giữ chỗ
+                            p.sizes[sz] = Math.max(0, beforePhys - qty);
+                            p.reservedSizes[sz] = Math.max(0, Number(p.reservedSizes[sz] || 0) - qty);
+                            this.store.appendStockLog({
+                                productId: p.id,
+                                productName: p.name,
+                                size: sz,
+                                delta: p.sizes[sz] - beforePhys,
+                                reservedDelta: -qty,
+                                beforePhysical: beforePhys,
+                                afterPhysical: p.sizes[sz],
+                                reason: 'Xuất kho giao vận chuyển',
+                                note: 'Đơn ' + ord.orderCode + ' chuyển sang ' + statusMeta.label,
+                                actor: actor
+                            });
+                        } else if (prevPhase === 'reserved' && nextPhase === 'released') {
+                            // Hủy đơn khi chưa xuất kho: chỉ trừ Đang giữ chỗ, trả lại Khả dụng bán
+                            p.reservedSizes[sz] = Math.max(0, Number(p.reservedSizes[sz] || 0) - qty);
+                            this.store.appendStockLog({
+                                productId: p.id,
+                                productName: p.name,
+                                size: sz,
+                                delta: 0,
+                                reservedDelta: -qty,
+                                beforePhysical: beforePhys,
+                                afterPhysical: beforePhys,
+                                reason: 'Hủy đơn - Giải phóng giữ chỗ',
+                                note: 'Giải phóng giữ chỗ đơn ' + ord.orderCode,
+                                actor: actor
+                            });
+                        } else if (prevPhase === 'deducted' && nextPhase === 'released') {
+                            // Hủy / Hoàn trả sau khi đã xuất kho: cộng hoàn lại vào Tồn vật lý
+                            p.sizes[sz] = beforePhys + qty;
+                            this.store.appendStockLog({
+                                productId: p.id,
+                                productName: p.name,
+                                size: sz,
+                                delta: qty,
+                                reservedDelta: 0,
+                                beforePhysical: beforePhys,
+                                afterPhysical: p.sizes[sz],
+                                reason: 'Hoàn kho đơn hủy/trả',
+                                note: 'Cộng hoàn kho từ đơn ' + ord.orderCode + ' (' + statusMeta.label + ')',
+                                actor: actor
+                            });
+                        } else if (prevPhase === 'released' && nextPhase === 'reserved') {
+                            // Mở lại đơn về Chờ xác nhận / Đóng gói: cộng lại Đang giữ chỗ
+                            p.reservedSizes[sz] = Number(p.reservedSizes[sz] || 0) + qty;
+                            this.store.appendStockLog({
+                                productId: p.id,
+                                productName: p.name,
+                                size: sz,
+                                delta: 0,
+                                reservedDelta: qty,
+                                beforePhysical: beforePhys,
+                                afterPhysical: beforePhys,
+                                reason: 'Đơn hàng mới (giữ chỗ)',
+                                note: 'Mở lại đơn ' + ord.orderCode + ' giữ chỗ kho',
+                                actor: actor
+                            });
+                        } else if (prevPhase === 'released' && nextPhase === 'deducted') {
+                            // Chuyển thẳng từ Đã hủy/Hoàn trả sang Giao vận chuyển/Thành công: trừ vật lý
+                            p.sizes[sz] = Math.max(0, beforePhys - qty);
+                            this.store.appendStockLog({
+                                productId: p.id,
+                                productName: p.name,
+                                size: sz,
+                                delta: p.sizes[sz] - beforePhys,
+                                reservedDelta: 0,
+                                beforePhysical: beforePhys,
+                                afterPhysical: p.sizes[sz],
+                                reason: 'Xuất kho giao vận chuyển',
+                                note: 'Xuất kho lại cho đơn ' + ord.orderCode,
+                                actor: actor
+                            });
+                        } else if (prevPhase === 'deducted' && nextPhase === 'reserved') {
+                            // Lùi đơn từ Đang giao về Đóng gói: hoàn vật lý và đặt lại giữ chỗ
+                            p.sizes[sz] = beforePhys + qty;
+                            p.reservedSizes[sz] = Number(p.reservedSizes[sz] || 0) + qty;
+                            this.store.appendStockLog({
+                                productId: p.id,
+                                productName: p.name,
+                                size: sz,
+                                delta: qty,
+                                reservedDelta: qty,
+                                beforePhysical: beforePhys,
+                                afterPhysical: p.sizes[sz],
+                                reason: 'Kiểm kê lệch',
+                                note: 'Thu hồi xuất kho đơn ' + ord.orderCode + ' về bước đóng gói',
+                                actor: actor
+                            });
+                        }
+                    });
+
+                    this.store.saveProducts(products);
+                }
+
+                ord.status = nextStatus;
+                ord.stockPhase = nextPhase;
+                if (nextStatus === 'completed') {
+                    ord.paymentStatus = 'paid';
+                }
+
+                if (this.store.IS_PHP_MODE) {
+                    const res = await this.store.callApi('update_order_status', {
+                        jsonBody: { orderCode: orderCode, status: nextStatus }
+                    });
+                    if (res.orders) this.store.saveOrders(res.orders);
+                } else {
+                    this.store.saveOrders(orders);
+                }
+
+                return ord;
+            }
+
+            /**
+             * 6. Cập nhật mã vận đơn, đơn vị vận chuyển, phương thức và trạng thái thanh toán
+             * [CLOUD HOOK - FIREBASE / SUPABASE]:
+             * - Firebase: await updateDoc(doc(db, 'orders', orderCode), patch);
+             * - Supabase: await supabase.from('orders').update(patch).eq('order_code', orderCode);
+             */
+            async updateOrderMeta(orderCode, patch) {
+                const orders = this.store.getOrders();
+                const ord = orders.find(function (o) { return o.orderCode === orderCode; });
+                if (!ord) throw new Error('Không tìm thấy đơn hàng.');
+                Object.assign(ord, patch);
+                this.store.saveOrders(orders);
+                return ord;
+            }
+
+            /**
+             * 7. Cập nhật hình ảnh tiêu đề & 4 banner bộ sưu tập trang chủ
+             * [CLOUD HOOK - FIREBASE / SUPABASE]:
+             * - Firebase: await setDoc(doc(db, 'site_images', bannerKey), { url: imageUrl }, { merge: true });
+             * - Supabase: await supabase.from('site_images').upsert({ image_key: bannerKey, url: imageUrl });
+             */
+            async updateWebBanner(bannerKey, imageUrl) {
+                if (this.store.IS_PHP_MODE) {
+                    const res = await this.store.callApi('save_site_image', {
+                        jsonBody: { imageKey: bannerKey, url: imageUrl }
+                    });
+                    this.store.saveSiteImages(res.siteImages);
+                    return res.siteImages;
+                }
+
+                const siteImgs = this.store.getSiteImages();
+                if (siteImgs[bannerKey]) {
+                    siteImgs[bannerKey].url = imageUrl;
+                    this.store.saveSiteImages(siteImgs);
+                }
+                return siteImgs;
+            }
+
+            /**
+             * 8. Cập nhật album nhiều ảnh của một mẫu giày
+             * [CLOUD HOOK - FIREBASE / SUPABASE]:
+             * - Firebase: await updateDoc(doc(db, 'products', String(productId)), { gallery, customImage: gallery[0] });
+             * - Supabase: await supabase.from('products').update({ gallery_json: gallery }).eq('id', productId);
+             */
+            async updateProductGallery(productId, gallery) {
+                if (this.store.IS_PHP_MODE) {
+                    const res = await this.store.callApi('update_product', {
+                        jsonBody: { id: productId, gallery: gallery }
+                    });
+                    this.store.saveProducts(res.products);
+                    return res.products;
+                }
+
+                const products = this.store.getProducts();
+                const p = products.find(function (item) { return item.id === productId; });
+                if (p) {
+                    p.gallery = gallery.slice();
+                    p.customImage = gallery[0] || '';
+                    this.store.saveProducts(products);
+                }
+                return products;
+            }
+
+            /**
+             * 9. Đánh dấu kiểm hàng đối chiếu mẫu giày
+             */
+            async toggleProductChecked(productId, checked) {
+                if (this.store.IS_PHP_MODE) {
+                    await this.store.callApi('toggle_check', {
+                        jsonBody: { id: productId, checked: Boolean(checked) }
+                    });
+                }
+                const products = this.store.getProducts();
+                const p = products.find(function (item) { return item.id === productId; });
+                if (p) {
+                    p.checked = Boolean(checked);
+                    this.store.saveProducts(products);
+                }
+                return products;
+            }
+
+            /**
+             * 10. Khôi phục toàn bộ kho gốc 21 sản phẩm / 333 đôi
+             */
+            async resetAllData() {
+                if (this.store.IS_PHP_MODE) {
+                    const res = await this.store.callApi('reset_inventory', { jsonBody: {} });
+                    this.store.saveProducts(res.products);
+                    this.store.saveSiteImages(res.siteImages);
+                    this.store.saveOrders(res.orders);
+                    return res;
+                }
+                this.store.resetToOriginalInventory();
+                return this.loadData();
+            }
+        }
+
+        // Khởi tạo đối tượng DataService toàn cục cho toàn bộ giao diện SHD Admin
+        window.SHDDataService = new DataService(window.SHDStore);
+    </script>
+
+    <!-- Ứng dụng giao diện quản trị SHD Admin -->
+    <script src="assets/js/shd-admin-app.js?v=20261214"></script>
 </body>
 </html>

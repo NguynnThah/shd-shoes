@@ -195,3 +195,334 @@ body.admin-body {
     gap: 24px;
     margin-bottom: 26px;
 }
+
+/* Màn hình khóa đăng nhập quản trị SHD Admin */
+.admin-lock-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: linear-gradient(135deg, #161852 0%, #2E3092 60%, #232DB0 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.admin-lock-screen.is-hidden {
+    display: none;
+}
+
+.admin-lock-card {
+    width: 100%;
+    max-width: 420px;
+    background: #FFFFFF;
+    border-radius: 20px;
+    padding: 32px 28px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+    text-align: center;
+}
+
+.admin-lock-card img {
+    height: 68px;
+    width: auto;
+    margin: 0 auto 14px;
+    object-fit: contain;
+}
+
+.admin-lock-card h2 {
+    color: var(--eb-primary);
+    font-size: 1.35rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+}
+
+.admin-lock-card p {
+    color: var(--eb-muted);
+    font-size: 0.88rem;
+    margin-bottom: 20px;
+}
+
+.admin-lock-error {
+    background: #FEF2F2;
+    color: var(--eb-accent);
+    border: 1px solid #FECACA;
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    margin-bottom: 14px;
+    display: none;
+}
+
+.admin-lock-hint {
+    margin-top: 14px;
+    padding: 10px 12px;
+    background: #F4F6FA;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    color: var(--eb-muted);
+    line-height: 1.45;
+}
+
+/* Nâng cấp 4 thẻ KPI tổng quan */
+.kpi-card {
+    align-items: flex-start;
+    gap: 12px;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px -10px rgba(46, 48, 146, 0.14);
+}
+
+.kpi-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.kpi-sub {
+    margin-top: 6px;
+    font-size: 0.78rem;
+    color: var(--eb-muted);
+    line-height: 1.35;
+}
+
+.kpi-quick-btn {
+    margin-top: 10px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: none;
+    background: var(--eb-accent);
+    color: #FFFFFF;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: opacity 0.15s ease;
+}
+
+.kpi-quick-btn:hover {
+    opacity: 0.9;
+}
+
+/* Ô tồn kho 3 chỉ số theo từng Size (Vật lý / Giữ chỗ / Khả dụng) */
+.size-cell-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 58px;
+    padding: 5px 4px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.size-cell-box:hover {
+    background: #EEF0FA;
+    border-color: #C7D2FE;
+}
+
+.size-cell-box.is-low {
+    background: #FFFBEB;
+    border-color: #FDE68A;
+}
+
+.size-cell-box.is-out {
+    background: #FEF2F2;
+    border-color: #FECACA;
+}
+
+.size-cell-box.is-empty {
+    opacity: 0.45;
+}
+
+.size-cell-avail {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--eb-primary);
+    line-height: 1.1;
+}
+
+.size-cell-box.is-low .size-cell-avail {
+    color: #B45309;
+}
+
+.size-cell-box.is-out .size-cell-avail {
+    color: var(--eb-accent);
+}
+
+.size-cell-meta {
+    font-size: 0.66rem;
+    color: var(--eb-muted);
+    white-space: nowrap;
+    line-height: 1.15;
+}
+
+.size-cell-meta b.res-flag {
+    color: #D97706;
+}
+
+.size-quick-trigger {
+    margin-top: 2px;
+    font-size: 0.64rem;
+    font-weight: 700;
+    color: var(--eb-secondary);
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 4px;
+    padding: 0 5px;
+    line-height: 1.35;
+}
+
+.size-cell-box:hover .size-quick-trigger {
+    background: var(--eb-primary);
+    color: #FFFFFF;
+    border-color: var(--eb-primary);
+}
+
+/* Thông tin giá bán, giá gốc, giá vốn và lợi nhuận */
+.price-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 132px;
+}
+
+.price-stack-retail {
+    font-weight: 800;
+    color: var(--eb-accent);
+    font-size: 0.9rem;
+}
+
+.price-stack-orig {
+    font-size: 0.74rem;
+    color: #94A3B8;
+    text-decoration: line-through;
+}
+
+.price-stack-cost {
+    font-size: 0.74rem;
+    color: var(--eb-muted);
+}
+
+.profit-pill {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #047857;
+    background: #ECFDF5;
+    border: 1px solid #A7F3D0;
+    border-radius: 6px;
+    padding: 1px 6px;
+    width: fit-content;
+}
+
+/* Chú thích ký hiệu 3 chỉ số kho */
+.stock-legend-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    font-size: 0.8rem;
+    color: var(--eb-muted);
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    background: #F8FAFC;
+    border: 1px solid var(--eb-border);
+    border-radius: 10px;
+}
+
+.legend-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    margin-right: 5px;
+    vertical-align: middle;
+}
+
+/* Quản lý vận đơn & vòng đời đơn hàng */
+.order-shipping-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 190px;
+}
+
+.order-mini-input {
+    width: 100%;
+    padding: 5px 8px;
+    font-size: 0.78rem;
+    border: 1px solid var(--eb-border);
+    border-radius: 6px;
+    background: #FFFFFF;
+    color: var(--eb-text);
+}
+
+.order-status-select {
+    padding: 6px 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    border-radius: 8px;
+    border: 1px solid var(--eb-border);
+    background: #FFFFFF;
+    color: var(--eb-text);
+    cursor: pointer;
+    min-width: 175px;
+}
+
+.stock-delta-pos {
+    color: #047857;
+    font-weight: 800;
+}
+
+.stock-delta-neg {
+    color: var(--eb-accent);
+    font-weight: 800;
+}
+
+.stock-delta-res {
+    color: #B45309;
+    font-weight: 800;
+}
+
+/* Nút Sổ tay mã hàng trên topbar */
+.btn-handbook {
+    background: #EEF0FA;
+    color: var(--eb-primary);
+    border: 1px solid #C7D2FE;
+    font-weight: 700;
+}
+
+.btn-handbook:hover {
+    background: #E0E7FF;
+}
+
+/* Modal rộng cho Sổ tay mã hàng & Chỉnh sửa chi tiết */
+.shd-modal.is-wide {
+    max-width: 920px !important;
+}
+
+@media (max-width: 1180px) {
+    .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    .kpi-grid {
+        grid-template-columns: 1fr;
+    }
+    .admin-topbar {
+        padding: 12px 14px;
+    }
+    .admin-content {
+        padding: 16px 12px;
+    }
+}
