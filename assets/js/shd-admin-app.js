@@ -1,14 +1,11 @@
 /**
  * Ứng dụng quản trị thương mại điện tử & kiểm kho SHD Admin (assets/js/shd-admin-app.js)
- * Tương tác 100% thông qua lớp DataService (window.SHDDataService) để sẵn sàng chuyển đổi sang Firebase/Supabase/PHP API.
- * Tính năng:
- * 1. Màn hình khóa đăng nhập quản trị (lưu sessionStorage).
- * 2. 4 thẻ KPI tự động tính toán (Doanh thu giao thành công, Đơn chờ xử lý, Tổng giá trị tồn kho, Cảnh báo size <= 3 đôi + Nhập kho nhanh).
- * 3. Nút Sổ tay mã hàng (?) gom toàn bộ quy tắc chất liệu PUG/PUT/PUS/PVC, mã đế MN/DG/CL/LW và quy trình kiểm hàng.
- * 4. Danh mục giày nâng cấp: Giá bán lẻ, Giá gốc (% giảm), Giá vốn (lợi nhuận), Trạng thái hiển thị, Nhãn tiếp thị, Tồn kho 3 chỉ số theo size 36-44 (Vật lý / Giữ chỗ / Khả dụng).
- * 5. Chỉnh sửa nhanh tồn kho (+ / -) bắt buộc chọn lý do biến động và ghi vào tab Lịch sử xuất nhập kho.
- * 6. Vòng đời đơn hàng chuẩn (Chờ xác nhận -> Đã xác nhận & Đóng gói -> Đang giao vận chuyển -> Giao thành công / Đã hủy / Hoàn trả), mã vận đơn, đơn vị vận chuyển, phương thức & trạng thái thanh toán, tự động giữ chỗ / trừ kho / hoàn kho.
- * 7. Giữ nguyên đầy đủ: Cập nhật Hình ảnh Web (Hero + 4 banner + album nhiều ảnh), Ảnh đối chiếu và 4 Mẫu đế.
+ * Kiến trúc Mức 3 không cố định:
+ * - Tương tác 100% qua lớp DataService (window.SHDDataService) cho cả localStorage / Cloud và Hosting PHP+MySQL.
+ * - Không cố định số mẫu giày, chất liệu, mã đế, màu sắc, phong cách hay dải size.
+ * - Tích hợp: Tab Cấu hình thuộc tính động, Nhân bản mẫu, Lưu trữ (xóa mềm), Phân trang & Sắp xếp, Nhập/Xuất Excel (CSV UTF-8),
+ *   Tồn kho 3 chỉ số theo từng Size (Vật lý / Giữ chỗ / Khả dụng), Lịch sử xuất nhập kho, Vòng đời đơn hàng 6 trạng thái,
+ *   4 thẻ KPI tự động tính toán, Sổ tay mã hàng (?), và khóa đăng nhập SHA-256 chống dò mật khẩu.
  */
 
 (function (window, document) {
@@ -16,7 +13,6 @@
 
     const SESSION_AUTH_KEY = 'shd_admin_session_auth_v1';
     const ALLOWED_ADMIN_EMAILS = ['admin@shdshoes.vn'];
-    // Lưu mã băm SHA-256 thay vì mật khẩu dạng văn bản thuần
     const ADMIN_PASSWORD_HASHES = [
         '37b805d6274a89bac6f8c36c297768530f4c7159ab7f4572598c3175c0a0b6e3',
         '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92'
@@ -28,7 +24,8 @@
         products: [],
         orders: [],
         siteImages: {},
-        stockLogs: []
+        stockLogs: [],
+        attributes: { materials: [], soles: [], colors: [], styles: [], sizes: [36, 37, 38, 39, 40, 41, 42, 43, 44] }
     };
 
     const filterState = {
@@ -37,7 +34,11 @@
         sole: '',
         style: '',
         displayStatus: '',
-        marketingTag: ''
+        marketingTag: '',
+        archiveView: 'active', // 'active' | 'archived' | 'all'
+        sort: 'default',
+        page: 1,
+        pageSize: 20
     };
 
     const orderFilterState = {
@@ -50,12 +51,18 @@
         keyword: ''
     };
 
-    // Danh sách nhiều ảnh tạm thời trong Modal Thêm/Sửa sản phẩm
     let modalGalleryDraft = [];
 
     function getDS() {
         if (window.SHDDataService) return window.SHDDataService;
         throw new Error('Không tìm thấy lớp DataService (window.SHDDataService).');
+    }
+
+    function getConfiguredSizes() {
+        const list = appState.attributes && Array.isArray(appState.attributes.sizes) && appState.attributes.sizes.length > 0
+            ? appState.attributes.sizes
+            : window.SHDStore.getSizes();
+        return list.slice().sort(function (a, b) { return a - b; });
     }
 
     function escapeHtml(str) {
@@ -100,14 +107,13 @@
     }
 
     /* =========================================================================
-       BẢO MẬT CƠ BẢN: MÀN HÌNH KHÓA ĐĂNG NHẬP QUẢN TRỊ (SESSION STORAGE)
+       BẢO MẬT ĐĂNG NHẬP QUẢN TRỊ (SHA-256 + GIỚI HẠN NHẬP SAI + SESSION STORAGE)
        ========================================================================= */
 
     function initAdminLockScreen() {
         const lockEl = document.getElementById('adminLockScreen');
         if (!lockEl) return;
 
-        // Ở chế độ PHP Hosting (admin.php), PHP đã xác thực bằng Session thật -> bỏ qua khóa JS
         if (window.SHDStore && window.SHDStore.IS_PHP_MODE) {
             lockEl.classList.add('is-hidden');
             return;
@@ -133,7 +139,6 @@
                 return b.toString(16).padStart(2, '0');
             }).join('');
         }
-        // Fallback SHA-256 thuần JS khi mở file:// cục bộ không có crypto.subtle
         function rightRotate(v, a) { return (v >>> a) | (v << (32 - a)); }
         const ascii = unescape(encodeURIComponent(text));
         const maxWord = Math.pow(2, 32);
@@ -150,8 +155,7 @@
             0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
             0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
         ];
-        const msg = ascii + '\x80';
-        let padded = msg;
+        let padded = ascii + '\x80';
         while (padded.length % 64 - 56) padded += '\x00';
         for (let i = 0; i < padded.length; i++) {
             words[i >> 2] |= padded.charCodeAt(i) << ((3 - i) % 4) * 8;
@@ -235,14 +239,50 @@
     }
 
     /* =========================================================================
-       TÍNH TOÁN & HIỂN THỊ 4 THẺ KPI TỔNG QUAN + CẢNH BÁO SIZE SẮP HẾT
+       ĐỒNG BỘ CÁC Ô LỌC ĐỘNG TỪ CẤU HÌNH THUỘC TÍNH
+       ========================================================================= */
+
+    function populateDynamicFilterDropdowns() {
+        const attrs = appState.attributes;
+        const matSel = document.getElementById('admFilterMaterial');
+        const soleSel = document.getElementById('admFilterSole');
+        const styleSel = document.getElementById('admFilterStyle');
+
+        if (matSel) {
+            const curr = filterState.material;
+            matSel.innerHTML = `<option value="">Tất cả chất liệu (${attrs.materials.length})</option>` +
+                attrs.materials.map(function (m) {
+                    return `<option value="${escapeHtml(m.code)}" ${curr === m.code ? 'selected' : ''}>${escapeHtml(m.code)} - ${escapeHtml(m.surface || m.name)}</option>`;
+                }).join('');
+        }
+
+        if (soleSel) {
+            const curr = filterState.sole;
+            soleSel.innerHTML = `<option value="">Tất cả mã đế (${attrs.soles.length})</option>` +
+                attrs.soles.map(function (s) {
+                    return `<option value="${escapeHtml(s.code)}" ${curr === s.code ? 'selected' : ''}>${escapeHtml(s.code)} - ${escapeHtml(s.feature || s.identify)}</option>`;
+                }).join('');
+        }
+
+        if (styleSel) {
+            const curr = filterState.style;
+            styleSel.innerHTML = `<option value="">Tất cả phong cách (${attrs.styles.length})</option>` +
+                attrs.styles.map(function (st) {
+                    return `<option value="${escapeHtml(st)}" ${curr === st ? 'selected' : ''}>${escapeHtml(st)}</option>`;
+                }).join('');
+        }
+    }
+
+    /* =========================================================================
+       4 THẺ KPI TỔNG QUAN + CẢNH BÁO SIZE SẮP HẾT ĐỘNG THEO DẢI SIZE
        ========================================================================= */
 
     function collectLowStockItems() {
         const lowList = [];
+        const sizes = getConfiguredSizes();
         appState.products.forEach(function (p) {
-            if (p.displayStatus === 'discontinued') return;
-            for (let sz = 36; sz <= 44; sz++) {
+            if (p.isArchived || p.displayStatus === 'discontinued') return;
+            sizes.forEach(function (sz) {
                 const info = window.SHDStore.getSizeStockBreakdown(p, sz);
                 if (info.physical > 0 && info.available <= 3) {
                     lowList.push({
@@ -255,23 +295,21 @@
                         available: info.available
                     });
                 }
-            }
+            });
         });
         lowList.sort(function (a, b) { return a.available - b.available; });
         return lowList;
     }
 
     function renderKpiSummary() {
-        const products = appState.products;
+        const activeProducts = appState.products.filter(function (p) { return !p.isArchived; });
         const orders = appState.orders;
 
-        // 1. Doanh thu từ các đơn đã Giao thành công
         const completedOrders = orders.filter(function (o) { return o.status === 'completed'; });
         const completedRevenue = completedOrders.reduce(function (sum, o) {
             return sum + Number(o.totalAmount || 0);
         }, 0);
 
-        // 2. Số đơn chờ xử lý (Chờ xác nhận + Đã xác nhận & Đóng gói)
         const pendingOrders = orders.filter(function (o) {
             return o.status === 'pending' || o.status === 'confirmed';
         });
@@ -279,14 +317,13 @@
             return sum + Number(o.totalAmount || 0);
         }, 0);
 
-        // 3. Tổng giá trị tồn kho (Tồn vật lý * Giá vốn) & tổng số đôi
         let totalPhysical = 0;
         let totalReserved = 0;
         let totalAvailable = 0;
         let totalInventoryCostValue = 0;
         let totalInventoryRetailValue = 0;
 
-        products.forEach(function (p) {
+        activeProducts.forEach(function (p) {
             const phys = window.SHDStore.getProductTotalStock(p);
             const resv = window.SHDStore.getProductReservedTotal(p);
             const avail = window.SHDStore.getProductAvailableTotal(p);
@@ -297,9 +334,7 @@
             totalInventoryRetailValue += phys * Number(p.price || 0);
         });
 
-        // 4. Cảnh báo các size sắp hết hàng (<= 3 đôi)
         const lowStockList = collectLowStockItems();
-
         const container = document.getElementById('adminKpiSummary');
         if (!container) return;
 
@@ -331,7 +366,7 @@
                     <span>Tổng giá trị tồn kho</span>
                     <strong style="color:var(--eb-text);">${window.SHDStore.formatVnd(totalInventoryCostValue)}</strong>
                     <div class="kpi-sub">
-                        Vật lý: <strong>${totalPhysical}</strong> · Giữ chỗ: <strong style="color:#B45309;">${totalReserved}</strong> · Khả dụng: <strong style="color:#047857;">${totalAvailable}</strong> đôi<br>
+                        <strong>${activeProducts.length} mẫu</strong> · Vật lý: <strong>${totalPhysical}</strong> · Giữ: <strong style="color:#B45309;">${totalReserved}</strong> · Khả dụng: <strong style="color:#047857;">${totalAvailable}</strong><br>
                         Giá trị bán lẻ: ${window.SHDStore.formatVnd(totalInventoryRetailValue)}
                     </div>
                 </div>
@@ -357,29 +392,32 @@
     }
 
     /* =========================================================================
-       MODAL SỔ TAY MÃ HÀNG (?) — GOM TOÀN BỘ QUY TẮC CHẤT LIỆU & MÃ ĐẾ
+       MODAL SỔ TAY MÃ HÀNG (?) — TỰ ĐỘNG CẬP NHẬT THEO THUỘC TÍNH ĐỘNG
        ========================================================================= */
 
     function openHandbookModal() {
         const body = document.getElementById('adminEditModalBody');
         if (!body) return;
 
-        const notesRows = window.SHDStore.CATALOG_NOTES.map(function (r) {
+        const attrs = appState.attributes;
+        const dynamicNotes = window.SHDStore.getDynamicCatalogNotes(appState.products);
+
+        const notesRows = dynamicNotes.map(function (r) {
             return `<tr><td><strong>${escapeHtml(r.item)}</strong></td><td>${escapeHtml(r.info)}</td></tr>`;
         }).join('');
 
-        const matRows = window.SHDStore.MATERIAL_CODES.map(function (m) {
+        const matRows = attrs.materials.map(function (m) {
             return `
                 <tr>
                     <td><span class="badge badge-primary">${escapeHtml(m.code)}</span></td>
                     <td><strong>${escapeHtml(m.name)}</strong></td>
                     <td>${escapeHtml(m.surface)}</td>
-                    <td>${escapeHtml(m.colors)}</td>
+                    <td>${escapeHtml(m.clientDesc || m.colors || '')}</td>
                 </tr>
             `;
         }).join('');
 
-        const soleRows = window.SHDStore.SOLE_CODES.map(function (s) {
+        const soleRows = attrs.soles.map(function (s) {
             return `
                 <tr>
                     <td><span class="badge badge-danger">${escapeHtml(s.code)}</span></td>
@@ -404,33 +442,36 @@
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom:1px solid var(--eb-border); padding-bottom:12px;">
                 <div>
                     <h3 style="color:var(--eb-primary);">Sổ tay quy tắc mã hàng SHD Shoes</h3>
-                    <p style="font-size:0.84rem; color:var(--eb-muted);">Tra cứu nhanh cấu trúc mã chất liệu, mã đế và quy trình kiểm hàng nội bộ</p>
+                    <p style="font-size:0.84rem; color:var(--eb-muted);">Tự động đồng bộ theo cấu hình thuộc tính hiện tại (không cố định số lượng)</p>
                 </div>
-                <button type="button" class="btn btn-sm btn-accent" onclick="SHDAdminApp.closeAdminModal()">Đóng ✕</button>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn btn-sm btn-primary" onclick="SHDAdminApp.closeAdminModal(); SHDAdminApp.switchTab('tabAttributes');">Chỉnh sửa thuộc tính</button>
+                    <button type="button" class="btn btn-sm btn-accent" onclick="SHDAdminApp.closeAdminModal()">Đóng ✕</button>
+                </div>
             </div>
 
             <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap:18px; margin-bottom:18px;">
                 <div>
-                    <h4 style="color:var(--eb-primary); margin-bottom:8px;">1. Quy tắc cấu trúc danh mục</h4>
+                    <h4 style="color:var(--eb-primary); margin-bottom:8px;">1. Quy tắc cấu trúc danh mục động</h4>
                     <div class="table-responsive">
                         <table class="shd-table">
-                            <thead><tr><th>Hạng mục</th><th>Thông tin</th></tr></thead>
+                            <thead><tr><th>Hạng mục</th><th>Thông tin trực tiếp</th></tr></thead>
                             <tbody>${notesRows}</tbody>
                         </table>
                     </div>
                 </div>
                 <div style="display:flex; flex-direction:column; gap:14px;">
                     <div>
-                        <h4 style="color:var(--eb-primary); margin-bottom:8px;">2. Bảng 4 mã chất liệu</h4>
+                        <h4 style="color:var(--eb-primary); margin-bottom:8px;">2. Bảng mã chất liệu (${attrs.materials.length} mã)</h4>
                         <div class="table-responsive">
                             <table class="shd-table">
-                                <thead><tr><th>Mã</th><th>Tên</th><th>Bề mặt</th><th>Màu thân</th></tr></thead>
+                                <thead><tr><th>Mã</th><th>Tên</th><th>Bề mặt</th><th>Mô tả</th></tr></thead>
                                 <tbody>${matRows}</tbody>
                             </table>
                         </div>
                     </div>
                     <div>
-                        <h4 style="color:var(--eb-primary); margin-bottom:8px;">3. Bảng 4 mã đế</h4>
+                        <h4 style="color:var(--eb-primary); margin-bottom:8px;">3. Bảng mã đế (${attrs.soles.length} mã)</h4>
                         <div class="table-responsive">
                             <table class="shd-table">
                                 <thead><tr><th>Mã đế</th><th>Dòng giày</th><th>Đặc điểm</th><th>Ghi chú</th></tr></thead>
@@ -453,6 +494,270 @@
         `;
 
         openAdminModal(true);
+    }
+
+    /* =========================================================================
+       TAB CẤU HÌNH THUỘC TÍNH ĐỘNG (CHẤT LIỆU, MÃ ĐẾ, MÀU SẮC, PHONG CÁCH, SIZE)
+       ========================================================================= */
+
+    function renderAttributesTab() {
+        const wrap = document.getElementById('attributesConfigContainer');
+        if (!wrap) return;
+        const attrs = appState.attributes;
+
+        const sizeChips = attrs.sizes.map(function (sz) {
+            return `
+                <span class="attr-chip">
+                    Size ${sz}
+                    <button type="button" title="Xóa size ${sz}" onclick="SHDAdminApp.removeAttributeItem('sizes', '${sz}')">×</button>
+                </span>
+            `;
+        }).join('');
+
+        const styleChips = attrs.styles.map(function (st) {
+            return `
+                <span class="attr-chip">
+                    ${escapeHtml(st)}
+                    <button type="button" title="Xóa phong cách ${escapeHtml(st)}" onclick="SHDAdminApp.removeAttributeItem('styles', '${escapeHtml(st)}')">×</button>
+                </span>
+            `;
+        }).join('');
+
+        const colorChips = attrs.colors.map(function (c) {
+            return `
+                <span class="attr-chip">
+                    <span style="width:13px; height:13px; border-radius:50%; background:${escapeHtml(c.hex)}; border:1px solid #94A3B8; display:inline-block;"></span>
+                    ${escapeHtml(c.key)} · ${escapeHtml(c.labelVi)}
+                    <button type="button" title="Xóa màu ${escapeHtml(c.key)}" onclick="SHDAdminApp.removeAttributeItem('colors', '${escapeHtml(c.key)}')">×</button>
+                </span>
+            `;
+        }).join('');
+
+        const matRows = attrs.materials.map(function (m) {
+            return `
+                <tr>
+                    <td><span class="badge badge-primary">${escapeHtml(m.code)}</span></td>
+                    <td><strong>${escapeHtml(m.name)}</strong><div style="font-size:0.76rem; color:var(--eb-muted);">${escapeHtml(m.surface)}</div></td>
+                    <td style="font-size:0.8rem;">${escapeHtml(m.clientDesc || '')}</td>
+                    <td><button type="button" class="btn btn-sm btn-outline" style="color:var(--eb-accent);" onclick="SHDAdminApp.removeAttributeItem('materials', '${escapeHtml(m.code)}')">Xóa</button></td>
+                </tr>
+            `;
+        }).join('');
+
+        const soleRows = attrs.soles.map(function (s) {
+            return `
+                <tr>
+                    <td><span class="badge badge-danger">${escapeHtml(s.code)}</span></td>
+                    <td><strong>${escapeHtml(s.line)}</strong><div style="font-size:0.76rem; color:var(--eb-muted);">${escapeHtml(s.feature)}</div></td>
+                    <td style="font-size:0.8rem;">${escapeHtml(s.clientDesc || s.note || '')}</td>
+                    <td><button type="button" class="btn btn-sm btn-outline" style="color:var(--eb-accent);" onclick="SHDAdminApp.removeAttributeItem('soles', '${escapeHtml(s.code)}')">Xóa</button></td>
+                </tr>
+            `;
+        }).join('');
+
+        const styleOpts = attrs.styles.map(function (st) {
+            return `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`;
+        }).join('');
+
+        wrap.innerHTML = `
+            <div class="attr-config-grid">
+                <!-- 1. Dải kích cỡ (Size) -->
+                <div class="card-box">
+                    <h3 style="color:var(--eb-primary); margin-bottom:6px;">1. Dải kích cỡ giày linh hoạt (${attrs.sizes.length} cỡ)</h3>
+                    <p style="font-size:0.82rem; color:var(--eb-muted); margin-bottom:12px;">Thêm hoặc bớt bất kỳ cỡ giày nào (ví dụ 34, 35, 45, 46). Toàn bộ cột bảng kho và bộ lọc khách hàng sẽ tự cập nhật.</p>
+                    <div class="attr-chip-list">${sizeChips}</div>
+                    <div style="display:flex; gap:8px;">
+                        <input type="number" id="attrNewSize" class="form-control" min="20" max="55" placeholder="Nhập số size mới (VD: 35 hoặc 45)">
+                        <button type="button" class="btn btn-sm btn-primary" style="white-space:nowrap;" onclick="SHDAdminApp.addSizeAttribute()">+ Thêm size</button>
+                    </div>
+                </div>
+
+                <!-- 2. Phong cách / Dòng giày -->
+                <div class="card-box">
+                    <h3 style="color:var(--eb-primary); margin-bottom:6px;">2. Phong cách &amp; Dòng sản phẩm (${attrs.styles.length} dòng)</h3>
+                    <p style="font-size:0.82rem; color:var(--eb-muted); margin-bottom:12px;">Tự do thêm dòng mới như Chạy bộ, Bóng rổ, Slip-on, Dép thể thao... Menu trang khách tự động cập nhật theo.</p>
+                    <div class="attr-chip-list">${styleChips}</div>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="attrNewStyle" class="form-control" placeholder="VD: Chạy bộ, Bóng rổ, Slip-on...">
+                        <button type="button" class="btn btn-sm btn-primary" style="white-space:nowrap;" onclick="SHDAdminApp.addStyleAttribute()">+ Thêm dòng</button>
+                    </div>
+                </div>
+
+                <!-- 3. Bảng màu sắc -->
+                <div class="card-box" style="grid-column: 1 / -1;">
+                    <h3 style="color:var(--eb-primary); margin-bottom:6px;">3. Bảng màu sắc thân &amp; đế (${attrs.colors.length} màu)</h3>
+                    <p style="font-size:0.82rem; color:var(--eb-muted); margin-bottom:12px;">Màu mới thêm vào sẽ có sẵn trong biểu mẫu tạo mẫu giày và tự hiển thị chấm màu trên trang khách hàng.</p>
+                    <div class="attr-chip-list">${colorChips}</div>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr 110px auto; gap:8px; align-items:center;">
+                        <input type="text" id="attrNewColorKey" class="form-control" placeholder="Mã màu (VD: Red, Beige, Brown)">
+                        <input type="text" id="attrNewColorVi" class="form-control" placeholder="Tên tiếng Việt (VD: Đỏ Thể Thao, Kem Sữa)">
+                        <input type="color" id="attrNewColorHex" class="form-control" value="#ED1B23" style="height:40px; padding:3px;">
+                        <button type="button" class="btn btn-sm btn-primary" style="white-space:nowrap;" onclick="SHDAdminApp.addColorAttribute()">+ Thêm màu</button>
+                    </div>
+                </div>
+
+                <!-- 4. Mã chất liệu -->
+                <div class="card-box">
+                    <h3 style="color:var(--eb-primary); margin-bottom:10px;">4. Mã chất liệu bề mặt (${attrs.materials.length} mã)</h3>
+                    <div class="table-responsive" style="margin-bottom:12px;">
+                        <table class="shd-table">
+                            <thead><tr><th>Mã</th><th>Tên &amp; Bề mặt</th><th>Mô tả cho khách</th><th></th></tr></thead>
+                            <tbody>${matRows}</tbody>
+                        </table>
+                    </div>
+                    <div style="display:grid; grid-template-columns: 100px 1fr 1fr; gap:8px; margin-bottom:8px;">
+                        <input type="text" id="attrNewMatCode" class="form-control" placeholder="Mã (MESH)">
+                        <input type="text" id="attrNewMatName" class="form-control" placeholder="Tên (Vải lưới thoáng)">
+                        <input type="text" id="attrNewMatSurface" class="form-control" placeholder="Bề mặt (Lưới dệt)">
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="attrNewMatDesc" class="form-control" placeholder="Mô tả dễ hiểu hiển thị trên trang khách hàng...">
+                        <button type="button" class="btn btn-sm btn-primary" style="white-space:nowrap;" onclick="SHDAdminApp.addMaterialAttribute()">+ Thêm chất liệu</button>
+                    </div>
+                </div>
+
+                <!-- 5. Mã đế giày -->
+                <div class="card-box">
+                    <h3 style="color:var(--eb-primary); margin-bottom:10px;">5. Mã khuôn đế giày (${attrs.soles.length} mã)</h3>
+                    <div class="table-responsive" style="margin-bottom:12px;">
+                        <table class="shd-table">
+                            <thead><tr><th>Mã đế</th><th>Dòng &amp; Đặc điểm</th><th>Mô tả cho khách</th><th></th></tr></thead>
+                            <tbody>${soleRows}</tbody>
+                        </table>
+                    </div>
+                    <div style="display:grid; grid-template-columns: 100px 1fr 1fr; gap:8px; margin-bottom:8px;">
+                        <input type="text" id="attrNewSoleCode" class="form-control" placeholder="Mã (CK)">
+                        <select id="attrNewSoleLine" class="form-control">${styleOpts}</select>
+                        <input type="text" id="attrNewSoleFeature" class="form-control" placeholder="Đặc điểm (Đế chunky cao 5cm)">
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="attrNewSoleDesc" class="form-control" placeholder="Mô tả đế hiển thị trên trang khách hàng...">
+                        <button type="button" class="btn btn-sm btn-primary" style="white-space:nowrap;" onclick="SHDAdminApp.addSoleAttribute()">+ Thêm mã đế</button>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    async function persistAttributes(nextAttrs) {
+        try {
+            await getDS().saveAttributes(nextAttrs);
+            await reloadAndRefresh();
+        } catch (err) {
+            alert(err.message || 'Không thể lưu cấu hình thuộc tính.');
+        }
+    }
+
+    async function addSizeAttribute() {
+        const inp = document.getElementById('attrNewSize');
+        const sz = Number(inp ? inp.value : 0);
+        if (!Number.isInteger(sz) || sz < 20 || sz > 55) {
+            alert('Vui lòng nhập cỡ giày hợp lệ (số nguyên từ 20 đến 55).');
+            return;
+        }
+        const next = JSON.parse(JSON.stringify(appState.attributes));
+        if (next.sizes.indexOf(sz) !== -1) {
+            alert('Size ' + sz + ' đã tồn tại trong cấu hình.');
+            return;
+        }
+        next.sizes.push(sz);
+        next.sizes.sort(function (a, b) { return a - b; });
+        await persistAttributes(next);
+    }
+
+    async function addStyleAttribute() {
+        const inp = document.getElementById('attrNewStyle');
+        const val = (inp ? inp.value : '').trim();
+        if (!val) return;
+        const next = JSON.parse(JSON.stringify(appState.attributes));
+        if (next.styles.some(function (s) { return s.toLowerCase() === val.toLowerCase(); })) {
+            alert('Phong cách "' + val + '" đã tồn tại.');
+            return;
+        }
+        next.styles.push(val);
+        await persistAttributes(next);
+    }
+
+    async function addColorAttribute() {
+        const key = (document.getElementById('attrNewColorKey')?.value || '').trim();
+        const labelVi = (document.getElementById('attrNewColorVi')?.value || '').trim() || key;
+        const hex = document.getElementById('attrNewColorHex')?.value || '#2E3092';
+        if (!key) {
+            alert('Vui lòng nhập mã tên màu (VD: Red, Beige).');
+            return;
+        }
+        const next = JSON.parse(JSON.stringify(appState.attributes));
+        const existsIdx = next.colors.findIndex(function (c) { return c.key.toLowerCase() === key.toLowerCase(); });
+        if (existsIdx >= 0) {
+            next.colors[existsIdx] = { key: key, labelVi: labelVi, hex: hex };
+        } else {
+            next.colors.push({ key: key, labelVi: labelVi, hex: hex });
+        }
+        await persistAttributes(next);
+    }
+
+    async function addMaterialAttribute() {
+        const code = (document.getElementById('attrNewMatCode')?.value || '').trim().toUpperCase();
+        const name = (document.getElementById('attrNewMatName')?.value || '').trim() || code;
+        const surface = (document.getElementById('attrNewMatSurface')?.value || '').trim() || name;
+        const clientDesc = (document.getElementById('attrNewMatDesc')?.value || '').trim() || ('Chất liệu ' + name + ' êm nhẹ, thoáng khí');
+        if (!code) {
+            alert('Vui lòng nhập mã chất liệu (VD: MESH, SUEDE).');
+            return;
+        }
+        const next = JSON.parse(JSON.stringify(appState.attributes));
+        const idx = next.materials.findIndex(function (m) { return m.code.toUpperCase() === code; });
+        const item = { code: code, name: name, surface: surface, colors: 'Đa dạng', clientDesc: clientDesc };
+        if (idx >= 0) next.materials[idx] = item;
+        else next.materials.push(item);
+        await persistAttributes(next);
+    }
+
+    async function addSoleAttribute() {
+        const code = (document.getElementById('attrNewSoleCode')?.value || '').trim().toUpperCase();
+        const line = document.getElementById('attrNewSoleLine')?.value || 'Thể thao';
+        const feature = (document.getElementById('attrNewSoleFeature')?.value || '').trim() || ('Khuôn đế ' + code);
+        const clientDesc = (document.getElementById('attrNewSoleDesc')?.value || '').trim() || (feature + ', êm ái bám đường tốt');
+        if (!code) {
+            alert('Vui lòng nhập mã đế (VD: CK, RN).');
+            return;
+        }
+        const next = JSON.parse(JSON.stringify(appState.attributes));
+        const idx = next.soles.findIndex(function (s) { return s.code.toUpperCase() === code; });
+        const item = {
+            code: code,
+            line: line,
+            sheetRef: 'Mẫu đế',
+            feature: feature,
+            identify: feature,
+            note: '',
+            clientDesc: clientDesc,
+            imageUrl: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=85'
+        };
+        if (idx >= 0) next.soles[idx] = item;
+        else next.soles.push(item);
+        await persistAttributes(next);
+    }
+
+    async function removeAttributeItem(group, keyVal) {
+        const next = JSON.parse(JSON.stringify(appState.attributes));
+        if (group === 'sizes') {
+            if (next.sizes.length <= 1) { alert('Phải giữ lại ít nhất 1 cỡ giày.'); return; }
+            next.sizes = next.sizes.filter(function (s) { return String(s) !== String(keyVal); });
+        } else if (group === 'styles') {
+            if (next.styles.length <= 1) { alert('Phải giữ lại ít nhất 1 phong cách.'); return; }
+            next.styles = next.styles.filter(function (s) { return s !== keyVal; });
+        } else if (group === 'colors') {
+            if (next.colors.length <= 1) { alert('Phải giữ lại ít nhất 1 màu sắc.'); return; }
+            next.colors = next.colors.filter(function (c) { return c.key !== keyVal; });
+        } else if (group === 'materials') {
+            if (next.materials.length <= 1) { alert('Phải giữ lại ít nhất 1 mã chất liệu.'); return; }
+            next.materials = next.materials.filter(function (m) { return m.code !== keyVal; });
+        } else if (group === 'soles') {
+            if (next.soles.length <= 1) { alert('Phải giữ lại ít nhất 1 mã đế.'); return; }
+            next.soles = next.soles.filter(function (s) { return s.code !== keyVal; });
+        }
+        await persistAttributes(next);
     }
 
     /* =========================================================================
@@ -492,7 +797,7 @@
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom:1px solid var(--eb-border); padding-bottom:12px;">
                 <div>
                     <h3 style="color:var(--eb-accent);">Cảnh báo size sắp hết hàng · Nhập kho nhanh</h3>
-                    <p style="font-size:0.84rem; color:var(--eb-muted);">Danh sách các biến thể size có số lượng khả dụng từ 3 đôi trở xuống. Bấm nhập nhanh sẽ tự ghi nhật ký "Nhập hàng mới".</p>
+                    <p style="font-size:0.84rem; color:var(--eb-muted);">Các biến thể size có khả dụng từ 3 đôi trở xuống. Bấm nhập nhanh sẽ tự ghi lịch sử "Nhập hàng mới".</p>
                 </div>
                 <button type="button" class="btn btn-sm btn-outline" onclick="SHDAdminApp.closeAdminModal()">Đóng ✕</button>
             </div>
@@ -534,12 +839,16 @@
     }
 
     /* =========================================================================
-       TAB 1: DANH MỤC GIÀY | TỒN KHO 3 CHỈ SỐ THEO SIZE + DỮ LIỆU THƯƠNG MẠI
+       TAB 1: DANH MỤC GIÀY | TỒN KHO 3 CHỈ SỐ ĐỘNG + NHÂN BẢN + LƯU TRỮ + PHÂN TRANG
        ========================================================================= */
 
     function renderInventoryMatrixTab() {
         const allProducts = appState.products;
+        const sizes = getConfiguredSizes();
+
         const filtered = allProducts.filter(function (p) {
+            if (filterState.archiveView === 'active' && p.isArchived) return false;
+            if (filterState.archiveView === 'archived' && !p.isArchived) return false;
             if (filterState.material && p.material !== filterState.material) return false;
             if (filterState.sole && p.sole !== filterState.sole) return false;
             if (filterState.style && p.style !== filterState.style) return false;
@@ -547,23 +856,44 @@
             if (filterState.marketingTag && (p.marketingTag || '') !== filterState.marketingTag) return false;
             if (filterState.keyword) {
                 const kw = filterState.keyword.toLowerCase();
+                const inSku = (p.sku || '').toLowerCase().includes(kw);
                 const inName = p.name.toLowerCase().includes(kw);
                 const inClient = (p.clientName || '').toLowerCase().includes(kw);
                 const inColor = (p.bodyColor || '').toLowerCase().includes(kw);
-                if (!inName && !inClient && !inColor) return false;
+                if (!inSku && !inName && !inClient && !inColor) return false;
             }
             return true;
         });
 
-        const sizePhysTotals = { 36: 0, 37: 0, 38: 0, 39: 0, 40: 0, 41: 0, 42: 0, 43: 0, 44: 0 };
-        const sizeResTotals = { 36: 0, 37: 0, 38: 0, 39: 0, 40: 0, 41: 0, 42: 0, 43: 0, 44: 0 };
-        const sizeAvailTotals = { 36: 0, 37: 0, 38: 0, 39: 0, 40: 0, 41: 0, 42: 0, 43: 0, 44: 0 };
+        // Sắp xếp động
+        if (filterState.sort === 'newest') {
+            filtered.sort(function (a, b) { return b.id - a.id; });
+        } else if (filterState.sort === 'stock_asc') {
+            filtered.sort(function (a, b) { return window.SHDStore.getProductAvailableTotal(a) - window.SHDStore.getProductAvailableTotal(b); });
+        } else if (filterState.sort === 'stock_desc') {
+            filtered.sort(function (a, b) { return window.SHDStore.getProductAvailableTotal(b) - window.SHDStore.getProductAvailableTotal(a); });
+        } else if (filterState.sort === 'price_asc') {
+            filtered.sort(function (a, b) { return a.price - b.price; });
+        } else if (filterState.sort === 'price_desc') {
+            filtered.sort(function (a, b) { return b.price - a.price; });
+        }
+
+        // Tính tổng theo từng size trên toàn bộ tập lọc
+        const sizePhysTotals = {};
+        const sizeResTotals = {};
+        const sizeAvailTotals = {};
+        sizes.forEach(function (sz) {
+            sizePhysTotals[sz] = 0;
+            sizeResTotals[sz] = 0;
+            sizeAvailTotals[sz] = 0;
+        });
+
         let grandPhys = 0;
         let grandRes = 0;
         let grandAvail = 0;
 
         filtered.forEach(function (p) {
-            for (let sz = 36; sz <= 44; sz++) {
+            sizes.forEach(function (sz) {
                 const info = window.SHDStore.getSizeStockBreakdown(p, sz);
                 sizePhysTotals[sz] += info.physical;
                 sizeResTotals[sz] += info.reserved;
@@ -571,18 +901,31 @@
                 grandPhys += info.physical;
                 grandRes += info.reserved;
                 grandAvail += info.available;
-            }
+            });
         });
+
+        // Phân trang
+        const totalFiltered = filtered.length;
+        const perPage = filterState.pageSize === 0 ? Math.max(1, totalFiltered) : filterState.pageSize;
+        const totalPages = Math.max(1, Math.ceil(totalFiltered / perPage));
+        if (filterState.page > totalPages) filterState.page = totalPages;
+        if (filterState.page < 1) filterState.page = 1;
+        const startIdx = (filterState.page - 1) * perPage;
+        const pageItems = filtered.slice(startIdx, startIdx + perPage);
+
+        const activeCount = allProducts.filter(function (p) { return !p.isArchived; }).length;
+        const archivedCount = allProducts.length - activeCount;
 
         const subTitle = document.getElementById('inventorySubTitle');
         if (subTitle) {
-            subTitle.textContent = `Sneaker · ${allProducts.length} mẫu · Vật lý ${grandPhys} đôi · Đang giữ chỗ ${grandRes} đôi · Khả dụng bán ${grandAvail} đôi`;
+            subTitle.textContent = `${activeCount} mẫu đang quản lý${archivedCount > 0 ? ` · ${archivedCount} mẫu lưu trữ` : ''} · Vật lý ${grandPhys} đôi · Đang giữ chỗ ${grandRes} đôi · Khả dụng bán ${grandAvail} đôi`;
         }
 
         const strip = document.getElementById('inventorySummaryStrip');
         if (strip) {
             strip.innerHTML = `
-                <span>Hiển thị: <strong>${filtered.length} / ${allProducts.length} mẫu</strong></span>
+                <span>Khớp bộ lọc: <strong>${totalFiltered} mẫu</strong></span>
+                <span>Dải Size: <strong>${sizes[0]}–${sizes[sizes.length - 1]} (${sizes.length} cỡ)</strong></span>
                 <span>Tồn vật lý: <strong>${grandPhys} đôi</strong></span>
                 <span>Đang giữ chỗ: <strong style="color:#B45309;">${grandRes} đôi</strong></span>
                 <span style="color:#047857; font-size:1.02rem;">Khả dụng bán: <strong>${grandAvail} đôi</strong></span>
@@ -592,120 +935,125 @@
         const table = document.getElementById('tableInventoryMatrix');
         if (!table) return;
 
-        const rowsHtml = filtered.map(function (p, idx) {
-            const rowPhys = window.SHDStore.getProductTotalStock(p);
-            const rowRes = window.SHDStore.getProductReservedTotal(p);
-            const rowAvail = window.SHDStore.getProductAvailableTotal(p);
-            const gallery = window.SHDStore.getProductGallery(p);
-            const imgUri = gallery[0];
+        const rowsHtml = pageItems.length === 0
+            ? `<tr><td colspan="${6 + sizes.length}" style="text-align:center; padding:28px; color:var(--eb-muted);">Không có mẫu giày nào phù hợp bộ lọc hiện tại.</td></tr>`
+            : pageItems.map(function (p, idx) {
+                const rowNum = startIdx + idx + 1;
+                const rowPhys = window.SHDStore.getProductTotalStock(p);
+                const rowRes = window.SHDStore.getProductReservedTotal(p);
+                const rowAvail = window.SHDStore.getProductAvailableTotal(p);
+                const gallery = window.SHDStore.getProductGallery(p);
+                const imgUri = gallery[0];
 
-            const discountPct = p.originalPrice > p.price
-                ? Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100)
-                : 0;
-            const profitPerPair = Number(p.price || 0) - Number(p.costPrice || 0);
-            const profitMargin = p.price > 0 ? Math.round((profitPerPair / p.price) * 100) : 0;
+                const discountPct = p.originalPrice > p.price
+                    ? Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100)
+                    : 0;
+                const profitPerPair = Number(p.price || 0) - Number(p.costPrice || 0);
+                const profitMargin = p.price > 0 ? Math.round((profitPerPair / p.price) * 100) : 0;
 
-            const statusMeta = window.SHDStore.DISPLAY_STATUS_META[p.displayStatus] || window.SHDStore.DISPLAY_STATUS_META.active;
-            const tagMeta = window.SHDStore.MARKETING_TAG_META[p.marketingTag || ''] || window.SHDStore.MARKETING_TAG_META[''];
+                const statusMeta = window.SHDStore.DISPLAY_STATUS_META[p.displayStatus] || window.SHDStore.DISPLAY_STATUS_META.active;
+                const tagMeta = window.SHDStore.MARKETING_TAG_META[p.marketingTag || ''] || window.SHDStore.MARKETING_TAG_META[''];
 
-            let sizeCells = '';
-            for (let sz = 36; sz <= 44; sz++) {
-                const info = window.SHDStore.getSizeStockBreakdown(p, sz);
-                const isEmpty = info.physical === 0 && info.reserved === 0;
-                const isOut = info.physical > 0 && info.available === 0;
-                const isLow = info.physical > 0 && info.available > 0 && info.available <= 3;
-                const stateCls = isEmpty ? 'is-empty' : (isOut ? 'is-out' : (isLow ? 'is-low' : ''));
+                const sizeCells = sizes.map(function (sz) {
+                    const info = window.SHDStore.getSizeStockBreakdown(p, sz);
+                    const isEmpty = info.physical === 0 && info.reserved === 0;
+                    const isOut = info.physical > 0 && info.available === 0;
+                    const isLow = info.physical > 0 && info.available > 0 && info.available <= 3;
+                    const stateCls = isEmpty ? 'is-empty' : (isOut ? 'is-out' : (isLow ? 'is-low' : ''));
 
-                sizeCells += `
-                    <td style="padding:6px 4px; text-align:center;">
-                        <div class="size-cell-box ${stateCls}" title="Size ${sz}: Vật lý ${info.physical} | Giữ chỗ ${info.reserved} | Khả dụng ${info.available}. Bấm để điều chỉnh nhanh +/-" onclick="SHDAdminApp.openQuickStockModal(${p.id}, ${sz})">
-                            <span class="size-cell-avail">${isEmpty ? '–' : info.available}</span>
-                            ${isEmpty
-                                ? `<span class="size-cell-meta">0/0</span>`
-                                : `<span class="size-cell-meta">VL:${info.physical}${info.reserved > 0 ? ` · <b class="res-flag">G:${info.reserved}</b>` : ''}</span>`
-                            }
-                            <span class="size-quick-trigger">±</span>
-                        </div>
-                    </td>
-                `;
-            }
+                    return `
+                        <td style="padding:6px 4px; text-align:center;">
+                            <div class="size-cell-box ${stateCls}" title="Size ${sz}: Vật lý ${info.physical} | Giữ chỗ ${info.reserved} | Khả dụng ${info.available}. Bấm để điều chỉnh nhanh +/-" onclick="SHDAdminApp.openQuickStockModal(${p.id}, ${sz})">
+                                <span class="size-cell-avail">${isEmpty ? '–' : info.available}</span>
+                                ${isEmpty
+                                    ? `<span class="size-cell-meta">0/0</span>`
+                                    : `<span class="size-cell-meta">VL:${info.physical}${info.reserved > 0 ? ` · <b class="res-flag">G:${info.reserved}</b>` : ''}</span>`
+                                }
+                                <span class="size-quick-trigger">±</span>
+                            </div>
+                        </td>
+                    `;
+                }).join('');
 
-            return `
-                <tr>
-                    <td><strong>${idx + 1}</strong></td>
-                    <td>
-                        <div style="display:flex; align-items:center; gap:10px; min-width:210px;">
-                            <img src="${imgUri}" alt="${escapeHtml(p.name)}" style="width:48px; height:48px; object-fit:cover; border-radius:8px; border:1px solid var(--eb-border); flex-shrink:0;">
-                            <div>
-                                <strong style="color:var(--eb-primary); display:block; font-size:0.88rem;">${escapeHtml(p.name)}</strong>
-                                <span style="font-size:0.76rem; color:var(--eb-muted); display:block;">${escapeHtml(p.clientName || '')}</span>
-                                <div style="display:flex; gap:4px; flex-wrap:wrap; margin-top:4px;">
-                                    <span class="badge badge-primary">${escapeHtml(p.material)}</span>
-                                    <span class="badge badge-danger">${escapeHtml(p.sole)}</span>
-                                    <span class="badge ${p.style === 'Thể thao' ? 'badge-info' : 'badge-warning'}">${escapeHtml(p.style)}</span>
+                return `
+                    <tr style="${p.isArchived ? 'opacity:0.68; background:#F8FAFC;' : ''}">
+                        <td><strong>${rowNum}</strong></td>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:10px; min-width:220px;">
+                                <img src="${imgUri}" alt="${escapeHtml(p.name)}" style="width:48px; height:48px; object-fit:cover; border-radius:8px; border:1px solid var(--eb-border); flex-shrink:0;">
+                                <div>
+                                    <span class="sku-code-tag">${escapeHtml(p.sku || ('SHD-' + p.id))}</span>
+                                    <strong style="color:var(--eb-primary); display:block; font-size:0.88rem;">${escapeHtml(p.name)}</strong>
+                                    <span style="font-size:0.76rem; color:var(--eb-muted); display:block;">${escapeHtml(p.clientName || '')}</span>
+                                    <div style="display:flex; gap:4px; flex-wrap:wrap; margin-top:4px;">
+                                        <span class="badge badge-primary">${escapeHtml(p.material)}</span>
+                                        <span class="badge badge-danger">${escapeHtml(p.sole)}</span>
+                                        <span class="badge badge-info">${escapeHtml(p.style)}</span>
+                                        ${p.isArchived ? `<span class="badge badge-warning">Đã lưu trữ</span>` : ''}
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    </td>
-                    <td>
-                        <div class="price-stack">
-                            <span class="price-stack-retail">
-                                ${window.SHDStore.formatVnd(p.price)}
-                                ${discountPct > 0 ? `<span class="badge badge-danger" style="font-size:0.66rem; padding:1px 5px;">-${discountPct}%</span>` : ''}
-                            </span>
-                            <span class="price-stack-orig">Gốc: ${window.SHDStore.formatVnd(p.originalPrice)}</span>
-                            <span class="price-stack-cost">Vốn: ${window.SHDStore.formatVnd(p.costPrice)}</span>
-                            <span class="profit-pill">Lời: ${window.SHDStore.formatVnd(profitPerPair)} (${profitMargin}%)</span>
-                        </div>
-                    </td>
-                    <td>
-                        <div style="display:flex; flex-direction:column; gap:5px; min-width:105px;">
-                            <span class="badge ${statusMeta.badge}">${escapeHtml(statusMeta.label)}</span>
-                            ${tagMeta.label && p.marketingTag ? `<span class="badge ${tagMeta.badge}">${escapeHtml(tagMeta.label)}</span>` : `<span style="font-size:0.74rem; color:#94A3B8;">Không nhãn</span>`}
-                        </div>
-                    </td>
-                    ${sizeCells}
-                    <td style="text-align:center; background:#FFF5F5; min-width:86px;">
-                        <div style="font-weight:900; color:var(--eb-accent); font-size:0.98rem;" title="Khả dụng bán">${rowAvail}</div>
-                        <div style="font-size:0.7rem; color:var(--eb-muted);">VL: <strong>${rowPhys}</strong></div>
-                        <div style="font-size:0.7rem; color:#B45309;">Giữ: <strong>${rowRes}</strong></div>
-                    </td>
-                    <td>
-                        <div style="display:flex; flex-direction:column; gap:6px; min-width:110px;">
-                            <button type="button" class="btn btn-sm btn-primary" onclick="SHDAdminApp.openEditProductModal(${p.id})">Sửa giá &amp; Ảnh</button>
-                            <span style="font-size:0.74rem; color:var(--eb-muted); text-align:center;">${gallery.length} ảnh album</span>
-                        </div>
-                    </td>
-                </tr>
-            `;
+                        </td>
+                        <td>
+                            <div class="price-stack">
+                                <span class="price-stack-retail">
+                                    ${window.SHDStore.formatVnd(p.price)}
+                                    ${discountPct > 0 ? `<span class="badge badge-danger" style="font-size:0.66rem; padding:1px 5px;">-${discountPct}%</span>` : ''}
+                                </span>
+                                <span class="price-stack-orig">Gốc: ${window.SHDStore.formatVnd(p.originalPrice)}</span>
+                                <span class="price-stack-cost">Vốn: ${window.SHDStore.formatVnd(p.costPrice)}</span>
+                                <span class="profit-pill">Lời: ${window.SHDStore.formatVnd(profitPerPair)} (${profitMargin}%)</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex; flex-direction:column; gap:5px; min-width:100px;">
+                                <span class="badge ${statusMeta.badge}">${escapeHtml(statusMeta.label)}</span>
+                                ${tagMeta.label && p.marketingTag ? `<span class="badge ${tagMeta.badge}">${escapeHtml(tagMeta.label)}</span>` : `<span style="font-size:0.74rem; color:#94A3B8;">Không nhãn</span>`}
+                            </div>
+                        </td>
+                        ${sizeCells}
+                        <td style="text-align:center; background:#FFF5F5; min-width:86px;">
+                            <div style="font-weight:900; color:var(--eb-accent); font-size:0.98rem;">${rowAvail}</div>
+                            <div style="font-size:0.7rem; color:var(--eb-muted);">VL: <strong>${rowPhys}</strong></div>
+                            <div style="font-size:0.7rem; color:#B45309;">Giữ: <strong>${rowRes}</strong></div>
+                        </td>
+                        <td>
+                            <div style="display:flex; flex-direction:column; gap:5px; min-width:118px;">
+                                <button type="button" class="btn btn-sm btn-primary" onclick="SHDAdminApp.openEditProductModal(${p.id})">Sửa giá &amp; Ảnh</button>
+                                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:4px;">
+                                    <button type="button" class="btn btn-sm btn-outline" style="padding:4px 6px; font-size:0.72rem;" onclick="SHDAdminApp.cloneProductRow(${p.id})" title="Tạo bản sao mẫu giày này">Nhân bản</button>
+                                    ${p.isArchived
+                                        ? `<button type="button" class="btn btn-sm btn-outline" style="padding:4px 6px; font-size:0.72rem; color:#047857;" onclick="SHDAdminApp.toggleArchiveProduct(${p.id}, false)">Khôi phục</button>`
+                                        : `<button type="button" class="btn btn-sm btn-outline" style="padding:4px 6px; font-size:0.72rem; color:var(--eb-accent);" onclick="SHDAdminApp.toggleArchiveProduct(${p.id}, true)">Lưu trữ</button>`
+                                    }
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+        const sizeHeadersHtml = sizes.map(function (sz) {
+            return `<th style="text-align:center;">${sz}</th>`;
         }).join('');
 
-        let footerSizeCells = '';
-        for (let sz = 36; sz <= 44; sz++) {
-            footerSizeCells += `
+        const footerSizeCells = sizes.map(function (sz) {
+            return `
                 <td style="text-align:center; background:#EEF0FA; padding:8px 4px;">
                     <div style="font-weight:800; color:var(--eb-primary);">${sizeAvailTotals[sz]}</div>
                     <div style="font-size:0.66rem; color:var(--eb-muted);">VL:${sizePhysTotals[sz]}${sizeResTotals[sz] > 0 ? ` · G:${sizeResTotals[sz]}` : ''}</div>
                 </td>
             `;
-        }
+        }).join('');
 
         table.innerHTML = `
             <thead>
                 <tr>
                     <th>STT</th>
-                    <th>SẢN PHẨM &amp; MÃ KỸ THUẬT</th>
+                    <th>SẢN PHẨM, SKU &amp; MÃ KỸ THUẬT</th>
                     <th>GIÁ BÁN / VỐN / LỢI NHUẬN</th>
                     <th>HIỂN THỊ &amp; NHÃN</th>
-                    <th style="text-align:center;">36</th>
-                    <th style="text-align:center;">37</th>
-                    <th style="text-align:center;">38</th>
-                    <th style="text-align:center;">39</th>
-                    <th style="text-align:center;">40</th>
-                    <th style="text-align:center;">41</th>
-                    <th style="text-align:center;">42</th>
-                    <th style="text-align:center;">43</th>
-                    <th style="text-align:center;">44</th>
+                    ${sizeHeadersHtml}
                     <th style="text-align:center;">TỔNG KHO</th>
                     <th>THAO TÁC</th>
                 </tr>
@@ -713,7 +1061,7 @@
             <tbody>
                 ${rowsHtml}
                 <tr>
-                    <td colspan="4" style="font-weight:800; color:var(--eb-primary); background:#EEF0FA;">TỔNG CỘNG THEO TỪNG SIZE (KHẢ DỤNG / VẬT LÝ / GIỮ CHỖ)</td>
+                    <td colspan="4" style="font-weight:800; color:var(--eb-primary); background:#EEF0FA;">TỔNG CỘNG THEO TỪNG SIZE (${totalFiltered} MẪU)</td>
                     ${footerSizeCells}
                     <td style="text-align:center; font-weight:900; color:#FFFFFF; background:var(--eb-accent);">
                         <div style="font-size:1.02rem;">${grandAvail}</div>
@@ -723,10 +1071,306 @@
                 </tr>
             </tbody>
         `;
+
+        // Thanh phân trang
+        const pagEl = document.getElementById('adminInventoryPagination');
+        if (pagEl) {
+            let pageButtons = '';
+            for (let pg = 1; pg <= totalPages; pg++) {
+                pageButtons += `<button type="button" class="btn btn-sm ${pg === filterState.page ? 'btn-primary' : 'btn-outline'}" onclick="SHDAdminApp.setInventoryPage(${pg})">${pg}</button>`;
+            }
+            pagEl.innerHTML = `
+                <div>
+                    Hiển thị <strong>${totalFiltered === 0 ? 0 : (startIdx + 1)}–${Math.min(startIdx + pageItems.length, totalFiltered)}</strong> / <strong>${totalFiltered}</strong> mẫu giày
+                </div>
+                <div class="admin-pagination-btns">
+                    <select class="order-mini-input" style="width:auto;" onchange="SHDAdminApp.setInventoryPageSize(Number(this.value))">
+                        <option value="20" ${filterState.pageSize === 20 ? 'selected' : ''}>20 mẫu / trang</option>
+                        <option value="50" ${filterState.pageSize === 50 ? 'selected' : ''}>50 mẫu / trang</option>
+                        <option value="0" ${filterState.pageSize === 0 ? 'selected' : ''}>Hiển thị tất cả</option>
+                    </select>
+                    <button type="button" class="btn btn-sm btn-outline" ${filterState.page <= 1 ? 'disabled' : ''} onclick="SHDAdminApp.setInventoryPage(${filterState.page - 1})">‹ Trước</button>
+                    ${pageButtons}
+                    <button type="button" class="btn btn-sm btn-outline" ${filterState.page >= totalPages ? 'disabled' : ''} onclick="SHDAdminApp.setInventoryPage(${filterState.page + 1})">Sau ›</button>
+                </div>
+            `;
+        }
+    }
+
+    function setInventoryPage(pg) {
+        filterState.page = Math.max(1, Number(pg || 1));
+        renderInventoryMatrixTab();
+    }
+
+    function setInventoryPageSize(sz) {
+        filterState.pageSize = Number(sz || 0);
+        filterState.page = 1;
+        renderInventoryMatrixTab();
+    }
+
+    async function cloneProductRow(productId) {
+        try {
+            const cloned = await getDS().cloneProduct(productId, getCurrentActor());
+            await reloadAndRefresh();
+            if (cloned && cloned.id) {
+                openEditProductModal(cloned.id);
+            }
+        } catch (err) {
+            alert(err.message || 'Không thể nhân bản sản phẩm.');
+        }
+    }
+
+    async function toggleArchiveProduct(productId, isArchived) {
+        const msg = isArchived
+            ? 'Chuyển mẫu giày này vào Kho lưu trữ (ẩn khỏi trang bán hàng nhưng vẫn giữ lịch sử đơn hàng cũ)?'
+            : 'Khôi phục mẫu giày này trở lại danh mục đang quản lý?';
+        if (!confirm(msg)) return;
+        try {
+            await getDS().setProductArchived(productId, Boolean(isArchived));
+            await reloadAndRefresh();
+        } catch (err) {
+            alert(err.message || 'Không thể cập nhật trạng thái lưu trữ.');
+        }
     }
 
     /* =========================================================================
-       MODAL CHỈNH SỬA NHANH TỒN KHO (+ / -) CÓ CHỌN LÝ DO BIẾN ĐỘNG
+       NHẬP / XUẤT EXCEL (CSV UTF-8 BOM CHUẨN MICROSOFT EXCEL VIỆT NAM)
+       ========================================================================= */
+
+    function csvEscape(val) {
+        const s = String(val === undefined || val === null ? '' : val);
+        if (s.includes(',') || s.includes('"') || s.includes('\n')) {
+            return '"' + s.replace(/"/g, '""') + '"';
+        }
+        return s;
+    }
+
+    function downloadTextFile(filename, content) {
+        const blob = new Blob(['\uFEFF' + content], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    function exportInventoryCsv() {
+        const sizes = getConfiguredSizes();
+        const activeProducts = appState.products.filter(function (p) { return !p.isArchived; });
+
+        const headers = [
+            'SKU', 'Tên mã sản phẩm', 'Tên hiển thị khách hàng', 'Phong cách',
+            'Chất liệu', 'Mã đế', 'Màu thân', 'Đế chính', 'Đế phụ',
+            'Giá bán lẻ', 'Giá gốc', 'Giá vốn', 'Trạng thái', 'Nhãn tiếp thị', 'Ghi chú'
+        ].concat(sizes.map(function (sz) { return 'Size ' + sz; }))
+         .concat(['Tổng vật lý', 'Tổng giữ chỗ', 'Tổng khả dụng']);
+
+        const lines = [headers.map(csvEscape).join(',')];
+
+        activeProducts.forEach(function (p) {
+            const row = [
+                p.sku, p.name, p.clientName, p.style,
+                p.material, p.sole, p.bodyColor, p.mainSole, p.subSole || '',
+                p.price, p.originalPrice, p.costPrice, p.displayStatus, p.marketingTag || '', p.note || ''
+            ];
+            sizes.forEach(function (sz) {
+                row.push(Number((p.sizes && p.sizes[sz]) || 0));
+            });
+            row.push(
+                window.SHDStore.getProductTotalStock(p),
+                window.SHDStore.getProductReservedTotal(p),
+                window.SHDStore.getProductAvailableTotal(p)
+            );
+            lines.push(row.map(csvEscape).join(','));
+        });
+
+        const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+        downloadTextFile('SHD_Danh_Muc_Ton_Kho_' + dateStr + '.csv', lines.join('\r\n'));
+    }
+
+    function downloadImportTemplateCsv() {
+        const sizes = getConfiguredSizes();
+        const headers = [
+            'SKU', 'Tên mã sản phẩm', 'Tên hiển thị khách hàng', 'Phong cách',
+            'Chất liệu', 'Mã đế', 'Màu thân', 'Đế chính', 'Đế phụ',
+            'Giá bán lẻ', 'Giá gốc', 'Giá vốn', 'Trạng thái', 'Nhãn tiếp thị', 'Ghi chú'
+        ].concat(sizes.map(function (sz) { return 'Size ' + sz; }));
+
+        const sample = [
+            'SHD-NEW01', 'PUT DG Red White Black', 'SHD Blaze Sport Red Edition', appState.attributes.styles[0] || 'Thể thao',
+            'PUT', 'DG', 'Red', 'White', 'Black',
+            '720000', '920000', '420000', 'active', 'new', 'Mẫu nhập lô mới'
+        ].concat(sizes.map(function () { return '5'; }));
+
+        downloadTextFile('SHD_Mau_Nhap_Hang_Loat.csv', [headers.map(csvEscape).join(','), sample.map(csvEscape).join(',')].join('\r\n'));
+    }
+
+    function parseCsvText(text) {
+        const clean = text.replace(/^\uFEFF/, '');
+        const rows = [];
+        let row = [];
+        let field = '';
+        let inQuotes = false;
+
+        for (let i = 0; i < clean.length; i++) {
+            const ch = clean[i];
+            const next = clean[i + 1];
+            if (inQuotes) {
+                if (ch === '"' && next === '"') {
+                    field += '"';
+                    i++;
+                } else if (ch === '"') {
+                    inQuotes = false;
+                } else {
+                    field += ch;
+                }
+            } else {
+                if (ch === '"') {
+                    inQuotes = true;
+                } else if (ch === ',' || ch === ';' || ch === '\t') {
+                    row.push(field.trim());
+                    field = '';
+                } else if (ch === '\r' && next === '\n') {
+                    row.push(field.trim());
+                    rows.push(row);
+                    row = [];
+                    field = '';
+                    i++;
+                } else if (ch === '\n' || ch === '\r') {
+                    row.push(field.trim());
+                    rows.push(row);
+                    row = [];
+                    field = '';
+                } else {
+                    field += ch;
+                }
+            }
+        }
+        if (field.length > 0 || row.length > 0) {
+            row.push(field.trim());
+            rows.push(row);
+        }
+        return rows.filter(function (r) { return r.some(function (cell) { return cell !== ''; }); });
+    }
+
+    async function handleBulkImportFile(fileInput) {
+        if (!fileInput.files || !fileInput.files[0]) return;
+        const file = fileInput.files[0];
+        const reader = new FileReader();
+
+        reader.onload = async function (e) {
+            try {
+                const matrix = parseCsvText(String(e.target.result || ''));
+                if (matrix.length < 2) {
+                    alert('Tệp không có dòng dữ liệu hợp lệ. Hãy tải File mẫu CSV để xem cấu trúc cột chuẩn.');
+                    return;
+                }
+
+                const rawHeaders = matrix[0].map(function (h) { return h.toLowerCase().trim(); });
+                const colIdx = function (candidates) {
+                    for (let i = 0; i < rawHeaders.length; i++) {
+                        for (let j = 0; j < candidates.length; j++) {
+                            if (rawHeaders[i] === candidates[j] || rawHeaders[i].includes(candidates[j])) return i;
+                        }
+                    }
+                    return -1;
+                };
+
+                const idxSku = colIdx(['sku']);
+                const idxName = colIdx(['tên mã', 'tên sản phẩm', 'name']);
+                const idxClient = colIdx(['tên hiển thị', 'client']);
+                const idxStyle = colIdx(['phong cách', 'style']);
+                const idxMat = colIdx(['chất liệu', 'material']);
+                const idxSole = colIdx(['mã đế', 'sole']);
+                const idxBody = colIdx(['màu thân', 'body']);
+                const idxMainSole = colIdx(['đế chính']);
+                const idxSubSole = colIdx(['đế phụ']);
+                const idxPrice = colIdx(['giá bán', 'price']);
+                const idxOrig = colIdx(['giá gốc', 'niêm yết']);
+                const idxCost = colIdx(['giá vốn', 'cost']);
+                const idxStatus = colIdx(['trạng thái']);
+                const idxTag = colIdx(['nhãn']);
+                const idxNote = colIdx(['ghi chú', 'note']);
+
+                // Tự động phát hiện mọi cột Size (VD: "Size 35", "Size 45", "36", "44"...)
+                const sizeCols = [];
+                rawHeaders.forEach(function (h, i) {
+                    const m = h.match(/^(?:size\s*)?(\d{2})$/i);
+                    if (m) {
+                        const sz = Number(m[1]);
+                        if (sz >= 20 && sz <= 55) sizeCols.push({ index: i, size: sz });
+                    }
+                });
+
+                const parsedRows = [];
+                const discoveredSizes = new Set(appState.attributes.sizes);
+                const discoveredStyles = new Set(appState.attributes.styles);
+
+                for (let r = 1; r < matrix.length; r++) {
+                    const cols = matrix[r];
+                    const getVal = function (idx) { return idx >= 0 ? (cols[idx] || '').trim() : ''; };
+                    const sku = getVal(idxSku);
+                    const name = getVal(idxName);
+                    if (!sku && !name) continue;
+
+                    const sizesObj = {};
+                    sizeCols.forEach(function (sc) {
+                        const qty = Math.max(0, Number(String(cols[sc.index] || '0').replace(/[^\d]/g, '')) || 0);
+                        sizesObj[sc.size] = qty;
+                        if (qty > 0) discoveredSizes.add(sc.size);
+                    });
+
+                    const styleVal = getVal(idxStyle) || 'Thể thao';
+                    discoveredStyles.add(styleVal);
+
+                    parsedRows.push({
+                        sku: sku,
+                        name: name,
+                        clientName: getVal(idxClient),
+                        style: styleVal,
+                        material: (getVal(idxMat) || 'PUT').toUpperCase(),
+                        sole: (getVal(idxSole) || 'DG').toUpperCase(),
+                        bodyColor: getVal(idxBody) || 'White',
+                        mainSole: getVal(idxMainSole) || 'White',
+                        subSole: getVal(idxSubSole),
+                        price: Number(String(getVal(idxPrice) || '680000').replace(/[^\d]/g, '')) || 680000,
+                        originalPrice: Number(String(getVal(idxOrig) || '0').replace(/[^\d]/g, '')) || 0,
+                        costPrice: Number(String(getVal(idxCost) || '0').replace(/[^\d]/g, '')) || 0,
+                        displayStatus: getVal(idxStatus) || 'active',
+                        marketingTag: getVal(idxTag) || '',
+                        note: getVal(idxNote),
+                        sizes: sizesObj
+                    });
+                }
+
+                if (parsedRows.length === 0) {
+                    alert('Không đọc được mẫu giày nào từ tệp đã chọn.');
+                    return;
+                }
+
+                // Tự động đăng ký Size / Phong cách mới nếu file Excel có chứa cỡ/dòng mới
+                const nextAttrs = JSON.parse(JSON.stringify(appState.attributes));
+                nextAttrs.sizes = Array.from(discoveredSizes).sort(function (a, b) { return a - b; });
+                nextAttrs.styles = Array.from(discoveredStyles);
+                await getDS().saveAttributes(nextAttrs);
+
+                const result = await getDS().bulkImportProducts(parsedRows, getCurrentActor());
+                await reloadAndRefresh();
+                alert(`Đã nhập thành công ${parsedRows.length} dòng sản phẩm (Thêm mới: ${result.addedCount || 0}, Cập nhật: ${result.updatedCount || 0})!`);
+            } catch (err) {
+                alert(err.message || 'Lỗi khi đọc tệp nhập hàng loạt.');
+            } finally {
+                fileInput.value = '';
+            }
+        };
+        reader.readAsText(file, 'UTF-8');
+    }
+
+    /* =========================================================================
+       CHỈNH SỬA NHANH TỒN KHO (+ / -) & LỊCH SỬ XUẤT NHẬP KHO
        ========================================================================= */
 
     function openQuickStockModal(productId, size) {
@@ -745,7 +1389,7 @@
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--eb-border); padding-bottom:10px;">
                 <div>
                     <h3 style="color:var(--eb-primary);">Điều chỉnh nhanh tồn kho · Size ${size}</h3>
-                    <p style="font-size:0.84rem; color:var(--eb-muted);">${escapeHtml(p.name)} (${escapeHtml(p.clientName || '')})</p>
+                    <p style="font-size:0.84rem; color:var(--eb-muted);">${escapeHtml(p.name)} (${escapeHtml(p.sku || '')})</p>
                 </div>
                 <button type="button" class="btn btn-sm btn-outline" onclick="SHDAdminApp.closeAdminModal()">Đóng ✕</button>
             </div>
@@ -781,9 +1425,7 @@
 
             <div class="form-group" style="margin-bottom:12px;">
                 <label>Lý do biến động (Bắt buộc lưu lịch sử kho)</label>
-                <select id="qsReason" class="form-control">
-                    ${reasonOpts}
-                </select>
+                <select id="qsReason" class="form-control">${reasonOpts}</select>
             </div>
 
             <div class="form-group" style="margin-bottom:16px;">
@@ -791,11 +1433,9 @@
                 <input type="text" id="qsNote" class="form-control" placeholder="VD: Phiếu nhập xưởng đợt 2, kiểm kê kho sáng thứ 2...">
             </div>
 
-            <div style="display:flex; gap:10px;">
-                <button type="button" class="btn btn-accent btn-block" onclick="SHDAdminApp.submitQuickStockAdjust(${p.id}, ${size})">
-                    Xác nhận cập nhật &amp; Ghi lịch sử kho
-                </button>
-            </div>
+            <button type="button" class="btn btn-accent btn-block" onclick="SHDAdminApp.submitQuickStockAdjust(${p.id}, ${size})">
+                Xác nhận cập nhật &amp; Ghi lịch sử kho
+            </button>
         `;
 
         openAdminModal(false);
@@ -806,12 +1446,6 @@
         const qty = Math.max(1, Number(document.getElementById('qsQuantity').value || 0));
         const reason = document.getElementById('qsReason').value;
         const note = (document.getElementById('qsNote').value || '').trim();
-
-        if (!reason) {
-            alert('Vui lòng chọn lý do biến động tồn kho.');
-            return;
-        }
-
         const delta = dir === 'minus' ? -qty : qty;
 
         try {
@@ -830,10 +1464,6 @@
         }
     }
 
-    /* =========================================================================
-       TAB LỊCH SỬ XUẤT NHẬP KHO
-       ========================================================================= */
-
     function renderStockHistoryTab() {
         const table = document.getElementById('tableStockHistory');
         if (!table) return;
@@ -842,9 +1472,7 @@
             if (logFilterState.reason && log.reason !== logFilterState.reason) return false;
             if (logFilterState.keyword) {
                 const kw = logFilterState.keyword.toLowerCase();
-                const inName = (log.productName || '').toLowerCase().includes(kw);
-                const inNote = (log.note || '').toLowerCase().includes(kw);
-                if (!inName && !inNote) return false;
+                if (!(log.productName || '').toLowerCase().includes(kw) && !(log.note || '').toLowerCase().includes(kw)) return false;
             }
             return true;
         });
@@ -853,11 +1481,8 @@
             ? `<tr><td colspan="7" style="text-align:center; padding:24px; color:var(--eb-muted);">Chưa có bản ghi xuất nhập kho nào khớp bộ lọc.</td></tr>`
             : filtered.map(function (log) {
                 let changeHtml = '';
-                if (log.delta > 0) {
-                    changeHtml = `<span class="stock-delta-pos">+${log.delta} vật lý</span>`;
-                } else if (log.delta < 0) {
-                    changeHtml = `<span class="stock-delta-neg">${log.delta} vật lý</span>`;
-                }
+                if (log.delta > 0) changeHtml = `<span class="stock-delta-pos">+${log.delta} vật lý</span>`;
+                else if (log.delta < 0) changeHtml = `<span class="stock-delta-neg">${log.delta} vật lý</span>`;
                 if (log.reservedDelta) {
                     const sign = log.reservedDelta > 0 ? '+' : '';
                     changeHtml += `${changeHtml ? '<br>' : ''}<span class="stock-delta-res">${sign}${log.reservedDelta} giữ chỗ</span>`;
@@ -870,9 +1495,7 @@
                         <td><strong style="color:var(--eb-primary);">${escapeHtml(log.productName)}</strong></td>
                         <td style="text-align:center;"><span class="badge badge-info">Size ${log.size}</span></td>
                         <td style="text-align:center;">${changeHtml}</td>
-                        <td style="text-align:center; font-size:0.84rem;">
-                            ${log.beforePhysical} &rarr; <strong>${log.afterPhysical}</strong>
-                        </td>
+                        <td style="text-align:center; font-size:0.84rem;">${log.beforePhysical} &rarr; <strong>${log.afterPhysical}</strong></td>
                         <td><span class="badge badge-primary">${escapeHtml(log.reason)}</span></td>
                         <td style="font-size:0.82rem;">
                             <div>${escapeHtml(log.note || '-')}</div>
@@ -899,7 +1522,7 @@
     }
 
     /* =========================================================================
-       TAB CẬP NHẬT HÌNH ẢNH WEB, ẢNH ĐỐI CHIẾU & MẪU ĐẾ (GIỮ NGUYÊN 100%)
+       TAB CẬP NHẬT HÌNH ẢNH WEB, ẢNH ĐỐI CHIẾU & MẪU ĐẾ ĐỘNG
        ========================================================================= */
 
     function renderSiteImagesTab() {
@@ -927,9 +1550,7 @@
                                     <strong style="color:var(--eb-primary); display:block;">${escapeHtml(item.title)}</strong>
                                     <span style="font-size:0.8rem; color:var(--eb-muted);">${escapeHtml(item.subtitle)}</span>
                                 </td>
-                                <td>
-                                    <img src="${item.url}" alt="${escapeHtml(item.title)}" style="width:140px; height:84px; object-fit:cover; border-radius:10px; border:1px solid var(--eb-border);">
-                                </td>
+                                <td><img src="${item.url}" alt="${escapeHtml(item.title)}" style="width:140px; height:84px; object-fit:cover; border-radius:10px; border:1px solid var(--eb-border);"></td>
                                 <td>
                                     <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
                                         <label class="btn btn-sm btn-primary" style="cursor:pointer;">
@@ -948,7 +1569,7 @@
         }
 
         if (prodImgTable) {
-            const products = appState.products;
+            const products = appState.products.filter(function (p) { return !p.isArchived; });
             prodImgTable.innerHTML = `
                 <thead>
                     <tr>
@@ -977,20 +1598,14 @@
                                     <strong style="color:var(--eb-primary); display:block;">${escapeHtml(p.name)}</strong>
                                     <span style="font-size:0.8rem; color:var(--eb-muted);">${escapeHtml(p.clientName || '')}</span>
                                 </td>
-                                <td>
-                                    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-                                        ${thumbsHtml}
-                                    </div>
-                                </td>
+                                <td><div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">${thumbsHtml}</div></td>
                                 <td>
                                     <div style="display:flex; flex-wrap:wrap; gap:8px;">
                                         <label class="btn btn-sm btn-accent" style="cursor:pointer;">
                                             + Tải thêm nhiều ảnh
                                             <input type="file" accept="image/*" multiple style="display:none;" onchange="SHDAdminApp.uploadMultiplePhotosDirect(${p.id}, this)">
                                         </label>
-                                        <button type="button" class="btn btn-sm btn-outline" onclick="SHDAdminApp.openEditProductModal(${p.id})">
-                                            Quản lý album
-                                        </button>
+                                        <button type="button" class="btn btn-sm btn-outline" onclick="SHDAdminApp.openEditProductModal(${p.id})">Quản lý album</button>
                                     </div>
                                 </td>
                             </tr>
@@ -1003,7 +1618,6 @@
 
     async function uploadSiteBannerFile(bannerKey, fileInput) {
         if (!fileInput.files || !fileInput.files[0]) return;
-
         if (window.SHDStore.IS_PHP_MODE) {
             try {
                 const fd = new FormData();
@@ -1018,7 +1632,6 @@
             }
             return;
         }
-
         const reader = new FileReader();
         reader.onload = async function (e) {
             await getDS().updateWebBanner(bannerKey, e.target.result);
@@ -1046,7 +1659,6 @@
         if (!p) return;
 
         const currentGallery = window.SHDStore.getProductGallery(p).slice();
-
         if (window.SHDStore.IS_PHP_MODE) {
             try {
                 const fd = new FormData();
@@ -1079,6 +1691,7 @@
     function renderPhotoReferenceTab() {
         const table = document.getElementById('tablePhotoReference');
         if (!table) return;
+        const products = appState.products.filter(function (p) { return !p.isArchived; });
 
         table.innerHTML = `
             <thead>
@@ -1092,13 +1705,16 @@
                 </tr>
             </thead>
             <tbody>
-                ${appState.products.map(function (p, idx) {
+                ${products.map(function (p, idx) {
                     const gallery = window.SHDStore.getProductGallery(p);
                     const imgUri = gallery[0];
                     return `
                         <tr>
                             <td><strong>${idx + 1}</strong></td>
-                            <td><strong>${escapeHtml(p.name)}</strong></td>
+                            <td>
+                                <span class="sku-code-tag">${escapeHtml(p.sku)}</span>
+                                <strong style="display:block;">${escapeHtml(p.name)}</strong>
+                            </td>
                             <td>
                                 <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                                     <img src="${imgUri}" alt="${escapeHtml(p.name)}" style="width:72px; height:60px; object-fit:cover; background:var(--eb-bg); border-radius:8px; border:1px solid var(--eb-border);">
@@ -1127,6 +1743,7 @@
     function renderSoleMoldReferenceTab() {
         const table = document.getElementById('tableSoleMoldReference');
         if (!table) return;
+        const soles = appState.attributes.soles;
 
         table.innerHTML = `
             <thead>
@@ -1139,17 +1756,15 @@
                 </tr>
             </thead>
             <tbody>
-                ${window.SHDStore.SOLE_CODES.map(function (s) {
-                    const imgUri = window.SHDStore.renderSoleMoldSvgDataUri(s.code);
+                ${soles.map(function (s) {
+                    const imgUri = s.imageUrl || window.SHDStore.renderSoleMoldSvgDataUri(s.code);
                     return `
                         <tr>
                             <td><span class="badge badge-danger" style="font-size:0.95rem;">${escapeHtml(s.code)}</span></td>
                             <td><strong>${escapeHtml(s.line)}</strong></td>
-                            <td>
-                                <img src="${imgUri}" alt="Mẫu đế ${escapeHtml(s.code)}" style="width:120px; height:72px; object-fit:cover; border-radius:8px; border:1px solid var(--eb-border);">
-                            </td>
-                            <td><strong>${escapeHtml(s.identify)}</strong></td>
-                            <td>${escapeHtml(s.note || '')}</td>
+                            <td><img src="${imgUri}" alt="Mẫu đế ${escapeHtml(s.code)}" style="width:120px; height:72px; object-fit:cover; border-radius:8px; border:1px solid var(--eb-border);"></td>
+                            <td><strong>${escapeHtml(s.identify || s.feature)}</strong></td>
+                            <td>${escapeHtml(s.note || s.clientDesc || '')}</td>
                         </tr>
                     `;
                 }).join('')}
@@ -1158,7 +1773,7 @@
     }
 
     /* =========================================================================
-       TAB VÒNG ĐỜI ĐƠN HÀNG & HÓA ĐƠN TỰ ĐỘNG ĐỒNG BỘ KHO
+       TAB VÒNG ĐỜI ĐƠN HÀNG & HÓA ĐƠN
        ========================================================================= */
 
     function renderOrdersTab() {
@@ -1169,17 +1784,15 @@
             if (orderFilterState.status && o.status !== orderFilterState.status) return false;
             if (orderFilterState.keyword) {
                 const kw = orderFilterState.keyword.toLowerCase();
-                const inCode = (o.orderCode || '').toLowerCase().includes(kw);
-                const inName = (o.customerName || '').toLowerCase().includes(kw);
-                const inPhone = (o.customerPhone || '').toLowerCase().includes(kw);
-                const inTrack = (o.trackingCode || '').toLowerCase().includes(kw);
-                if (!inCode && !inName && !inPhone && !inTrack) return false;
+                if (!(o.orderCode || '').toLowerCase().includes(kw)
+                    && !(o.customerName || '').toLowerCase().includes(kw)
+                    && !(o.customerPhone || '').toLowerCase().includes(kw)
+                    && !(o.trackingCode || '').toLowerCase().includes(kw)) return false;
             }
             return true;
         });
 
         const statusKeys = ['pending', 'confirmed', 'shipping', 'completed', 'cancelled', 'returned'];
-
         const rowsHtml = filtered.length === 0
             ? `<tr><td colspan="7" style="text-align:center; padding:24px; color:var(--eb-muted);">Chưa có đơn hàng nào khớp bộ lọc.</td></tr>`
             : filtered.map(function (o) {
@@ -1242,9 +1855,7 @@
                             </select>
                         </td>
                         <td>
-                            <button type="button" class="btn btn-sm btn-outline" onclick="SHDAdminApp.openInvoiceModal('${escapeHtml(o.orderCode)}')">
-                                In hóa đơn
-                            </button>
+                            <button type="button" class="btn btn-sm btn-outline" onclick="SHDAdminApp.openInvoiceModal('${escapeHtml(o.orderCode)}')">In hóa đơn</button>
                         </td>
                     </tr>
                 `;
@@ -1292,7 +1903,7 @@
         if (!body) return;
 
         const activeProducts = appState.products.filter(function (p) {
-            return window.SHDStore.getProductAvailableTotal(p) > 0;
+            return !p.isArchived && window.SHDStore.getProductAvailableTotal(p) > 0;
         });
 
         const prodOptions = activeProducts.map(function (p) {
@@ -1310,14 +1921,8 @@
             </div>
 
             <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:12px;">
-                <div class="form-group">
-                    <label>Tên khách hàng</label>
-                    <input type="text" id="testOrdName" class="form-control" value="Lê Văn Khánh">
-                </div>
-                <div class="form-group">
-                    <label>Số điện thoại</label>
-                    <input type="text" id="testOrdPhone" class="form-control" value="0905123456">
-                </div>
+                <div class="form-group"><label>Tên khách hàng</label><input type="text" id="testOrdName" class="form-control" value="Lê Văn Khánh"></div>
+                <div class="form-group"><label>Số điện thoại</label><input type="text" id="testOrdPhone" class="form-control" value="0905123456"></div>
             </div>
             <div class="form-group" style="margin-bottom:12px;">
                 <label>Địa chỉ giao hàng</label>
@@ -1326,18 +1931,10 @@
             <div style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:12px; margin-bottom:12px;">
                 <div class="form-group">
                     <label>Chọn mẫu giày</label>
-                    <select id="testOrdProduct" class="form-control" onchange="SHDAdminApp.refreshTestOrderSizes()">
-                        ${prodOptions}
-                    </select>
+                    <select id="testOrdProduct" class="form-control" onchange="SHDAdminApp.refreshTestOrderSizes()">${prodOptions}</select>
                 </div>
-                <div class="form-group">
-                    <label>Chọn Size</label>
-                    <select id="testOrdSize" class="form-control"></select>
-                </div>
-                <div class="form-group">
-                    <label>Số lượng</label>
-                    <input type="number" id="testOrdQty" class="form-control" min="1" value="1">
-                </div>
+                <div class="form-group"><label>Chọn Size</label><select id="testOrdSize" class="form-control"></select></div>
+                <div class="form-group"><label>Số lượng</label><input type="number" id="testOrdQty" class="form-control" min="1" value="1"></div>
             </div>
             <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:16px;">
                 <div class="form-group">
@@ -1354,9 +1951,7 @@
                     </select>
                 </div>
             </div>
-            <button type="button" class="btn btn-accent btn-block" onclick="SHDAdminApp.submitTestOrder()">
-                Tạo đơn &amp; Tự động giữ chỗ tồn kho
-            </button>
+            <button type="button" class="btn btn-accent btn-block" onclick="SHDAdminApp.submitTestOrder()">Tạo đơn &amp; Tự động giữ chỗ tồn kho</button>
         `;
 
         openAdminModal(false);
@@ -1372,13 +1967,14 @@
         const p = appState.products.find(function (x) { return x.id === pid; });
         if (!p) return;
 
+        const sizes = getConfiguredSizes();
         let html = '';
-        for (let sz = 36; sz <= 44; sz++) {
+        sizes.forEach(function (sz) {
             const info = window.SHDStore.getSizeStockBreakdown(p, sz);
             if (info.available > 0) {
                 html += `<option value="${sz}">Size ${sz} (Khả dụng: ${info.available})</option>`;
             }
-        }
+        });
         sizeSel.innerHTML = html || `<option value="">Hết hàng khả dụng</option>`;
     }
 
@@ -1408,16 +2004,7 @@
                 carrier: carrier,
                 trackingCode: '',
                 actor: getCurrentActor(),
-                items: [
-                    {
-                        productId: p.id,
-                        name: p.name,
-                        clientName: p.clientName || p.name,
-                        size: size,
-                        quantity: qty,
-                        price: p.price
-                    }
-                ]
+                items: [{ productId: p.id, name: p.name, clientName: p.clientName || p.name, size: size, quantity: qty, price: p.price }]
             });
             closeAdminModal();
             await reloadAndRefresh();
@@ -1431,7 +2018,6 @@
         if (!ord) return;
         const body = document.getElementById('adminEditModalBody');
         if (!body) return;
-
         const stMeta = window.SHDStore.ORDER_STATUS_META[ord.status] || window.SHDStore.ORDER_STATUS_META.pending;
 
         body.innerHTML = `
@@ -1448,7 +2034,6 @@
                     <button type="button" class="btn btn-sm btn-outline" onclick="SHDAdminApp.closeAdminModal()">Đóng ✕</button>
                 </div>
             </div>
-
             <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px; margin-bottom:16px; font-size:0.86rem; background:#F8FAFC; padding:14px; border-radius:10px; border:1px solid var(--eb-border);">
                 <div>
                     <div><strong>Mã đơn hàng:</strong> ${escapeHtml(ord.orderCode)}</div>
@@ -1462,32 +2047,15 @@
                     <div><strong>Thanh toán:</strong> ${escapeHtml(ord.paymentMethod)} (${ord.paymentStatus === 'paid' ? 'Đã thu' : 'Chưa thu'})</div>
                 </div>
             </div>
-
             <div class="table-responsive" style="margin-bottom:16px;">
                 <table class="shd-table">
                     <thead>
-                        <tr>
-                            <th>STT</th>
-                            <th>Sản phẩm</th>
-                            <th style="text-align:center;">Size</th>
-                            <th style="text-align:center;">SL</th>
-                            <th style="text-align:right;">Đơn giá</th>
-                            <th style="text-align:right;">Thành tiền</th>
-                        </tr>
+                        <tr><th>STT</th><th>Sản phẩm</th><th style="text-align:center;">Size</th><th style="text-align:center;">SL</th><th style="text-align:right;">Đơn giá</th><th style="text-align:right;">Thành tiền</th></tr>
                     </thead>
                     <tbody>
                         ${(ord.items || []).map(function (it, idx) {
                             const lineTotal = Number(it.price || 0) * Number(it.quantity || 1);
-                            return `
-                                <tr>
-                                    <td>${idx + 1}</td>
-                                    <td><strong>${escapeHtml(it.name || it.clientName)}</strong></td>
-                                    <td style="text-align:center;">${it.size}</td>
-                                    <td style="text-align:center;">${it.quantity}</td>
-                                    <td style="text-align:right;">${window.SHDStore.formatVnd(it.price)}</td>
-                                    <td style="text-align:right; font-weight:700;">${window.SHDStore.formatVnd(lineTotal)}</td>
-                                </tr>
-                            `;
+                            return `<tr><td>${idx + 1}</td><td><strong>${escapeHtml(it.name || it.clientName)}</strong></td><td style="text-align:center;">${it.size}</td><td style="text-align:center;">${it.quantity}</td><td style="text-align:right;">${window.SHDStore.formatVnd(it.price)}</td><td style="text-align:right; font-weight:700;">${window.SHDStore.formatVnd(lineTotal)}</td></tr>`;
                         }).join('')}
                         <tr>
                             <td colspan="5" style="text-align:right; font-weight:800; color:var(--eb-primary);">TỔNG THANH TOÁN</td>
@@ -1497,12 +2065,11 @@
                 </table>
             </div>
         `;
-
         openAdminModal(true);
     }
 
     /* =========================================================================
-       MODAL THÊM / SỬA SẢN PHẨM (GIÁ BÁN, GIÁ GỐC, GIÁ VỐN, TRẠNG THÁI, NHÃN, ALBUM, SIZE)
+       MODAL THÊM / SỬA SẢN PHẨM ĐỘNG HOÀN TOÀN (THUỘC TÍNH & SIZE TỰ CO GIÃN)
        ========================================================================= */
 
     function renderModalDraftGallery() {
@@ -1552,9 +2119,7 @@
             reader.onload = function (e) {
                 modalGalleryDraft.push(e.target.result);
                 count++;
-                if (count === files.length) {
-                    renderModalDraftGallery();
-                }
+                if (count === files.length) renderModalDraftGallery();
             };
             reader.readAsDataURL(file);
         });
@@ -1619,6 +2184,12 @@
         `;
     }
 
+    function buildColorDatalistHtml() {
+        return `<datalist id="shdColorDatalist">${appState.attributes.colors.map(function (c) {
+            return `<option value="${escapeHtml(c.key)}">${escapeHtml(c.labelVi)}</option>`;
+        }).join('')}</datalist>`;
+    }
+
     function openEditProductModal(productId) {
         const p = appState.products.find(function (item) { return item.id === productId; });
         if (!p) return;
@@ -1627,10 +2198,22 @@
         const body = document.getElementById('adminEditModalBody');
         if (!body) return;
 
-        let sizeInputsHtml = '';
-        for (let sz = 36; sz <= 44; sz++) {
+        const attrs = appState.attributes;
+        const sizes = getConfiguredSizes();
+
+        const matOpts = attrs.materials.map(function (m) {
+            return `<option value="${escapeHtml(m.code)}" ${p.material === m.code ? 'selected' : ''}>${escapeHtml(m.code)} - ${escapeHtml(m.surface || m.name)}</option>`;
+        }).join('');
+        const soleOpts = attrs.soles.map(function (s) {
+            return `<option value="${escapeHtml(s.code)}" ${p.sole === s.code ? 'selected' : ''}>${escapeHtml(s.code)} - ${escapeHtml(s.feature || s.line)}</option>`;
+        }).join('');
+        const styleOpts = attrs.styles.map(function (st) {
+            return `<option value="${escapeHtml(st)}" ${p.style === st ? 'selected' : ''}>${escapeHtml(st)}</option>`;
+        }).join('');
+
+        const sizeInputsHtml = sizes.map(function (sz) {
             const info = window.SHDStore.getSizeStockBreakdown(p, sz);
-            sizeInputsHtml += `
+            return `
                 <div style="background:#F8FAFC; border:1px solid var(--eb-border); border-radius:8px; padding:8px;">
                     <label style="font-size:0.8rem; font-weight:800; color:var(--eb-primary); display:flex; justify-content:space-between; margin-bottom:4px;">
                         <span>Size ${sz}</span>
@@ -1640,18 +2223,23 @@
                     <div style="font-size:0.7rem; color:#047857; margin-top:3px;">Khả dụng: ${info.available}</div>
                 </div>
             `;
-        }
+        }).join('');
 
         body.innerHTML = `
+            ${buildColorDatalistHtml()}
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--eb-border); padding-bottom:10px;">
                 <div>
                     <h3 style="color:var(--eb-primary);">Chỉnh sửa sản phẩm: ${escapeHtml(p.name)}</h3>
-                    <p style="font-size:0.82rem; color:var(--eb-muted);">Mã kỹ thuật: ${escapeHtml(p.material)} · Đế ${escapeHtml(p.sole)} · Màu thân ${escapeHtml(p.bodyColor)}</p>
+                    <p style="font-size:0.82rem; color:var(--eb-muted);">SKU: ${escapeHtml(p.sku)} · Có thể sửa tự do thuộc tính, giá bán và dải size</p>
                 </div>
                 <button type="button" class="btn btn-sm btn-accent" onclick="SHDAdminApp.closeAdminModal()">Đóng ✕</button>
             </div>
 
-            <div style="display:grid; grid-template-columns: 1.5fr 1fr 1fr; gap:12px; margin-bottom:12px;">
+            <div style="display:grid; grid-template-columns: 120px 1.4fr 1fr 1fr; gap:10px; margin-bottom:12px;">
+                <div class="form-group">
+                    <label>Mã SKU</label>
+                    <input type="text" id="editSku" class="form-control" value="${escapeHtml(p.sku)}">
+                </div>
                 <div class="form-group">
                     <label>Tên thương mại hiển thị khách hàng</label>
                     <input type="text" id="editClientName" class="form-control" value="${escapeHtml(p.clientName || '')}">
@@ -1675,26 +2263,29 @@
                 </div>
             </div>
 
+            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:12px; margin-bottom:12px;">
+                <div class="form-group"><label>Phong cách</label><select id="editStyle" class="form-control">${styleOpts}</select></div>
+                <div class="form-group"><label>Chất liệu</label><select id="editMat" class="form-control">${matOpts}</select></div>
+                <div class="form-group"><label>Mã đế</label><select id="editSole" class="form-control">${soleOpts}</select></div>
+            </div>
+
+            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:12px; margin-bottom:12px;">
+                <div class="form-group"><label>Màu thân</label><input type="text" list="shdColorDatalist" id="editBodyColor" class="form-control" value="${escapeHtml(p.bodyColor)}"></div>
+                <div class="form-group"><label>Đế chính</label><input type="text" list="shdColorDatalist" id="editMainSole" class="form-control" value="${escapeHtml(p.mainSole)}"></div>
+                <div class="form-group"><label>Đế phụ</label><input type="text" list="shdColorDatalist" id="editSubSole" class="form-control" value="${escapeHtml(p.subSole || '')}" placeholder="Trống nếu 1 màu"></div>
+            </div>
+
             <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:12px; margin-bottom:8px;">
-                <div class="form-group">
-                    <label>Giá bán lẻ (VNĐ)</label>
-                    <input type="number" id="editSalePrice" class="form-control" value="${p.price}" oninput="SHDAdminApp.updateLiveMarginPreview('edit')">
-                </div>
-                <div class="form-group">
-                    <label>Giá gốc / niêm yết (VNĐ)</label>
-                    <input type="number" id="editOriginalPrice" class="form-control" value="${p.originalPrice}" oninput="SHDAdminApp.updateLiveMarginPreview('edit')">
-                </div>
-                <div class="form-group">
-                    <label>Giá vốn nhập kho (VNĐ)</label>
-                    <input type="number" id="editCostPrice" class="form-control" value="${p.costPrice}" oninput="SHDAdminApp.updateLiveMarginPreview('edit')">
-                </div>
+                <div class="form-group"><label>Giá bán lẻ (VNĐ)</label><input type="number" id="editSalePrice" class="form-control" value="${p.price}" oninput="SHDAdminApp.updateLiveMarginPreview('edit')"></div>
+                <div class="form-group"><label>Giá gốc / niêm yết (VNĐ)</label><input type="number" id="editOriginalPrice" class="form-control" value="${p.originalPrice}" oninput="SHDAdminApp.updateLiveMarginPreview('edit')"></div>
+                <div class="form-group"><label>Giá vốn nhập kho (VNĐ)</label><input type="number" id="editCostPrice" class="form-control" value="${p.costPrice}" oninput="SHDAdminApp.updateLiveMarginPreview('edit')"></div>
             </div>
             <div id="editPricingPreview" style="font-size:0.84rem; background:#EEF0FA; padding:8px 12px; border-radius:8px; margin-bottom:14px; color:var(--eb-primary);"></div>
 
             ${buildMultiImageEditorBlockHtml()}
 
-            <h4 style="margin-bottom:8px; color:var(--eb-primary);">Tồn kho vật lý theo từng Size (36–44):</h4>
-            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-bottom:14px;">
+            <h4 style="margin-bottom:8px; color:var(--eb-primary);">Tồn kho vật lý theo dải Size hiện tại (${sizes[0]}–${sizes[sizes.length - 1]}):</h4>
+            <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap:10px; margin-bottom:14px;">
                 ${sizeInputsHtml}
             </div>
 
@@ -1704,7 +2295,7 @@
             </div>
 
             <button type="button" class="btn btn-accent btn-block" onclick="SHDAdminApp.saveEditedProduct(${p.id})">
-                Lưu cập nhật thông tin thương mại, hình ảnh &amp; tồn kho
+                Lưu cập nhật thông tin thương mại, thuộc tính &amp; tồn kho
             </button>
         `;
 
@@ -1717,6 +2308,14 @@
         const p = appState.products.find(function (item) { return item.id === productId; });
         if (!p) return;
 
+        const mat = document.getElementById('editMat').value;
+        const sole = document.getElementById('editSole').value;
+        const style = document.getElementById('editStyle').value;
+        const bodyColor = (document.getElementById('editBodyColor').value || '').trim() || p.bodyColor;
+        const mainSole = (document.getElementById('editMainSole').value || '').trim() || p.mainSole;
+        const subSole = (document.getElementById('editSubSole').value || '').trim();
+        const generatedName = [mat, sole, bodyColor, mainSole, subSole].filter(Boolean).join(' ');
+
         const sizesPayload = {};
         document.querySelectorAll('.js-edit-size-input').forEach(function (inp) {
             const sz = Number(inp.getAttribute('data-size'));
@@ -1725,6 +2324,14 @@
 
         const payload = {
             id: productId,
+            sku: (document.getElementById('editSku').value || '').trim() || p.sku,
+            name: generatedName,
+            style: style,
+            material: mat,
+            sole: sole,
+            bodyColor: bodyColor,
+            mainSole: mainSole,
+            subSole: subSole,
             clientName: (document.getElementById('editClientName').value || '').trim() || p.clientName,
             price: Math.max(0, Number(document.getElementById('editSalePrice').value || p.price)),
             originalPrice: Math.max(0, Number(document.getElementById('editOriginalPrice').value || p.originalPrice)),
@@ -1751,28 +2358,40 @@
         if (!body) return;
 
         modalGalleryDraft = [];
+        const attrs = appState.attributes;
+        const sizes = getConfiguredSizes();
+        const nextNum = appState.products.reduce(function (m, item) { return Math.max(m, item.id); }, 0) + 1;
+        const suggestedSku = 'SHD-' + String(nextNum).padStart(3, '0');
 
-        let sizeInputsHtml = '';
-        for (let sz = 36; sz <= 44; sz++) {
-            sizeInputsHtml += `
+        const matOpts = attrs.materials.map(function (m) {
+            return `<option value="${escapeHtml(m.code)}">${escapeHtml(m.code)} - ${escapeHtml(m.surface || m.name)}</option>`;
+        }).join('');
+        const soleOpts = attrs.soles.map(function (s) {
+            return `<option value="${escapeHtml(s.code)}">${escapeHtml(s.code)} - ${escapeHtml(s.feature || s.line)}</option>`;
+        }).join('');
+        const styleOpts = attrs.styles.map(function (st) {
+            return `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`;
+        }).join('');
+
+        const sizeInputsHtml = sizes.map(function (sz) {
+            return `
                 <div>
                     <label style="font-size:0.8rem; font-weight:700;">Size ${sz}</label>
                     <input type="number" min="0" class="form-control js-new-size-input" data-size="${sz}" value="5">
                 </div>
             `;
-        }
+        }).join('');
 
         body.innerHTML = `
+            ${buildColorDatalistHtml()}
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--eb-border); padding-bottom:10px;">
                 <h3 style="color:var(--eb-primary);">Thêm mẫu giày mới vào hệ thống SHD</h3>
                 <button type="button" class="btn btn-sm btn-accent" onclick="SHDAdminApp.closeAdminModal()">Đóng ✕</button>
             </div>
 
-            <div style="display:grid; grid-template-columns: 1.5fr 1fr 1fr; gap:12px; margin-bottom:12px;">
-                <div class="form-group">
-                    <label>Tên hiển thị cho Khách hàng</label>
-                    <input type="text" id="newClientName" class="form-control" placeholder="VD: Giày Sneaker SHD Gold Sport Pro">
-                </div>
+            <div style="display:grid; grid-template-columns: 120px 1.4fr 1fr 1fr; gap:10px; margin-bottom:12px;">
+                <div class="form-group"><label>Mã SKU</label><input type="text" id="newSku" class="form-control" value="${suggestedSku}"></div>
+                <div class="form-group"><label>Tên hiển thị cho Khách hàng</label><input type="text" id="newClientName" class="form-control" placeholder="VD: Giày Sneaker SHD Gold Sport Pro"></div>
                 <div class="form-group">
                     <label>Trạng thái hiển thị</label>
                     <select id="newDisplayStatus" class="form-control">
@@ -1793,60 +2412,27 @@
             </div>
 
             <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:12px; margin-bottom:8px;">
-                <div class="form-group">
-                    <label>Giá bán lẻ (VNĐ)</label>
-                    <input type="number" id="newSalePrice" class="form-control" value="690000" oninput="SHDAdminApp.updateLiveMarginPreview('new')">
-                </div>
-                <div class="form-group">
-                    <label>Giá gốc / niêm yết (VNĐ)</label>
-                    <input type="number" id="newOriginalPrice" class="form-control" value="890000" oninput="SHDAdminApp.updateLiveMarginPreview('new')">
-                </div>
-                <div class="form-group">
-                    <label>Giá vốn nhập kho (VNĐ)</label>
-                    <input type="number" id="newCostPrice" class="form-control" value="400000" oninput="SHDAdminApp.updateLiveMarginPreview('new')">
-                </div>
+                <div class="form-group"><label>Giá bán lẻ (VNĐ)</label><input type="number" id="newSalePrice" class="form-control" value="690000" oninput="SHDAdminApp.updateLiveMarginPreview('new')"></div>
+                <div class="form-group"><label>Giá gốc / niêm yết (VNĐ)</label><input type="number" id="newOriginalPrice" class="form-control" value="890000" oninput="SHDAdminApp.updateLiveMarginPreview('new')"></div>
+                <div class="form-group"><label>Giá vốn nhập kho (VNĐ)</label><input type="number" id="newCostPrice" class="form-control" value="400000" oninput="SHDAdminApp.updateLiveMarginPreview('new')"></div>
             </div>
             <div id="newPricingPreview" style="font-size:0.84rem; background:#EEF0FA; padding:8px 12px; border-radius:8px; margin-bottom:14px; color:var(--eb-primary);"></div>
 
-            <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:12px; margin-bottom:12px;">
-                <div class="form-group">
-                    <label>Chất liệu</label>
-                    <select id="newMat" class="form-control">
-                        <option value="PUG">PUG - PU bóng</option>
-                        <option value="PUT">PUT - PU vân</option>
-                        <option value="PUS">PUS - PU kim tuyến</option>
-                        <option value="PVC">PVC</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Mã đế</label>
-                    <select id="newSole" class="form-control">
-                        <option value="MN">MN - Thể thao</option>
-                        <option value="DG">DG - Thể thao</option>
-                        <option value="CL">CL - Thể thao</option>
-                        <option value="LW">LW - Thời trang</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Màu thân</label>
-                    <input type="text" id="newBodyColor" class="form-control" value="Gold">
-                </div>
+            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:12px; margin-bottom:12px;">
+                <div class="form-group"><label>Phong cách / Dòng</label><select id="newStyle" class="form-control">${styleOpts}</select></div>
+                <div class="form-group"><label>Chất liệu</label><select id="newMat" class="form-control">${matOpts}</select></div>
+                <div class="form-group"><label>Mã đế</label><select id="newSole" class="form-control">${soleOpts}</select></div>
             </div>
-            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:14px;">
-                <div class="form-group">
-                    <label>Đế chính</label>
-                    <input type="text" id="newMainSole" class="form-control" value="White">
-                </div>
-                <div class="form-group">
-                    <label>Đế phụ</label>
-                    <input type="text" id="newSubSole" class="form-control" placeholder="Để trống nếu đế 1 màu">
-                </div>
+            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:12px; margin-bottom:14px;">
+                <div class="form-group"><label>Màu thân</label><input type="text" list="shdColorDatalist" id="newBodyColor" class="form-control" value="Gold"></div>
+                <div class="form-group"><label>Đế chính</label><input type="text" list="shdColorDatalist" id="newMainSole" class="form-control" value="White"></div>
+                <div class="form-group"><label>Đế phụ</label><input type="text" list="shdColorDatalist" id="newSubSole" class="form-control" placeholder="Trống nếu 1 màu"></div>
             </div>
 
             ${buildMultiImageEditorBlockHtml()}
 
-            <h4 style="margin-bottom:8px; color:var(--eb-primary);">Nhập tồn kho ban đầu theo từng Size (36–44):</h4>
-            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-bottom:18px;">
+            <h4 style="margin-bottom:8px; color:var(--eb-primary);">Nhập tồn kho ban đầu theo dải Size (${sizes[0]}–${sizes[sizes.length - 1]}):</h4>
+            <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap:10px; margin-bottom:18px;">
                 ${sizeInputsHtml}
             </div>
             <button type="button" class="btn btn-accent btn-block" onclick="SHDAdminApp.saveNewProduct()">Thêm sản phẩm &amp; Đăng lên hệ thống</button>
@@ -1858,6 +2444,8 @@
     }
 
     async function saveNewProduct() {
+        const sku = (document.getElementById('newSku').value || '').trim();
+        const style = document.getElementById('newStyle').value;
         const mat = document.getElementById('newMat').value;
         const sole = document.getElementById('newSole').value;
         const bodyColor = document.getElementById('newBodyColor').value.trim() || 'White';
@@ -1878,6 +2466,8 @@
 
         try {
             await getDS().saveProduct({
+                sku: sku,
+                style: style,
                 material: mat,
                 sole: sole,
                 bodyColor: bodyColor,
@@ -1910,13 +2500,13 @@
     }
 
     async function resetOriginalData() {
-        if (!confirm('Khôi phục toàn bộ bảng kho, đơn hàng và hình ảnh về đúng dữ liệu gốc 21 sản phẩm / 333 đôi?')) {
+        if (!confirm('Khôi phục toàn bộ bảng kho, cấu hình thuộc tính, đơn hàng và hình ảnh về bộ dữ liệu khởi tạo ban đầu?')) {
             return;
         }
         try {
             await getDS().resetAllData();
             await reloadAndRefresh();
-            alert('Đã khôi phục dữ liệu gốc 21 sản phẩm / 333 đôi thành công!');
+            alert('Đã khôi phục dữ liệu khởi tạo ban đầu thành công!');
         } catch (err) {
             alert(err.message || 'Không thể khôi phục kho gốc.');
         }
@@ -1928,12 +2518,15 @@
         appState.orders = data.orders || [];
         appState.siteImages = data.siteImages || {};
         appState.stockLogs = data.stockLogs || [];
+        appState.attributes = data.attributes || window.SHDStore.getAttributes();
         refreshAllAdminViews();
     }
 
     function refreshAllAdminViews() {
+        populateDynamicFilterDropdowns();
         renderKpiSummary();
         renderInventoryMatrixTab();
+        renderAttributesTab();
         renderStockHistoryTab();
         renderSiteImagesTab();
         renderPhotoReferenceTab();
@@ -1966,7 +2559,7 @@
             if (e.key === 'Escape') closeAdminModal();
         });
 
-        ['admFilterKeyword', 'admFilterMaterial', 'admFilterSole', 'admFilterStyle', 'admFilterDisplayStatus', 'admFilterMarketingTag'].forEach(function (id) {
+        ['admFilterKeyword', 'admFilterMaterial', 'admFilterSole', 'admFilterStyle', 'admFilterDisplayStatus', 'admFilterMarketingTag', 'admFilterArchiveView', 'admFilterSort'].forEach(function (id) {
             const el = document.getElementById(id);
             if (!el) return;
             const evtName = (id === 'admFilterKeyword') ? 'input' : 'change';
@@ -1977,6 +2570,9 @@
                 filterState.style = document.getElementById('admFilterStyle')?.value || '';
                 filterState.displayStatus = document.getElementById('admFilterDisplayStatus')?.value || '';
                 filterState.marketingTag = document.getElementById('admFilterMarketingTag')?.value || '';
+                filterState.archiveView = document.getElementById('admFilterArchiveView')?.value || 'active';
+                filterState.sort = document.getElementById('admFilterSort')?.value || 'default';
+                filterState.page = 1;
                 renderInventoryMatrixTab();
             });
         });
@@ -2003,7 +2599,6 @@
             });
         });
 
-        // Tự động cập nhật Admin tức thì khi khách đặt đơn hàng mới từ tab index.html
         window.addEventListener('storage', function (e) {
             if (!e.key || e.key.indexOf('shd_ega_') === 0) {
                 reloadAndRefresh();
@@ -2024,6 +2619,19 @@
         saveEditedProduct: saveEditedProduct,
         openAddProductModal: openAddProductModal,
         saveNewProduct: saveNewProduct,
+        cloneProductRow: cloneProductRow,
+        toggleArchiveProduct: toggleArchiveProduct,
+        setInventoryPage: setInventoryPage,
+        setInventoryPageSize: setInventoryPageSize,
+        exportInventoryCsv: exportInventoryCsv,
+        downloadImportTemplateCsv: downloadImportTemplateCsv,
+        handleBulkImportFile: handleBulkImportFile,
+        addSizeAttribute: addSizeAttribute,
+        addStyleAttribute: addStyleAttribute,
+        addColorAttribute: addColorAttribute,
+        addMaterialAttribute: addMaterialAttribute,
+        addSoleAttribute: addSoleAttribute,
+        removeAttributeItem: removeAttributeItem,
         updateLiveMarginPreview: updateLiveMarginPreview,
         handleDraftMultiFileSelect: handleDraftMultiFileSelect,
         addDraftPhotoByUrl: addDraftPhotoByUrl,

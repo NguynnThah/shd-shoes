@@ -54,6 +54,10 @@ CREATE TABLE `products` (
     `gender` ENUM('nam', 'nu', 'unisex') NOT NULL DEFAULT 'unisex',
     `original_price` DECIMAL(12, 0) NOT NULL DEFAULT 0,
     `sale_price` DECIMAL(12, 0) NOT NULL DEFAULT 0,
+    `cost_price` DECIMAL(12, 0) NOT NULL DEFAULT 400000,
+    `display_status` VARCHAR(24) NOT NULL DEFAULT 'active' COMMENT 'active / hidden / discontinued',
+    `marketing_tag` VARCHAR(24) NOT NULL DEFAULT '' COMMENT 'new / bestseller / sale',
+    `is_archived` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1: Đã lưu trữ (xóa mềm)',
     `short_desc` VARCHAR(500) DEFAULT NULL,
     `description` TEXT DEFAULT NULL,
     `material` VARCHAR(180) DEFAULT NULL,
@@ -80,8 +84,9 @@ CREATE TABLE `product_variants` (
     `variant_sku` VARCHAR(80) NOT NULL UNIQUE,
     `color_name` VARCHAR(60) NOT NULL,
     `color_hex` VARCHAR(20) NOT NULL DEFAULT '#2E3092',
-    `size_number` INT NOT NULL COMMENT 'Kích cỡ giày từ 36 đến 44',
+    `size_number` INT NOT NULL COMMENT 'Kích cỡ giày linh hoạt theo cấu hình cửa hàng',
     `stock_qty` INT NOT NULL DEFAULT 0,
+    `reserved_qty` INT NOT NULL DEFAULT 0,
     `sold_qty` INT NOT NULL DEFAULT 0,
     UNIQUE KEY `uk_product_size` (`product_id`, `size_number`),
     CONSTRAINT `fk_variants_product` FOREIGN KEY (`product_id`) REFERENCES `products`(`id`) ON DELETE CASCADE
@@ -129,9 +134,12 @@ CREATE TABLE `orders` (
     `discount_amount` DECIMAL(12, 0) NOT NULL DEFAULT 0,
     `coupon_code` VARCHAR(40) DEFAULT NULL,
     `total_amount` DECIMAL(12, 0) NOT NULL DEFAULT 0,
-    `payment_method` ENUM('cod', 'bank_transfer') NOT NULL DEFAULT 'cod',
-    `payment_status` ENUM('unpaid', 'paid') NOT NULL DEFAULT 'unpaid',
-    `order_status` ENUM('pending', 'confirmed', 'shipping', 'completed', 'cancelled') NOT NULL DEFAULT 'pending',
+    `payment_method` VARCHAR(40) NOT NULL DEFAULT 'COD',
+    `payment_status` VARCHAR(20) NOT NULL DEFAULT 'unpaid',
+    `carrier` VARCHAR(120) DEFAULT '',
+    `tracking_code` VARCHAR(80) DEFAULT '',
+    `order_status` VARCHAR(30) NOT NULL DEFAULT 'pending',
+    `stock_phase` VARCHAR(24) NOT NULL DEFAULT 'reserved' COMMENT 'reserved / deducted / released',
     `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT `fk_orders_user` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE SET NULL
@@ -165,6 +173,31 @@ CREATE TABLE `contacts` (
     `subject` VARCHAR(200) NOT NULL,
     `message` TEXT NOT NULL,
     `status` TINYINT(1) NOT NULL DEFAULT 0,
+    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 10. Bảng cấu hình thuộc tính động (Chất liệu, Mã đế, Màu sắc, Phong cách, Dải Size — không cố định)
+DROP TABLE IF EXISTS `store_attributes`;
+CREATE TABLE `store_attributes` (
+    `attr_key` VARCHAR(60) PRIMARY KEY,
+    `attr_value` LONGTEXT NOT NULL,
+    `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 11. Bảng lịch sử xuất nhập kho chi tiết từng Size
+DROP TABLE IF EXISTS `stock_logs`;
+CREATE TABLE `stock_logs` (
+    `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `product_id` INT UNSIGNED NOT NULL DEFAULT 0,
+    `product_name` VARCHAR(180) NOT NULL,
+    `size_number` INT NOT NULL DEFAULT 0,
+    `delta` INT NOT NULL DEFAULT 0,
+    `reserved_delta` INT NOT NULL DEFAULT 0,
+    `before_physical` INT NOT NULL DEFAULT 0,
+    `after_physical` INT NOT NULL DEFAULT 0,
+    `reason` VARCHAR(120) NOT NULL,
+    `note` VARCHAR(255) DEFAULT '',
+    `actor` VARCHAR(120) DEFAULT 'Hệ thống',
     `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -304,8 +337,8 @@ INSERT INTO `coupons` (`id`, `code`, `title`, `discount_type`, `discount_value`,
 (3, 'SHDSPORT10', 'Giảm 10% cho bộ sưu tập Sneaker SHD', 'percent', 10, 800000, 300, 0, '2027-12-31', 1);
 
 -- Nạp 1 đơn hàng mẫu
-INSERT INTO `orders` (`id`, `order_code`, `user_id`, `customer_name`, `customer_phone`, `customer_email`, `shipping_address`, `subtotal_amount`, `shipping_fee`, `discount_amount`, `total_amount`, `payment_method`, `payment_status`, `order_status`, `created_at`) VALUES
-(1, 'SHD-261101', 2, 'Nguyễn Minh Hoàng', '0987654321', 'hoang.nguyen@gmail.com', '45 Lê Lợi, Quận Hải Châu, TP. Đà Nẵng', 1410000, 0, 0, 1410000, 'cod', 'paid', 'completed', '2026-11-16 15:30:00');
+INSERT INTO `orders` (`id`, `order_code`, `user_id`, `customer_name`, `customer_phone`, `customer_email`, `shipping_address`, `subtotal_amount`, `shipping_fee`, `discount_amount`, `total_amount`, `payment_method`, `payment_status`, `carrier`, `tracking_code`, `order_status`, `stock_phase`, `created_at`) VALUES
+(1, 'SHD-261101', 2, 'Nguyễn Minh Hoàng', '0987654321', 'hoang.nguyen@gmail.com', '45 Lê Lợi, Quận Hải Châu, TP. Đà Nẵng', 1410000, 0, 0, 1410000, 'COD', 'paid', 'Giao Hàng Nhanh (GHN)', 'GHN88261101', 'completed', 'deducted', '2026-11-16 15:30:00');
 
 INSERT INTO `order_items` (`order_id`, `product_id`, `product_name`, `client_name`, `product_thumbnail`, `color_name`, `size_number`, `unit_price`, `quantity`, `line_total`) VALUES
 (1, 1, 'PUG MN Gold White', 'SHD Air Max Gold White Edition', 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=85', 'Gold', 41, 690000, 1, 690000),

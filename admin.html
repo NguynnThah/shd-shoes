@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>SHD Admin - Hệ thống quản trị bán hàng &amp; tồn kho giày SHD</title>
-    <link rel="stylesheet" href="assets/css/main.css?v=20261214b">
-    <link rel="stylesheet" href="assets/css/admin.css?v=20261214b">
-    <link rel="stylesheet" href="assets/css/responsive.css?v=20261214b">
+    <link rel="stylesheet" href="assets/css/main.css?v=20261214d">
+    <link rel="stylesheet" href="assets/css/admin.css?v=20261214d">
+    <link rel="stylesheet" href="assets/css/responsive.css?v=20261214d">
 </head>
 <body class="admin-body">
     <!-- Màn hình khóa đăng nhập quản trị (Lưu xác thực phiên bằng sessionStorage) -->
@@ -48,6 +48,11 @@
                 <li>
                     <a href="javascript:void(0)" class="active" data-admin-tab="tabInventory">
                         <span>Danh mục giày | Tồn kho</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="javascript:void(0)" data-admin-tab="tabAttributes">
+                        <span>Cấu hình thuộc tính</span>
                     </a>
                 </li>
                 <li>
@@ -116,12 +121,19 @@
                     <div class="admin-page-header">
                         <div>
                             <h1>Danh mục giày | Tồn kho theo size</h1>
-                            <p style="color:var(--eb-muted);" id="inventorySubTitle">Sneaker · 21 mẫu · 333 đôi</p>
+                            <p style="color:var(--eb-muted);" id="inventorySubTitle">Tự động cập nhật theo số mẫu và dải size thực tế</p>
                         </div>
-                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                            <button type="button" class="btn btn-outline btn-sm" onclick="SHDAdminApp.switchTab('tabStockHistory')">
-                                Xem lịch sử xuất nhập kho
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-outline btn-sm" onclick="SHDAdminApp.exportInventoryCsv()">
+                                Xuất Excel
                             </button>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="SHDAdminApp.downloadImportTemplateCsv()">
+                                File mẫu nhập
+                            </button>
+                            <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+                                Nhập Excel / CSV
+                                <input type="file" accept=".csv,.tsv,.txt" style="display:none;" onchange="SHDAdminApp.handleBulkImportFile(this)">
+                            </label>
                             <button type="button" class="btn btn-accent btn-sm" onclick="SHDAdminApp.openAddProductModal()">
                                 + Thêm mẫu giày mới
                             </button>
@@ -168,12 +180,25 @@
                                 <option value="bestseller">Bán chạy</option>
                                 <option value="sale">Sale</option>
                             </select>
+                            <select id="admFilterArchiveView" class="form-control">
+                                <option value="active">Mẫu đang quản lý</option>
+                                <option value="archived">Kho lưu trữ</option>
+                                <option value="all">Tất cả kể cả lưu trữ</option>
+                            </select>
+                            <select id="admFilterSort" class="form-control">
+                                <option value="default">Sắp xếp: Mặc định</option>
+                                <option value="newest">Mới thêm gần đây</option>
+                                <option value="stock_asc">Tồn khả dụng ít nhất</option>
+                                <option value="stock_desc">Tồn khả dụng nhiều nhất</option>
+                                <option value="price_asc">Giá bán thấp đến cao</option>
+                                <option value="price_desc">Giá bán cao đến thấp</option>
+                            </select>
                         </div>
                     </div>
 
                     <!-- Chú thích 3 chỉ số trên từng ô Size -->
                     <div class="stock-legend-bar">
-                        <span><strong>Cách đọc từng ô Size (36–44):</strong> Số lớn màu đậm = <strong>Khả dụng bán</strong> (= Vật lý − Giữ chỗ)</span>
+                        <span><strong>Cách đọc từng ô Size:</strong> Số lớn màu đậm = <strong>Khả dụng bán</strong> (= Vật lý − Giữ chỗ)</span>
                         <span><strong>VL</strong> = Tồn vật lý trong kho</span>
                         <span><strong style="color:#B45309;">G</strong> = Đang giữ chỗ cho đơn chưa giao</span>
                         <span><span class="legend-dot" style="background:#FEF3C7; border:1px solid #F59E0B;"></span>Sắp hết (≤ 3 đôi)</span>
@@ -181,12 +206,27 @@
                         <span style="margin-left:auto; color:var(--eb-primary); font-weight:700;">Bấm trực tiếp vào bất kỳ ô Size nào để tăng/giảm nhanh (+/-)</span>
                     </div>
 
-                    <!-- Bảng ma trận tồn kho chi tiết 3 chỉ số theo từng Size 36-44 -->
+                    <!-- Bảng ma trận tồn kho chi tiết 3 chỉ số theo dải Size động -->
                     <div class="card-box">
                         <div class="table-responsive">
                             <table class="shd-table" id="tableInventoryMatrix"></table>
                         </div>
+                        <div class="admin-pagination-bar" id="adminInventoryPagination"></div>
                     </div>
+                </section>
+
+                <!-- TAB CẤU HÌNH THUỘC TÍNH ĐỘNG (KHÔNG CỐ ĐỊNH) -->
+                <section id="tabAttributes" class="admin-tab-panel" style="display:none;">
+                    <div class="admin-page-header">
+                        <div>
+                            <h1>Cấu hình thuộc tính động</h1>
+                            <p style="color:var(--eb-muted);">Tự do thêm hoặc bớt cỡ giày (Size), phong cách, bảng màu, mã chất liệu và mã khuôn đế mà không cần sửa mã nguồn</p>
+                        </div>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="SHDAdminApp.switchTab('tabInventory')">
+                            &larr; Quay lại bảng tồn kho
+                        </button>
+                    </div>
+                    <div id="attributesConfigContainer"></div>
                 </section>
 
                 <!-- TAB 2: LỊCH SỬ XUẤT NHẬP KHO -->
@@ -338,12 +378,13 @@
     </div>
 
     <!-- Kho dữ liệu nền tảng dùng chung giữa trang khách và trang quản trị -->
-    <script src="assets/js/shd-store-data.js?v=20261214b"></script>
+    <script src="assets/js/shd-store-data.js?v=20261214d"></script>
 
     <!-- =========================================================================
          KIẾN TRÚC TẦNG DỮ LIỆU SẴN SÀNG LÊN HOSTING / CLOUD (DataService)
          Tách biệt hoàn toàn thao tác đọc/ghi dữ liệu khỏi giao diện.
-         Hiện tại lưu JSON chuẩn vào localStorage để đồng bộ tức thì với index.html.
+         Hỗ trợ thuộc tính động không cố định (Chất liệu, Mã đế, Màu, Phong cách, Size),
+         nhân bản mẫu, lưu trữ mềm và nhập hàng loạt từ Excel/CSV.
          Khi nâng cấp lên Firebase Firestore hoặc Supabase, chỉ cần thay phần thân
          của các phương thức bên dưới mà không cần sửa giao diện.
          ========================================================================= -->
@@ -354,22 +395,39 @@
             }
 
             /**
-             * 1. Nạp toàn bộ dữ liệu sản phẩm, đơn hàng, banner web và lịch sử kho
+             * 1. Nạp toàn bộ dữ liệu sản phẩm, thuộc tính động, đơn hàng, banner web và lịch sử kho
              * [CLOUD HOOK - FIREBASE / SUPABASE]:
-             * - Firebase: const [prodSnap, ordSnap, imgSnap, logSnap] = await Promise.all([getDocs(collection(db, 'products')), ...]);
-             * - Supabase: const [{ data: products }, { data: orders }, ...] = await Promise.all([supabase.from('products').select('*'), ...]);
+             * - Firebase: Promise.all([getDocs(collection(db, 'products')), getDoc(doc(db, 'settings', 'attributes')), ...])
+             * - Supabase: Promise.all([supabase.from('products').select('*'), supabase.from('store_attributes').select('*'), ...])
              */
             async loadData() {
                 return {
                     products: this.store.getProducts(),
                     orders: this.store.getOrders(),
                     siteImages: this.store.getSiteImages(),
-                    stockLogs: this.store.getStockLogs()
+                    stockLogs: this.store.getStockLogs(),
+                    attributes: this.store.getAttributes()
                 };
             }
 
             /**
-             * 2. Thêm mới hoặc cập nhật thông tin thương mại, hình ảnh và tồn kho của sản phẩm
+             * 2. Lưu cấu hình thuộc tính động (Chất liệu, Mã đế, Màu sắc, Phong cách, Dải Size)
+             * [CLOUD HOOK - FIREBASE / SUPABASE]:
+             * - Firebase: await setDoc(doc(db, 'settings', 'attributes'), attributes, { merge: true });
+             * - Supabase: await supabase.from('store_attributes').upsert(...);
+             */
+            async saveAttributes(attributes) {
+                if (this.store.IS_PHP_MODE) {
+                    const res = await this.store.callApi('save_attributes', { jsonBody: { attributes: attributes } });
+                    if (res.attributes) this.store.saveAttributes(res.attributes);
+                    if (res.products) this.store.saveProducts(res.products);
+                    return res.attributes;
+                }
+                return this.store.saveAttributes(attributes);
+            }
+
+            /**
+             * 3. Thêm mới hoặc cập nhật thông tin thương mại, thuộc tính, hình ảnh và tồn kho của sản phẩm
              * [CLOUD HOOK - FIREBASE / SUPABASE]:
              * - Firebase: await setDoc(doc(db, 'products', String(product.id)), product, { merge: true });
              * - Supabase: await supabase.from('products').upsert(product);
@@ -379,19 +437,22 @@
                     const action = isNew ? 'add_product' : 'update_product';
                     const res = await this.store.callApi(action, { jsonBody: payload });
                     this.store.saveProducts(res.products);
+                    if (res.stockLogs) this.store.saveStockLogs(res.stockLogs);
                     return res.products;
                 }
 
                 const products = this.store.getProducts();
                 const actor = payload.actor || 'Quản trị viên';
+                const sizesList = this.store.getSizes();
 
                 if (isNew) {
                     const newId = products.reduce(function (m, item) { return Math.max(m, item.id); }, 0) + 1;
-                    const generatedName = [payload.material, payload.sole, payload.bodyColor, payload.mainSole, payload.subSole].filter(Boolean).join(' ');
-                    const style = payload.sole === 'LW' ? 'Thời trang' : 'Thể thao';
+                    const generatedName = payload.name || [payload.material, payload.sole, payload.bodyColor, payload.mainSole, payload.subSole].filter(Boolean).join(' ');
+                    const style = payload.style || (payload.sole === 'LW' ? 'Thời trang' : 'Thể thao');
 
                     const created = this.store.normalizeProduct({
                         id: newId,
+                        sku: payload.sku || ('SHD-' + String(newId).padStart(3, '0')),
                         category: 'Giày',
                         shoeType: 'Sneaker',
                         style: style,
@@ -404,12 +465,13 @@
                         subSole: payload.subSole || '',
                         sizes: payload.sizes || {},
                         reservedSizes: {},
-                        note: payload.sole === 'LW' ? 'Đế thấp' : '',
+                        note: payload.note || (payload.sole === 'LW' ? 'Đế thấp' : ''),
                         price: payload.price,
                         originalPrice: payload.originalPrice,
                         costPrice: payload.costPrice,
                         displayStatus: payload.displayStatus || 'active',
                         marketingTag: payload.marketingTag || '',
+                        isArchived: false,
                         isFeatured: payload.marketingTag === 'bestseller',
                         isFlashSale: payload.marketingTag === 'sale',
                         soldProgress: 75,
@@ -423,7 +485,8 @@
                     products.push(created);
                     this.store.saveProducts(products);
 
-                    for (let sz = 36; sz <= 44; sz++) {
+                    Object.keys(created.sizes).forEach((szKey) => {
+                        const sz = Number(szKey);
                         if (created.sizes[sz] > 0) {
                             this.store.appendStockLog({
                                 productId: created.id,
@@ -437,7 +500,7 @@
                                 actor: actor
                             });
                         }
-                    }
+                    });
                     return created;
                 }
 
@@ -447,15 +510,17 @@
                 const current = products[idx];
                 const updatedSizes = Object.assign({}, current.sizes);
                 if (payload.sizes) {
-                    for (let sz = 36; sz <= 44; sz++) {
-                        const oldPhys = Number(current.sizes[sz] || 0);
+                    const mergedSizeKeys = Array.from(new Set(sizesList.concat(Object.keys(payload.sizes).map(Number))));
+                    mergedSizeKeys.forEach((sz) => {
+                        if (!Number.isFinite(sz) || sz <= 0) return;
+                        const oldPhys = Number((current.sizes && current.sizes[sz]) || 0);
                         const reserved = Number((current.reservedSizes && current.reservedSizes[sz]) || 0);
-                        const nextPhys = Math.max(reserved, Number(payload.sizes[sz] || 0));
+                        const nextPhys = Math.max(reserved, Number((payload.sizes && payload.sizes[sz]) || 0));
                         updatedSizes[sz] = nextPhys;
                         if (nextPhys !== oldPhys) {
                             this.store.appendStockLog({
                                 productId: current.id,
-                                productName: current.name,
+                                productName: payload.name || current.name,
                                 size: sz,
                                 delta: nextPhys - oldPhys,
                                 beforePhysical: oldPhys,
@@ -465,7 +530,7 @@
                                 actor: actor
                             });
                         }
-                    }
+                    });
                 }
 
                 const nextGallery = (Array.isArray(payload.gallery) && payload.gallery.length > 0)
@@ -473,6 +538,14 @@
                     : this.store.getProductGallery(current);
 
                 products[idx] = this.store.normalizeProduct(Object.assign({}, current, {
+                    sku: payload.sku !== undefined ? payload.sku : current.sku,
+                    name: payload.name !== undefined ? payload.name : current.name,
+                    style: payload.style !== undefined ? payload.style : current.style,
+                    material: payload.material !== undefined ? payload.material : current.material,
+                    sole: payload.sole !== undefined ? payload.sole : current.sole,
+                    bodyColor: payload.bodyColor !== undefined ? payload.bodyColor : current.bodyColor,
+                    mainSole: payload.mainSole !== undefined ? payload.mainSole : current.mainSole,
+                    subSole: payload.subSole !== undefined ? payload.subSole : current.subSole,
                     clientName: payload.clientName !== undefined ? payload.clientName : current.clientName,
                     price: payload.price !== undefined ? payload.price : current.price,
                     originalPrice: payload.originalPrice !== undefined ? payload.originalPrice : current.originalPrice,
@@ -492,7 +565,94 @@
             }
 
             /**
-             * 3. Điều chỉnh nhanh tồn kho theo từng Size (+ / -) và ghi lịch sử biến động
+             * 4. Nhân bản nhanh 1 mẫu giày để tạo phối màu / biến thể mới trong vài giây
+             */
+            async cloneProduct(productId, actor) {
+                const products = this.store.getProducts();
+                const src = products.find(function (x) { return x.id === Number(productId); });
+                if (!src) throw new Error('Không tìm thấy mẫu giày để nhân bản.');
+
+                const newId = products.reduce(function (m, item) { return Math.max(m, item.id); }, 0) + 1;
+                const zeroSizes = {};
+                this.store.getSizes().forEach(function (sz) { zeroSizes[sz] = 0; });
+
+                return this.saveProduct({
+                    sku: 'SHD-' + String(newId).padStart(3, '0'),
+                    name: src.name + ' (Bản sao)',
+                    clientName: (src.clientName || src.name) + ' - Phiên bản mới',
+                    style: src.style,
+                    material: src.material,
+                    sole: src.sole,
+                    bodyColor: src.bodyColor,
+                    mainSole: src.mainSole,
+                    subSole: src.subSole,
+                    price: src.price,
+                    originalPrice: src.originalPrice,
+                    costPrice: src.costPrice,
+                    displayStatus: 'hidden',
+                    marketingTag: 'new',
+                    sizes: zeroSizes,
+                    gallery: this.store.getProductGallery(src),
+                    note: src.note || '',
+                    actor: actor || 'Quản trị viên'
+                }, true);
+            }
+
+            /**
+             * 5. Lưu trữ (xóa mềm) hoặc khôi phục mẫu giày mà không ảnh hưởng lịch sử đơn cũ
+             */
+            async setProductArchived(productId, isArchived) {
+                if (this.store.IS_PHP_MODE) {
+                    const res = await this.store.callApi('archive_product', {
+                        jsonBody: { id: productId, isArchived: Boolean(isArchived) }
+                    });
+                    this.store.saveProducts(res.products);
+                    return res.products;
+                }
+                const products = this.store.getProducts();
+                const p = products.find(function (x) { return x.id === Number(productId); });
+                if (!p) throw new Error('Không tìm thấy sản phẩm.');
+                p.isArchived = Boolean(isArchived);
+                this.store.saveProducts(products);
+                return p;
+            }
+
+            /**
+             * 6. Nhập hàng loạt sản phẩm từ tệp Excel / CSV
+             */
+            async bulkImportProducts(rows, actor) {
+                if (this.store.IS_PHP_MODE) {
+                    const res = await this.store.callApi('bulk_import_products', {
+                        jsonBody: { rows: rows, actor: actor }
+                    });
+                    if (res.products) this.store.saveProducts(res.products);
+                    if (res.stockLogs) this.store.saveStockLogs(res.stockLogs);
+                    return { addedCount: rows.length, updatedCount: 0 };
+                }
+
+                let addedCount = 0;
+                let updatedCount = 0;
+                for (let i = 0; i < rows.length; i++) {
+                    const row = rows[i];
+                    const products = this.store.getProducts();
+                    const existing = products.find(function (p) {
+                        return (row.sku && p.sku && p.sku.toLowerCase() === row.sku.toLowerCase())
+                            || (row.name && p.name && p.name.toLowerCase() === row.name.toLowerCase());
+                    });
+
+                    if (existing) {
+                        await this.saveProduct(Object.assign({}, row, { id: existing.id, actor: actor }), false);
+                        updatedCount++;
+                    } else {
+                        await this.saveProduct(Object.assign({}, row, { actor: actor }), true);
+                        addedCount++;
+                    }
+                }
+                return { addedCount: addedCount, updatedCount: updatedCount };
+            }
+
+            /**
+             * 7. Điều chỉnh nhanh tồn kho theo từng Size (+ / -) và ghi lịch sử biến động
              * [CLOUD HOOK - FIREBASE / SUPABASE]:
              * - Firebase: await runTransaction(db, async (tx) => { tx.update(prodRef, ...); tx.set(logRef, ...); });
              * - Supabase: await supabase.rpc('adjust_size_stock', { p_product_id, p_size, p_delta, p_reason, p_note });
@@ -507,6 +667,13 @@
 
                 if (!delta) throw new Error('Số lượng điều chỉnh phải khác 0.');
 
+                if (this.store.IS_PHP_MODE) {
+                    const res = await this.store.callApi('adjust_stock', { jsonBody: params });
+                    if (res.products) this.store.saveProducts(res.products);
+                    if (res.stockLogs) this.store.saveStockLogs(res.stockLogs);
+                    return res;
+                }
+
                 const products = this.store.getProducts();
                 const p = products.find(function (item) { return item.id === productId; });
                 if (!p) throw new Error('Không tìm thấy sản phẩm trong kho.');
@@ -520,15 +687,7 @@
                 }
 
                 p.sizes[size] = Math.max(0, afterPhysical);
-
-                if (this.store.IS_PHP_MODE) {
-                    const res = await this.store.callApi('update_product', {
-                        jsonBody: { id: productId, sizes: p.sizes }
-                    });
-                    this.store.saveProducts(res.products);
-                } else {
-                    this.store.saveProducts(products);
-                }
+                this.store.saveProducts(products);
 
                 const logEntry = this.store.appendStockLog({
                     productId: p.id,
@@ -546,17 +705,22 @@
             }
 
             /**
-             * 4. Tạo đơn hàng mới và TỰ ĐỘNG cộng số lượng đúng size vào mục Đang giữ chỗ
-             * [CLOUD HOOK - FIREBASE / SUPABASE]:
-             * - Firebase: await runTransaction(db, ...) để vừa tạo doc orders vừa tăng reservedSizes[size]
-             * - Supabase: await supabase.rpc('create_order_and_reserve_stock', orderPayload)
+             * 8. Tạo đơn hàng mới và TỰ ĐỘNG cộng số lượng đúng size vào mục Đang giữ chỗ
              */
             async createOrder(orderPayload) {
+                if (this.store.IS_PHP_MODE) {
+                    const res = await this.store.callApi('place_order', { jsonBody: orderPayload });
+                    const fresh = await this.store.callApi('bootstrap_admin');
+                    if (fresh.products) this.store.saveProducts(fresh.products);
+                    if (fresh.orders) this.store.saveOrders(fresh.orders);
+                    if (fresh.stockLogs) this.store.saveStockLogs(fresh.stockLogs);
+                    return res.order;
+                }
+
                 const products = this.store.getProducts();
                 const items = Array.isArray(orderPayload.items) ? orderPayload.items : [];
                 if (items.length === 0) throw new Error('Đơn hàng cần ít nhất 1 đôi giày.');
 
-                // Kiểm tra khả dụng bán trước khi giữ chỗ
                 for (let i = 0; i < items.length; i++) {
                     const it = items[i];
                     const prod = products.find(function (x) { return x.id === Number(it.productId); });
@@ -572,7 +736,6 @@
                     return sum + Number(it.price || 0) * Number(it.quantity || 1);
                 }, 0);
 
-                // Cộng vào mục Đang giữ chỗ
                 items.forEach((it) => {
                     const prod = products.find(function (x) { return x.id === Number(it.productId); });
                     const sz = Number(it.size);
@@ -618,17 +781,21 @@
             }
 
             /**
-             * 5. Chuyển vòng đời đơn hàng & TỰ ĐỘNG ĐỒNG BỘ KHO theo máy trạng thái 3 pha:
-             * - reserved (Chờ xác nhận / Đã xác nhận & Đóng gói)
-             * - deducted (Đang giao vận chuyển / Giao thành công) -> trừ Tồn vật lý & trừ Giữ chỗ
-             * - released (Đã hủy / Hoàn trả) -> giải phóng giữ chỗ hoặc hoàn lại Tồn vật lý
-             * [CLOUD HOOK - FIREBASE / SUPABASE]:
-             * - Firebase: await runTransaction(db, ...) cập nhật order.status + cập nhật sizes/reservedSizes
-             * - Supabase: await supabase.rpc('transition_order_status', { p_order_code, p_next_status })
+             * 9. Chuyển vòng đời đơn hàng & TỰ ĐỘNG ĐỒNG BỘ KHO theo máy trạng thái 3 pha
              */
             async updateOrderStatus(orderCode, nextStatus, meta) {
                 const statusMeta = this.store.ORDER_STATUS_META[nextStatus];
                 if (!statusMeta) throw new Error('Trạng thái đơn hàng không hợp lệ.');
+
+                if (this.store.IS_PHP_MODE) {
+                    const res = await this.store.callApi('update_order_status', {
+                        jsonBody: { orderCode: orderCode, status: nextStatus, actor: (meta && meta.actor) || 'Quản trị viên' }
+                    });
+                    if (res.products) this.store.saveProducts(res.products);
+                    if (res.orders) this.store.saveOrders(res.orders);
+                    if (res.stockLogs) this.store.saveStockLogs(res.stockLogs);
+                    return res;
+                }
 
                 const orders = this.store.getOrders();
                 const ord = orders.find(function (o) { return o.orderCode === orderCode; });
@@ -637,11 +804,9 @@
                 const prevPhase = ord.stockPhase || this.store.ORDER_STATUS_META[ord.status].phase;
                 const nextPhase = statusMeta.phase;
                 const actor = (meta && meta.actor) || 'Quản trị viên';
-
                 const products = this.store.getProducts();
 
                 if (prevPhase !== nextPhase) {
-                    // Kiểm tra tồn khả dụng nếu khôi phục đơn từ Đã hủy/Hoàn trả về lại trạng thái đang xử lý
                     if (prevPhase === 'released' && (nextPhase === 'reserved' || nextPhase === 'deducted')) {
                         for (let i = 0; i < ord.items.length; i++) {
                             const it = ord.items[i];
@@ -662,97 +827,25 @@
                         const beforePhys = Number(p.sizes[sz] || 0);
 
                         if (prevPhase === 'reserved' && nextPhase === 'deducted') {
-                            // Bàn giao vận chuyển: trừ cả Tồn vật lý và Đang giữ chỗ
                             p.sizes[sz] = Math.max(0, beforePhys - qty);
                             p.reservedSizes[sz] = Math.max(0, Number(p.reservedSizes[sz] || 0) - qty);
-                            this.store.appendStockLog({
-                                productId: p.id,
-                                productName: p.name,
-                                size: sz,
-                                delta: p.sizes[sz] - beforePhys,
-                                reservedDelta: -qty,
-                                beforePhysical: beforePhys,
-                                afterPhysical: p.sizes[sz],
-                                reason: 'Xuất kho giao vận chuyển',
-                                note: 'Đơn ' + ord.orderCode + ' chuyển sang ' + statusMeta.label,
-                                actor: actor
-                            });
+                            this.store.appendStockLog({ productId: p.id, productName: p.name, size: sz, delta: p.sizes[sz] - beforePhys, reservedDelta: -qty, beforePhysical: beforePhys, afterPhysical: p.sizes[sz], reason: 'Xuất kho giao vận chuyển', note: 'Đơn ' + ord.orderCode + ' chuyển sang ' + statusMeta.label, actor: actor });
                         } else if (prevPhase === 'reserved' && nextPhase === 'released') {
-                            // Hủy đơn khi chưa xuất kho: chỉ trừ Đang giữ chỗ, trả lại Khả dụng bán
                             p.reservedSizes[sz] = Math.max(0, Number(p.reservedSizes[sz] || 0) - qty);
-                            this.store.appendStockLog({
-                                productId: p.id,
-                                productName: p.name,
-                                size: sz,
-                                delta: 0,
-                                reservedDelta: -qty,
-                                beforePhysical: beforePhys,
-                                afterPhysical: beforePhys,
-                                reason: 'Hủy đơn - Giải phóng giữ chỗ',
-                                note: 'Giải phóng giữ chỗ đơn ' + ord.orderCode,
-                                actor: actor
-                            });
+                            this.store.appendStockLog({ productId: p.id, productName: p.name, size: sz, delta: 0, reservedDelta: -qty, beforePhysical: beforePhys, afterPhysical: beforePhys, reason: 'Hủy đơn - Giải phóng giữ chỗ', note: 'Giải phóng giữ chỗ đơn ' + ord.orderCode, actor: actor });
                         } else if (prevPhase === 'deducted' && nextPhase === 'released') {
-                            // Hủy / Hoàn trả sau khi đã xuất kho: cộng hoàn lại vào Tồn vật lý
                             p.sizes[sz] = beforePhys + qty;
-                            this.store.appendStockLog({
-                                productId: p.id,
-                                productName: p.name,
-                                size: sz,
-                                delta: qty,
-                                reservedDelta: 0,
-                                beforePhysical: beforePhys,
-                                afterPhysical: p.sizes[sz],
-                                reason: 'Hoàn kho đơn hủy/trả',
-                                note: 'Cộng hoàn kho từ đơn ' + ord.orderCode + ' (' + statusMeta.label + ')',
-                                actor: actor
-                            });
+                            this.store.appendStockLog({ productId: p.id, productName: p.name, size: sz, delta: qty, reservedDelta: 0, beforePhysical: beforePhys, afterPhysical: p.sizes[sz], reason: 'Hoàn kho đơn hủy/trả', note: 'Cộng hoàn kho từ đơn ' + ord.orderCode + ' (' + statusMeta.label + ')', actor: actor });
                         } else if (prevPhase === 'released' && nextPhase === 'reserved') {
-                            // Mở lại đơn về Chờ xác nhận / Đóng gói: cộng lại Đang giữ chỗ
                             p.reservedSizes[sz] = Number(p.reservedSizes[sz] || 0) + qty;
-                            this.store.appendStockLog({
-                                productId: p.id,
-                                productName: p.name,
-                                size: sz,
-                                delta: 0,
-                                reservedDelta: qty,
-                                beforePhysical: beforePhys,
-                                afterPhysical: beforePhys,
-                                reason: 'Đơn hàng mới (giữ chỗ)',
-                                note: 'Mở lại đơn ' + ord.orderCode + ' giữ chỗ kho',
-                                actor: actor
-                            });
+                            this.store.appendStockLog({ productId: p.id, productName: p.name, size: sz, delta: 0, reservedDelta: qty, beforePhysical: beforePhys, afterPhysical: beforePhys, reason: 'Đơn hàng mới (giữ chỗ)', note: 'Mở lại đơn ' + ord.orderCode + ' giữ chỗ kho', actor: actor });
                         } else if (prevPhase === 'released' && nextPhase === 'deducted') {
-                            // Chuyển thẳng từ Đã hủy/Hoàn trả sang Giao vận chuyển/Thành công: trừ vật lý
                             p.sizes[sz] = Math.max(0, beforePhys - qty);
-                            this.store.appendStockLog({
-                                productId: p.id,
-                                productName: p.name,
-                                size: sz,
-                                delta: p.sizes[sz] - beforePhys,
-                                reservedDelta: 0,
-                                beforePhysical: beforePhys,
-                                afterPhysical: p.sizes[sz],
-                                reason: 'Xuất kho giao vận chuyển',
-                                note: 'Xuất kho lại cho đơn ' + ord.orderCode,
-                                actor: actor
-                            });
+                            this.store.appendStockLog({ productId: p.id, productName: p.name, size: sz, delta: p.sizes[sz] - beforePhys, reservedDelta: 0, beforePhysical: beforePhys, afterPhysical: p.sizes[sz], reason: 'Xuất kho giao vận chuyển', note: 'Xuất kho lại cho đơn ' + ord.orderCode, actor: actor });
                         } else if (prevPhase === 'deducted' && nextPhase === 'reserved') {
-                            // Lùi đơn từ Đang giao về Đóng gói: hoàn vật lý và đặt lại giữ chỗ
                             p.sizes[sz] = beforePhys + qty;
                             p.reservedSizes[sz] = Number(p.reservedSizes[sz] || 0) + qty;
-                            this.store.appendStockLog({
-                                productId: p.id,
-                                productName: p.name,
-                                size: sz,
-                                delta: qty,
-                                reservedDelta: qty,
-                                beforePhysical: beforePhys,
-                                afterPhysical: p.sizes[sz],
-                                reason: 'Kiểm kê lệch',
-                                note: 'Thu hồi xuất kho đơn ' + ord.orderCode + ' về bước đóng gói',
-                                actor: actor
-                            });
+                            this.store.appendStockLog({ productId: p.id, productName: p.name, size: sz, delta: qty, reservedDelta: qty, beforePhysical: beforePhys, afterPhysical: p.sizes[sz], reason: 'Kiểm kê lệch', note: 'Thu hồi xuất kho đơn ' + ord.orderCode + ' về bước đóng gói', actor: actor });
                         }
                     });
 
@@ -761,29 +854,22 @@
 
                 ord.status = nextStatus;
                 ord.stockPhase = nextPhase;
-                if (nextStatus === 'completed') {
-                    ord.paymentStatus = 'paid';
-                }
-
-                if (this.store.IS_PHP_MODE) {
-                    const res = await this.store.callApi('update_order_status', {
-                        jsonBody: { orderCode: orderCode, status: nextStatus }
-                    });
-                    if (res.orders) this.store.saveOrders(res.orders);
-                } else {
-                    this.store.saveOrders(orders);
-                }
-
+                if (nextStatus === 'completed') ord.paymentStatus = 'paid';
+                this.store.saveOrders(orders);
                 return ord;
             }
 
             /**
-             * 6. Cập nhật mã vận đơn, đơn vị vận chuyển, phương thức và trạng thái thanh toán
-             * [CLOUD HOOK - FIREBASE / SUPABASE]:
-             * - Firebase: await updateDoc(doc(db, 'orders', orderCode), patch);
-             * - Supabase: await supabase.from('orders').update(patch).eq('order_code', orderCode);
+             * 10. Cập nhật mã vận đơn, đơn vị vận chuyển, phương thức và trạng thái thanh toán
              */
             async updateOrderMeta(orderCode, patch) {
+                if (this.store.IS_PHP_MODE) {
+                    const res = await this.store.callApi('update_order_meta', {
+                        jsonBody: { orderCode: orderCode, patch: patch }
+                    });
+                    if (res.orders) this.store.saveOrders(res.orders);
+                    return res.orders;
+                }
                 const orders = this.store.getOrders();
                 const ord = orders.find(function (o) { return o.orderCode === orderCode; });
                 if (!ord) throw new Error('Không tìm thấy đơn hàng.');
@@ -793,10 +879,7 @@
             }
 
             /**
-             * 7. Cập nhật hình ảnh tiêu đề & 4 banner bộ sưu tập trang chủ
-             * [CLOUD HOOK - FIREBASE / SUPABASE]:
-             * - Firebase: await setDoc(doc(db, 'site_images', bannerKey), { url: imageUrl }, { merge: true });
-             * - Supabase: await supabase.from('site_images').upsert({ image_key: bannerKey, url: imageUrl });
+             * 11. Cập nhật hình ảnh tiêu đề & 4 banner bộ sưu tập trang chủ
              */
             async updateWebBanner(bannerKey, imageUrl) {
                 if (this.store.IS_PHP_MODE) {
@@ -806,7 +889,6 @@
                     this.store.saveSiteImages(res.siteImages);
                     return res.siteImages;
                 }
-
                 const siteImgs = this.store.getSiteImages();
                 if (siteImgs[bannerKey]) {
                     siteImgs[bannerKey].url = imageUrl;
@@ -816,10 +898,7 @@
             }
 
             /**
-             * 8. Cập nhật album nhiều ảnh của một mẫu giày
-             * [CLOUD HOOK - FIREBASE / SUPABASE]:
-             * - Firebase: await updateDoc(doc(db, 'products', String(productId)), { gallery, customImage: gallery[0] });
-             * - Supabase: await supabase.from('products').update({ gallery_json: gallery }).eq('id', productId);
+             * 12. Cập nhật album nhiều ảnh của một mẫu giày
              */
             async updateProductGallery(productId, gallery) {
                 if (this.store.IS_PHP_MODE) {
@@ -829,7 +908,6 @@
                     this.store.saveProducts(res.products);
                     return res.products;
                 }
-
                 const products = this.store.getProducts();
                 const p = products.find(function (item) { return item.id === productId; });
                 if (p) {
@@ -841,7 +919,7 @@
             }
 
             /**
-             * 9. Đánh dấu kiểm hàng đối chiếu mẫu giày
+             * 13. Đánh dấu kiểm hàng đối chiếu mẫu giày
              */
             async toggleProductChecked(productId, checked) {
                 if (this.store.IS_PHP_MODE) {
@@ -859,14 +937,16 @@
             }
 
             /**
-             * 10. Khôi phục toàn bộ kho gốc 21 sản phẩm / 333 đôi
+             * 14. Khôi phục toàn bộ kho khởi tạo ban đầu
              */
             async resetAllData() {
                 if (this.store.IS_PHP_MODE) {
                     const res = await this.store.callApi('reset_inventory', { jsonBody: {} });
-                    this.store.saveProducts(res.products);
-                    this.store.saveSiteImages(res.siteImages);
-                    this.store.saveOrders(res.orders);
+                    if (res.products) this.store.saveProducts(res.products);
+                    if (res.siteImages) this.store.saveSiteImages(res.siteImages);
+                    if (res.orders) this.store.saveOrders(res.orders);
+                    if (res.attributes) this.store.saveAttributes(res.attributes);
+                    if (res.stockLogs) this.store.saveStockLogs(res.stockLogs);
                     return res;
                 }
                 this.store.resetToOriginalInventory();
@@ -874,11 +954,10 @@
             }
         }
 
-        // Khởi tạo đối tượng DataService toàn cục cho toàn bộ giao diện SHD Admin
         window.SHDDataService = new DataService(window.SHDStore);
     </script>
 
     <!-- Ứng dụng giao diện quản trị SHD Admin -->
-    <script src="assets/js/shd-admin-app.js?v=20261214c"></script>
+    <script src="assets/js/shd-admin-app.js?v=20261214d"></script>
 </body>
 </html>

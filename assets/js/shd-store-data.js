@@ -13,6 +13,8 @@
     const STORAGE_KEY_CART = 'shd_ega_cart_v4';
     const STORAGE_KEY_ORDERS = 'shd_ega_orders_v4';
     const STORAGE_KEY_STOCK_LOGS = 'shd_ega_stock_logs_v4';
+    const STORAGE_KEY_ATTRIBUTES = 'shd_ega_attributes_v5';
+    const STORAGE_KEY_INIT_FLAG = 'shd_ega_initialized_v5';
 
     const ORDER_STATUS_META = {
         pending: { label: 'Chờ xác nhận', badge: 'badge-warning', phase: 'reserved' },
@@ -62,6 +64,12 @@
             : null,
         orders: (IS_PHP_MODE && window.SHD_INITIAL_BOOTSTRAP && Array.isArray(window.SHD_INITIAL_BOOTSTRAP.orders))
             ? window.SHD_INITIAL_BOOTSTRAP.orders
+            : null,
+        attributes: (IS_PHP_MODE && window.SHD_INITIAL_BOOTSTRAP && window.SHD_INITIAL_BOOTSTRAP.attributes)
+            ? window.SHD_INITIAL_BOOTSTRAP.attributes
+            : null,
+        stockLogs: (IS_PHP_MODE && window.SHD_INITIAL_BOOTSTRAP && Array.isArray(window.SHD_INITIAL_BOOTSTRAP.stockLogs))
+            ? window.SHD_INITIAL_BOOTSTRAP.stockLogs
             : null
     };
 
@@ -759,8 +767,112 @@
         }
     ];
 
-    function createEmptySizeMap() {
-        return { 36: 0, 37: 0, 38: 0, 39: 0, 40: 0, 41: 0, 42: 0, 43: 0, 44: 0 };
+    function getDefaultAttributes() {
+        return {
+            materials: JSON.parse(JSON.stringify(MATERIAL_CODES)),
+            soles: SOLE_CODES.map(function (s) {
+                const defaultImg = s.code === 'MN' ? STUDIO_PHOTOS.white_1
+                    : (s.code === 'DG' ? STUDIO_PHOTOS.gold_2
+                        : (s.code === 'CL' ? STUDIO_PHOTOS.mint_2 : STUDIO_PHOTOS.black_1));
+                return Object.assign({ imageUrl: defaultImg }, s);
+            }),
+            colors: Object.keys(COLOR_MAP).map(function (k) {
+                return { key: k, labelVi: COLOR_MAP[k].labelVi, hex: COLOR_MAP[k].hex };
+            }),
+            styles: ['Thể thao', 'Thời trang'],
+            sizes: [36, 37, 38, 39, 40, 41, 42, 43, 44]
+        };
+    }
+
+    function normalizeAttributes(raw) {
+        const def = getDefaultAttributes();
+        const a = Object.assign({}, def, raw || {});
+        a.materials = Array.isArray(a.materials) && a.materials.length > 0 ? a.materials : def.materials;
+        a.soles = Array.isArray(a.soles) && a.soles.length > 0 ? a.soles : def.soles;
+        a.colors = Array.isArray(a.colors) && a.colors.length > 0 ? a.colors : def.colors;
+        a.styles = Array.isArray(a.styles) && a.styles.length > 0 ? a.styles : def.styles;
+        const sizeList = Array.isArray(a.sizes) && a.sizes.length > 0 ? a.sizes : def.sizes;
+        a.sizes = Array.from(new Set(sizeList.map(Number).filter(function (n) { return Number.isFinite(n) && n > 0; })))
+            .sort(function (x, y) { return x - y; });
+        return a;
+    }
+
+    function getAttributes() {
+        if (IS_PHP_MODE && serverState.attributes) {
+            return normalizeAttributes(serverState.attributes);
+        }
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY_ATTRIBUTES);
+            if (raw) {
+                return normalizeAttributes(JSON.parse(raw));
+            }
+        } catch (e) {}
+        const def = getDefaultAttributes();
+        localStorage.setItem(STORAGE_KEY_ATTRIBUTES, JSON.stringify(def));
+        return def;
+    }
+
+    function saveAttributes(attrs) {
+        const normalized = normalizeAttributes(attrs);
+        if (IS_PHP_MODE) {
+            serverState.attributes = normalized;
+            return normalized;
+        }
+        localStorage.setItem(STORAGE_KEY_ATTRIBUTES, JSON.stringify(normalized));
+        return normalized;
+    }
+
+    function getSizes() {
+        return getAttributes().sizes;
+    }
+
+    function getColorMap() {
+        const map = {};
+        getAttributes().colors.forEach(function (c) {
+            map[c.key] = { hex: c.hex || '#2E3092', labelVi: c.labelVi || c.key };
+        });
+        return map;
+    }
+
+    function getDynamicCatalogNotes(productsList) {
+        const attrs = getAttributes();
+        const activeProds = (productsList || getProducts()).filter(function (p) { return !p.isArchived; });
+        const totalPairs = activeProds.reduce(function (sum, p) { return sum + getProductTotalStock(p); }, 0);
+        const minSz = attrs.sizes.length > 0 ? attrs.sizes[0] : 36;
+        const maxSz = attrs.sizes.length > 0 ? attrs.sizes[attrs.sizes.length - 1] : 44;
+        return [
+            { item: 'Danh mục & Phong cách', info: 'Giày / Sneaker / ' + attrs.styles.join(', ') },
+            { item: 'Công thức mã sản phẩm', info: 'Chất liệu + Mã đế + Màu thân + Đế chính + Đế phụ' },
+            { item: 'Đế phụ', info: 'Để trống nếu đế chỉ có một màu' },
+            { item: 'Dải Size đang áp dụng', info: minSz + '–' + maxSz + ' (' + attrs.sizes.length + ' cỡ linh hoạt)' },
+            { item: 'Danh sách mã chất liệu', info: attrs.materials.map(function (m) { return m.code; }).join(' / ') },
+            { item: 'Danh sách mã đế', info: attrs.soles.map(function (s) { return s.code; }).join(' / ') },
+            { item: 'Màu sắc đang cấu hình', info: attrs.colors.length + ' màu sắc (có thể thêm mới tự do)' },
+            { item: 'Quy mô kho hiện tại', info: activeProds.length + ' mẫu đang quản lý / ' + totalPairs + ' đôi vật lý' }
+        ];
+    }
+
+    function createEmptySizeMap(sizesList) {
+        const obj = {};
+        (sizesList || getSizes()).forEach(function (sz) { obj[sz] = 0; });
+        return obj;
+    }
+
+    function getAllSizeKeysForProduct(product) {
+        const set = new Set(getSizes());
+        if (product && product.sizes) {
+            Object.keys(product.sizes).forEach(function (k) {
+                const n = Number(k);
+                if (Number.isFinite(n) && n > 0) set.add(n);
+            });
+        }
+        if (product && product.reservedSizes) {
+            Object.keys(product.reservedSizes).forEach(function (k) {
+                const n = Number(k);
+                if (Number.isFinite(n) && n > 0) set.add(n);
+            });
+        }
+        return Array.from(set).sort(function (a, b) { return a - b; });
     }
 
     function normalizeProduct(product) {
@@ -769,22 +881,27 @@
         const originalPrice = Number(p.originalPrice || Math.round(price * 1.25 / 10000) * 10000);
         const defaultCost = Math.round((price * 0.58) / 10000) * 10000;
 
+        p.sku = p.sku && String(p.sku).trim() !== ''
+            ? String(p.sku).trim()
+            : ('SHD-' + String(p.id || 0).padStart(3, '0'));
         p.price = price;
         p.originalPrice = originalPrice;
         p.costPrice = (p.costPrice !== undefined && p.costPrice !== null && p.costPrice !== '')
             ? Number(p.costPrice)
             : defaultCost;
         p.displayStatus = p.displayStatus && DISPLAY_STATUS_META[p.displayStatus] ? p.displayStatus : 'active';
+        p.isArchived = Boolean(p.isArchived);
         if (p.marketingTag === undefined || p.marketingTag === null) {
             p.marketingTag = p.isFlashSale ? 'sale' : (p.isFeatured ? 'bestseller' : 'new');
         }
 
-        const normSizes = createEmptySizeMap();
-        const normReserved = createEmptySizeMap();
-        for (let sz = 36; sz <= 44; sz++) {
+        const allKeys = getAllSizeKeysForProduct(p);
+        const normSizes = {};
+        const normReserved = {};
+        allKeys.forEach(function (sz) {
             normSizes[sz] = Math.max(0, Number((p.sizes && p.sizes[sz]) || 0));
             normReserved[sz] = Math.max(0, Number((p.reservedSizes && p.reservedSizes[sz]) || 0));
-        }
+        });
         p.sizes = normSizes;
         p.reservedSizes = normReserved;
         return p;
@@ -812,38 +929,36 @@
 
     function getProductTotalStock(product) {
         let sum = 0;
-        for (let sz = 36; sz <= 44; sz++) {
-            sum += Number((product.sizes && product.sizes[sz]) || 0);
-        }
+        getAllSizeKeysForProduct(product).forEach(function (sz) {
+            sum += Math.max(0, Number((product.sizes && product.sizes[sz]) || 0));
+        });
         return sum;
     }
 
     function getProductReservedTotal(product) {
         let sum = 0;
-        for (let sz = 36; sz <= 44; sz++) {
-            sum += Number((product.reservedSizes && product.reservedSizes[sz]) || 0);
-        }
+        getAllSizeKeysForProduct(product).forEach(function (sz) {
+            sum += Math.max(0, Number((product.reservedSizes && product.reservedSizes[sz]) || 0));
+        });
         return sum;
     }
 
     function getProductAvailableTotal(product) {
         let sum = 0;
-        for (let sz = 36; sz <= 44; sz++) {
+        getAllSizeKeysForProduct(product).forEach(function (sz) {
             sum += getSizeStockBreakdown(product, sz).available;
-        }
+        });
         return sum;
     }
 
     function getAvailableSizesForClient(product) {
-        const list = [];
-        for (let sz = 36; sz <= 44; sz++) {
+        return getSizes().map(function (sz) {
             const info = getSizeStockBreakdown(product, sz);
-            list.push({
+            return {
                 size: sz,
                 available: info.available > 0
-            });
-        }
-        return list;
+            };
+        });
     }
 
     /**
@@ -919,6 +1034,10 @@
         if (customMap[soleCode]) {
             return customMap[soleCode];
         }
+        const foundSole = getAttributes().soles.find(function (s) { return s.code === soleCode; });
+        if (foundSole && foundSole.imageUrl) {
+            return foundSole.imageUrl;
+        }
         if (soleCode === 'MN') return STUDIO_PHOTOS.white_1;
         if (soleCode === 'DG') return STUDIO_PHOTOS.gold_2;
         if (soleCode === 'CL') return STUDIO_PHOTOS.mint_2;
@@ -941,15 +1060,19 @@
         }
         try {
             const raw = localStorage.getItem(STORAGE_KEY_PRODUCTS);
+            const isInit = localStorage.getItem(STORAGE_KEY_INIT_FLAG) === '1';
             if (raw) {
                 const parsed = JSON.parse(raw);
-                if (Array.isArray(parsed) && parsed.length >= 21) {
+                // Không còn ép >= 21 mẫu: hỗ trợ thêm hoặc xóa/lưu trữ tự do số lượng bất kỳ
+                if (Array.isArray(parsed) && (isInit || parsed.length > 0)) {
+                    if (!isInit) localStorage.setItem(STORAGE_KEY_INIT_FLAG, '1');
                     return parsed.map(normalizeProduct);
                 }
             }
         } catch (e) {}
         const seeded = buildSeedProducts();
         localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(seeded));
+        localStorage.setItem(STORAGE_KEY_INIT_FLAG, '1');
         return seeded;
     }
 
@@ -960,6 +1083,7 @@
             return;
         }
         localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(normalized));
+        localStorage.setItem(STORAGE_KEY_INIT_FLAG, '1');
     }
 
     function getInitialStockLogs() {
@@ -996,6 +1120,9 @@
     }
 
     function getStockLogs() {
+        if (IS_PHP_MODE && Array.isArray(serverState.stockLogs)) {
+            return serverState.stockLogs;
+        }
         try {
             const raw = localStorage.getItem(STORAGE_KEY_STOCK_LOGS);
             if (raw) {
@@ -1009,6 +1136,10 @@
     }
 
     function saveStockLogs(logs) {
+        if (IS_PHP_MODE) {
+            serverState.stockLogs = logs;
+            return;
+        }
         localStorage.setItem(STORAGE_KEY_STOCK_LOGS, JSON.stringify(logs));
     }
 
@@ -1035,8 +1166,10 @@
     }
 
     function resetToOriginalInventory() {
+        localStorage.setItem(STORAGE_KEY_ATTRIBUTES, JSON.stringify(getDefaultAttributes()));
         const seeded = buildSeedProducts();
         localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(seeded));
+        localStorage.setItem(STORAGE_KEY_INIT_FLAG, '1');
         localStorage.removeItem(STORAGE_KEY_SOLE_IMGS);
         localStorage.removeItem(STORAGE_KEY_SITE_IMGS);
         localStorage.removeItem(STORAGE_KEY_ORDERS);
@@ -1045,14 +1178,16 @@
     }
 
     function toClientViewProduct(product) {
-        const bodyInfo = COLOR_MAP[product.bodyColor] || { hex: '#2E3092', labelVi: product.bodyColor };
-        const mainSoleInfo = COLOR_MAP[product.mainSole] || { hex: '#FFFFFF', labelVi: product.mainSole };
+        const dynamicColors = getColorMap();
+        const attrs = getAttributes();
+        const bodyInfo = dynamicColors[product.bodyColor] || { hex: '#2E3092', labelVi: product.bodyColor };
+        const mainSoleInfo = dynamicColors[product.mainSole] || { hex: '#FFFFFF', labelVi: product.mainSole };
         const subSoleInfo = product.subSole
-            ? (COLOR_MAP[product.subSole] || { hex: '#ED1B23', labelVi: product.subSole })
+            ? (dynamicColors[product.subSole] || { hex: '#ED1B23', labelVi: product.subSole })
             : null;
 
-        const matObj = MATERIAL_CODES.find(function (m) { return m.code === product.material; });
-        const soleObj = SOLE_CODES.find(function (s) { return s.code === product.sole; });
+        const matObj = attrs.materials.find(function (m) { return m.code === product.material; });
+        const soleObj = attrs.soles.find(function (s) { return s.code === product.sole; });
 
         const swatches = [bodyInfo.hex, mainSoleInfo.hex];
         if (subSoleInfo) swatches.push(subSoleInfo.hex);
@@ -1061,9 +1196,11 @@
 
         return {
             id: product.id,
+            sku: product.sku || '',
             title: product.clientName || ('Giày Sneaker SHD ' + bodyInfo.labelVi),
             style: product.style,
-            displayStatus: product.displayStatus || 'active',
+            isArchived: Boolean(product.isArchived),
+            displayStatus: product.isArchived ? 'discontinued' : (product.displayStatus || 'active'),
             marketingTag: product.marketingTag || '',
             bodyColorKey: product.bodyColor,
             colorSummary: 'Phối màu: ' + bodyInfo.labelVi + ' · Đế ' + mainSoleInfo.labelVi + (subSoleInfo ? (' / ' + subSoleInfo.labelVi) : ''),
@@ -1171,7 +1308,8 @@
             ORDERS: STORAGE_KEY_ORDERS,
             SITE_IMGS: STORAGE_KEY_SITE_IMGS,
             SOLE_IMGS: STORAGE_KEY_SOLE_IMGS,
-            STOCK_LOGS: STORAGE_KEY_STOCK_LOGS
+            STOCK_LOGS: STORAGE_KEY_STOCK_LOGS,
+            ATTRIBUTES: STORAGE_KEY_ATTRIBUTES
         },
         ORDER_STATUS_META: ORDER_STATUS_META,
         DISPLAY_STATUS_META: DISPLAY_STATUS_META,
@@ -1184,6 +1322,12 @@
         INSPECTION_RULES: INSPECTION_RULES,
         EGA_COUPONS: EGA_COUPONS,
         COLOR_MAP: COLOR_MAP,
+        getAttributes: getAttributes,
+        saveAttributes: saveAttributes,
+        getSizes: getSizes,
+        getColorMap: getColorMap,
+        getDynamicCatalogNotes: getDynamicCatalogNotes,
+        getAllSizeKeysForProduct: getAllSizeKeysForProduct,
         normalizeProduct: normalizeProduct,
         normalizeOrder: normalizeOrder,
         getSizeStockBreakdown: getSizeStockBreakdown,

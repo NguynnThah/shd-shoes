@@ -509,6 +509,86 @@ body.admin-body {
     max-width: 920px !important;
 }
 
+/* Lưới quản lý thuộc tính động (không cố định) */
+.attr-config-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 20px;
+}
+
+.attr-chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.attr-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 10px;
+    background: #F8FAFC;
+    border: 1px solid var(--eb-border);
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--eb-text);
+}
+
+.attr-chip button {
+    border: none;
+    background: #FEE2E2;
+    color: var(--eb-accent);
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    font-size: 0.72rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+.attr-chip button:hover {
+    background: var(--eb-accent);
+    color: #FFFFFF;
+}
+
+.admin-pagination-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--eb-border);
+    font-size: 0.85rem;
+    color: var(--eb-muted);
+}
+
+.admin-pagination-btns {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.sku-code-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--eb-muted);
+    background: #F1F5F9;
+    border: 1px solid var(--eb-border);
+    padding: 1px 6px;
+    border-radius: 5px;
+    margin-bottom: 3px;
+}
+
 @media (max-width: 1180px) {
     .kpi-grid {
         grid-template-columns: repeat(2, 1fr);

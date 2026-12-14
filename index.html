@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SHD Sneaker - Giày Thể Thao &amp; Thời Trang Chính Hãng</title>
-    <link rel="stylesheet" href="assets/css/main.css?v=20261214b">
-    <link rel="stylesheet" href="assets/css/responsive.css?v=20261214b">
+    <link rel="stylesheet" href="assets/css/main.css?v=20261214d">
+    <link rel="stylesheet" href="assets/css/responsive.css?v=20261214d">
 </head>
 <body>
     <!-- 1. Thanh Promo Topbar chuẩn EGA Sneaker -->
@@ -44,7 +44,7 @@
                             Sản phẩm
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
                         </a>
-                        <div class="ega-nav-dropdown">
+                        <div class="ega-nav-dropdown" id="clientProductsDropdown">
                             <a href="#catalogSection" data-style-filter="all">Tất cả sản phẩm</a>
                             <a href="#catalogSection" data-style-filter="Thể thao">Sneaker Thể thao</a>
                             <a href="#catalogSection" data-style-filter="Thời trang">Sneaker Thời trang</a>
@@ -104,7 +104,7 @@
                         <span>Phối màu độc quyền</span>
                     </div>
                     <div class="ega-stat-item">
-                        <strong>Size 36–44</strong>
+                        <strong id="heroSizeRange">Size 36–44</strong>
                         <span>Chuẩn phom chân Việt</span>
                     </div>
                     <div class="ega-stat-item">
@@ -307,6 +307,26 @@
                         <div class="color-filter-list" id="filterColorChips"></div>
                     </div>
 
+                    <div class="filter-group">
+                        <h3>Nhãn sản phẩm</h3>
+                        <select id="clientTagFilter" class="form-control" onchange="SHDClientApp.setTagFilter(this.value)">
+                            <option value="">Tất cả nhãn</option>
+                            <option value="new">Mới về (New)</option>
+                            <option value="bestseller">Bán chạy (Hot)</option>
+                            <option value="sale">Đang ưu đãi (Sale)</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <h3>Khoảng giá</h3>
+                        <select id="clientPriceFilter" class="form-control" onchange="SHDClientApp.setPriceFilter(this.value)">
+                            <option value="">Tất cả mức giá</option>
+                            <option value="under650">Dưới 650.000₫</option>
+                            <option value="650to750">650.000₫ – 750.000₫</option>
+                            <option value="over750">Trên 750.000₫</option>
+                        </select>
+                    </div>
+
                     <button type="button" class="btn btn-outline btn-block btn-sm" onclick="SHDClientApp.resetFilters()">
                         Đặt lại toàn bộ bộ lọc
                     </button>
@@ -315,6 +335,7 @@
                 <!-- Lưới sản phẩm -->
                 <div>
                     <div class="product-grid" id="clientProductGrid" style="grid-template-columns: repeat(3, 1fr);"></div>
+                    <div id="clientLoadMoreWrap" style="text-align:center; margin-top:26px;"></div>
                 </div>
             </div>
         </div>
@@ -483,7 +504,7 @@
         </div>
     </footer>
 
-    <script src="assets/js/shd-store-data.js?v=20261214b"></script>
-    <script src="assets/js/storefront-app.js?v=20261214b"></script>
+    <script src="assets/js/shd-store-data.js?v=20261214d"></script>
+    <script src="assets/js/storefront-app.js?v=20261214d"></script>
 </body>
 </html>

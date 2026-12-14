@@ -54,7 +54,9 @@ $adminUser = currentUser();
 $bootstrapJson = json_encode([
     'products' => shdFetchProductsFromDb($pdo, false),
     'siteImages' => shdFetchSiteImagesFromDb($pdo),
-    'orders' => shdFetchOrdersFromDb($pdo)
+    'orders' => shdFetchOrdersFromDb($pdo),
+    'attributes' => shdFetchAttributesFromDb($pdo),
+    'stockLogs' => shdFetchStockLogsFromDb($pdo)
 ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP);
 ?>
 <!DOCTYPE html>
@@ -64,9 +66,9 @@ $bootstrapJson = json_encode([
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>SHD Admin - Hệ thống quản trị bán hàng &amp; tồn kho giày SHD</title>
-    <link rel="stylesheet" href="assets/css/main.css?v=20261214b">
-    <link rel="stylesheet" href="assets/css/admin.css?v=20261214b">
-    <link rel="stylesheet" href="assets/css/responsive.css?v=20261214b">
+    <link rel="stylesheet" href="assets/css/main.css?v=20261214d">
+    <link rel="stylesheet" href="assets/css/admin.css?v=20261214d">
+    <link rel="stylesheet" href="assets/css/responsive.css?v=20261214d">
 </head>
 <body class="admin-body">
     <div class="admin-wrapper">
@@ -82,6 +84,11 @@ $bootstrapJson = json_encode([
                 <li>
                     <a href="javascript:void(0)" class="active" data-admin-tab="tabInventory">
                         <span>Danh mục giày | Tồn kho</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="javascript:void(0)" data-admin-tab="tabAttributes">
+                        <span>Cấu hình thuộc tính</span>
                     </a>
                 </li>
                 <li>
@@ -150,12 +157,19 @@ $bootstrapJson = json_encode([
                     <div class="admin-page-header">
                         <div>
                             <h1>Danh mục giày | Tồn kho theo size</h1>
-                            <p style="color:var(--eb-muted);" id="inventorySubTitle">Sneaker · 21 mẫu · 333 đôi</p>
+                            <p style="color:var(--eb-muted);" id="inventorySubTitle">Tự động cập nhật theo số mẫu và dải size thực tế</p>
                         </div>
-                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                            <button type="button" class="btn btn-outline btn-sm" onclick="SHDAdminApp.switchTab('tabStockHistory')">
-                                Xem lịch sử xuất nhập kho
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-outline btn-sm" onclick="SHDAdminApp.exportInventoryCsv()">
+                                Xuất Excel
                             </button>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="SHDAdminApp.downloadImportTemplateCsv()">
+                                File mẫu nhập
+                            </button>
+                            <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+                                Nhập Excel / CSV
+                                <input type="file" accept=".csv,.tsv,.txt" style="display:none;" onchange="SHDAdminApp.handleBulkImportFile(this)">
+                            </label>
                             <button type="button" class="btn btn-accent btn-sm" onclick="SHDAdminApp.openAddProductModal()">
                                 + Thêm mẫu giày mới
                             </button>
@@ -200,11 +214,24 @@ $bootstrapJson = json_encode([
                                 <option value="bestseller">Bán chạy</option>
                                 <option value="sale">Sale</option>
                             </select>
+                            <select id="admFilterArchiveView" class="form-control">
+                                <option value="active">Mẫu đang quản lý</option>
+                                <option value="archived">Kho lưu trữ</option>
+                                <option value="all">Tất cả kể cả lưu trữ</option>
+                            </select>
+                            <select id="admFilterSort" class="form-control">
+                                <option value="default">Sắp xếp: Mặc định</option>
+                                <option value="newest">Mới thêm gần đây</option>
+                                <option value="stock_asc">Tồn khả dụng ít nhất</option>
+                                <option value="stock_desc">Tồn khả dụng nhiều nhất</option>
+                                <option value="price_asc">Giá bán thấp đến cao</option>
+                                <option value="price_desc">Giá bán cao đến thấp</option>
+                            </select>
                         </div>
                     </div>
 
                     <div class="stock-legend-bar">
-                        <span><strong>Cách đọc từng ô Size (36–44):</strong> Số lớn màu đậm = <strong>Khả dụng bán</strong> (= Vật lý − Giữ chỗ)</span>
+                        <span><strong>Cách đọc từng ô Size:</strong> Số lớn màu đậm = <strong>Khả dụng bán</strong> (= Vật lý − Giữ chỗ)</span>
                         <span><strong>VL</strong> = Tồn vật lý trong kho</span>
                         <span><strong style="color:#B45309;">G</strong> = Đang giữ chỗ cho đơn chưa giao</span>
                         <span><span class="legend-dot" style="background:#FEF3C7; border:1px solid #F59E0B;"></span>Sắp hết (≤ 3 đôi)</span>
@@ -215,7 +242,22 @@ $bootstrapJson = json_encode([
                         <div class="table-responsive">
                             <table class="shd-table" id="tableInventoryMatrix"></table>
                         </div>
+                        <div class="admin-pagination-bar" id="adminInventoryPagination"></div>
                     </div>
+                </section>
+
+                <!-- TAB CẤU HÌNH THUỘC TÍNH ĐỘNG -->
+                <section id="tabAttributes" class="admin-tab-panel" style="display:none;">
+                    <div class="admin-page-header">
+                        <div>
+                            <h1>Cấu hình thuộc tính động</h1>
+                            <p style="color:var(--eb-muted);">Tự do thêm hoặc bớt cỡ giày (Size), phong cách, bảng màu, mã chất liệu và mã khuôn đế lưu trực tiếp vào MySQL</p>
+                        </div>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="SHDAdminApp.switchTab('tabInventory')">
+                            &larr; Quay lại bảng tồn kho
+                        </button>
+                    </div>
+                    <div id="attributesConfigContainer"></div>
                 </section>
 
                 <!-- TAB 2: LỊCH SỬ XUẤT NHẬP KHO -->
@@ -371,7 +413,7 @@ $bootstrapJson = json_encode([
         window.SHD_API_URL = 'api.php';
         window.SHD_INITIAL_BOOTSTRAP = <?= $bootstrapJson ?>;
     </script>
-    <script src="assets/js/shd-store-data.js?v=20261214b"></script>
+    <script src="assets/js/shd-store-data.js?v=20261214d"></script>
 
     <!-- Lớp DataService đồng bộ với admin.html (chế độ PHP tự động gọi api.php) -->
     <script>
@@ -384,68 +426,93 @@ $bootstrapJson = json_encode([
                     products: this.store.getProducts(),
                     orders: this.store.getOrders(),
                     siteImages: this.store.getSiteImages(),
-                    stockLogs: this.store.getStockLogs()
+                    stockLogs: this.store.getStockLogs(),
+                    attributes: this.store.getAttributes()
                 };
+            }
+            async saveAttributes(attributes) {
+                const res = await this.store.callApi('save_attributes', { jsonBody: { attributes: attributes } });
+                if (res.attributes) this.store.saveAttributes(res.attributes);
+                if (res.products) this.store.saveProducts(res.products);
+                return res.attributes;
             }
             async saveProduct(payload, isNew) {
                 const action = isNew ? 'add_product' : 'update_product';
                 const res = await this.store.callApi(action, { jsonBody: payload });
-                this.store.saveProducts(res.products);
+                if (res.products) this.store.saveProducts(res.products);
+                if (res.stockLogs) this.store.saveStockLogs(res.stockLogs);
                 return res.products;
             }
-            async updateStock(params) {
-                const productId = Number(params.productId);
-                const size = Number(params.size);
-                const delta = Number(params.delta || 0);
+            async cloneProduct(productId, actor) {
                 const products = this.store.getProducts();
-                const p = products.find(function (item) { return item.id === productId; });
-                if (!p) throw new Error('Không tìm thấy sản phẩm.');
-                const beforePhysical = Number((p.sizes && p.sizes[size]) || 0);
-                const reserved = Number((p.reservedSizes && p.reservedSizes[size]) || 0);
-                const afterPhysical = beforePhysical + delta;
-                if (afterPhysical < reserved) {
-                    throw new Error('Không thể giảm tồn vật lý thấp hơn số lượng đang giữ chỗ.');
-                }
-                p.sizes[size] = Math.max(0, afterPhysical);
-                const res = await this.store.callApi('update_product', {
-                    jsonBody: { id: productId, sizes: p.sizes }
+                const src = products.find(function (x) { return x.id === Number(productId); });
+                if (!src) throw new Error('Không tìm thấy sản phẩm.');
+                const zeroSizes = {};
+                this.store.getSizes().forEach(function (sz) { zeroSizes[sz] = 0; });
+                return this.saveProduct({
+                    name: src.name + ' (Bản sao)',
+                    clientName: (src.clientName || src.name) + ' - Phiên bản mới',
+                    style: src.style,
+                    material: src.material,
+                    sole: src.sole,
+                    bodyColor: src.bodyColor,
+                    mainSole: src.mainSole,
+                    subSole: src.subSole,
+                    price: src.price,
+                    originalPrice: src.originalPrice,
+                    costPrice: src.costPrice,
+                    displayStatus: 'hidden',
+                    marketingTag: 'new',
+                    sizes: zeroSizes,
+                    gallery: this.store.getProductGallery(src),
+                    note: src.note || '',
+                    actor: actor || 'Quản trị viên'
+                }, true);
+            }
+            async setProductArchived(productId, isArchived) {
+                const res = await this.store.callApi('archive_product', {
+                    jsonBody: { id: productId, isArchived: Boolean(isArchived) }
                 });
-                this.store.saveProducts(res.products);
-                this.store.appendStockLog({
-                    productId: p.id,
-                    productName: p.name,
-                    size: size,
-                    delta: p.sizes[size] - beforePhysical,
-                    beforePhysical: beforePhysical,
-                    afterPhysical: p.sizes[size],
-                    reason: params.reason || 'Kiểm kê lệch',
-                    note: params.note || '',
-                    actor: params.actor || 'Quản trị viên'
+                if (res.products) this.store.saveProducts(res.products);
+                return res.products;
+            }
+            async bulkImportProducts(rows, actor) {
+                const res = await this.store.callApi('bulk_import_products', {
+                    jsonBody: { rows: rows, actor: actor }
                 });
-                return p;
+                if (res.products) this.store.saveProducts(res.products);
+                if (res.stockLogs) this.store.saveStockLogs(res.stockLogs);
+                return { addedCount: rows.length, updatedCount: 0 };
+            }
+            async updateStock(params) {
+                const res = await this.store.callApi('adjust_stock', { jsonBody: params });
+                if (res.products) this.store.saveProducts(res.products);
+                if (res.stockLogs) this.store.saveStockLogs(res.stockLogs);
+                return res;
             }
             async createOrder(orderPayload) {
                 const res = await this.store.callApi('place_order', { jsonBody: orderPayload });
                 const fresh = await this.store.callApi('bootstrap_admin');
                 if (fresh.products) this.store.saveProducts(fresh.products);
                 if (fresh.orders) this.store.saveOrders(fresh.orders);
+                if (fresh.stockLogs) this.store.saveStockLogs(fresh.stockLogs);
                 return res.order;
             }
-            async updateOrderStatus(orderCode, nextStatus) {
+            async updateOrderStatus(orderCode, nextStatus, meta) {
                 const res = await this.store.callApi('update_order_status', {
-                    jsonBody: { orderCode: orderCode, status: nextStatus }
+                    jsonBody: { orderCode: orderCode, status: nextStatus, actor: (meta && meta.actor) || 'Quản trị viên' }
                 });
+                if (res.products) this.store.saveProducts(res.products);
                 if (res.orders) this.store.saveOrders(res.orders);
+                if (res.stockLogs) this.store.saveStockLogs(res.stockLogs);
                 return res.orders;
             }
             async updateOrderMeta(orderCode, patch) {
-                const orders = this.store.getOrders();
-                const ord = orders.find(function (o) { return o.orderCode === orderCode; });
-                if (ord) {
-                    Object.assign(ord, patch);
-                    this.store.saveOrders(orders);
-                }
-                return ord;
+                const res = await this.store.callApi('update_order_meta', {
+                    jsonBody: { orderCode: orderCode, patch: patch }
+                });
+                if (res.orders) this.store.saveOrders(res.orders);
+                return res.orders;
             }
             async updateWebBanner(bannerKey, imageUrl) {
                 const res = await this.store.callApi('save_site_image', {
@@ -475,15 +542,17 @@ $bootstrapJson = json_encode([
             }
             async resetAllData() {
                 const res = await this.store.callApi('reset_inventory', { jsonBody: {} });
-                this.store.saveProducts(res.products);
-                this.store.saveSiteImages(res.siteImages);
-                this.store.saveOrders(res.orders);
+                if (res.products) this.store.saveProducts(res.products);
+                if (res.siteImages) this.store.saveSiteImages(res.siteImages);
+                if (res.orders) this.store.saveOrders(res.orders);
+                if (res.attributes) this.store.saveAttributes(res.attributes);
+                if (res.stockLogs) this.store.saveStockLogs(res.stockLogs);
                 return res;
             }
         }
         window.SHDDataService = new DataService(window.SHDStore);
     </script>
 
-    <script src="assets/js/shd-admin-app.js?v=20261214c"></script>
+    <script src="assets/js/shd-admin-app.js?v=20261214d"></script>
 </body>
 </html>

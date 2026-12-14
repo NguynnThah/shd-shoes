@@ -13,8 +13,11 @@
         style: '',
         size: 0,
         color: '',
+        tag: '',
+        priceRange: '',
         keyword: '',
         sort: 'featured',
+        visibleLimit: 12,
         selectedProductId: null,
         selectedSize: null,
         selectedGallery: [],
@@ -203,27 +206,79 @@
         }).join('');
     }
 
+    function renderDynamicStyleFilters() {
+        const attrs = window.SHDStore.getAttributes();
+        const styles = attrs.styles || ['Thể thao', 'Thời trang'];
+
+        // 1. Cập nhật menu thả xuống "Sản phẩm" trên Header
+        const navDropdown = document.getElementById('clientProductsDropdown');
+        if (navDropdown) {
+            navDropdown.innerHTML = `<a href="#catalogSection" data-style-filter="all" onclick="SHDClientApp.setStyleFilter('all')">Tất cả sản phẩm</a>` +
+                styles.map(function (st) {
+                    return `<a href="#catalogSection" data-style-filter="${escapeHtml(st)}" onclick="SHDClientApp.setStyleFilter('${escapeHtml(st)}')">Sneaker ${escapeHtml(st)}</a>`;
+                }).join('');
+        }
+
+        // 2. Cập nhật bộ lọc Phong cách ở cột trái
+        const group = document.getElementById('filterStyleGroup');
+        if (group) {
+            group.innerHTML = `
+                <label style="cursor:pointer; display:flex; align-items:center; gap:8px;">
+                    <input type="radio" name="styleFilter" value="" ${state.style === '' ? 'checked' : ''} onchange="SHDClientApp.setStyleFilter('')"> Tất cả phong cách
+                </label>
+            ` + styles.map(function (st) {
+                return `
+                    <label style="cursor:pointer; display:flex; align-items:center; gap:8px;">
+                        <input type="radio" name="styleFilter" value="${escapeHtml(st)}" ${state.style === st ? 'checked' : ''} onchange="SHDClientApp.setStyleFilter('${escapeHtml(st)}')"> Sneaker ${escapeHtml(st)}
+                    </label>
+                `;
+            }).join('');
+        }
+    }
+
     function renderSizeFilterPills() {
         const container = document.getElementById('filterSizeGrid');
-        if (!container) return;
-        let html = '';
-        for (let sz = 36; sz <= 44; sz++) {
-            const activeClass = state.size === sz ? 'active' : '';
-            html += `<button type="button" class="size-pill ${activeClass}" onclick="SHDClientApp.toggleSizeFilter(${sz})">Size ${sz}</button>`;
+        const sizes = window.SHDStore.getSizes();
+        const heroSizeEl = document.getElementById('heroSizeRange');
+        if (heroSizeEl && sizes.length > 0) {
+            heroSizeEl.textContent = 'Size ' + sizes[0] + '–' + sizes[sizes.length - 1];
         }
-        container.innerHTML = html;
+        if (!container) return;
+        container.innerHTML = sizes.map(function (sz) {
+            const activeClass = state.size === sz ? 'active' : '';
+            return `<button type="button" class="size-pill ${activeClass}" onclick="SHDClientApp.toggleSizeFilter(${sz})">Size ${sz}</button>`;
+        }).join('');
     }
 
     function renderColorFilterChips() {
         const container = document.getElementById('filterColorChips');
         if (!container) return;
-        container.innerHTML = COLOR_FILTERS.map(function (c) {
+
+        // Tự động thu thập các màu hiện có từ những sản phẩm đang bán + bảng màu động từ Admin
+        const colorMap = window.SHDStore.getColorMap();
+        const activeProducts = window.SHDStore.getProducts()
+            .map(window.SHDStore.toClientViewProduct)
+            .filter(function (p) { return p.displayStatus === 'active'; });
+
+        const presentKeys = [];
+        activeProducts.forEach(function (p) {
+            if (p.bodyColorKey && presentKeys.indexOf(p.bodyColorKey) === -1) {
+                presentKeys.push(p.bodyColorKey);
+            }
+        });
+
+        const dynamicColors = [{ key: '', label: 'Tất cả', hex: '' }].concat(presentKeys.map(function (k) {
+            const info = colorMap[k] || { labelVi: k, hex: '#2E3092' };
+            return { key: k, label: info.labelVi || k, hex: info.hex || '#2E3092' };
+        }));
+
+        container.innerHTML = dynamicColors.map(function (c) {
             const isActive = state.color === c.key ? 'active' : '';
             const dot = c.hex
-                ? `<span style="width:12px; height:12px; border-radius:50%; background:${c.hex}; border:1px solid #94A3B8; display:inline-block;"></span>`
+                ? `<span style="width:12px; height:12px; border-radius:50%; background:${escapeHtml(c.hex)}; border:1px solid #94A3B8; display:inline-block;"></span>`
                 : '';
             return `
-                <button type="button" class="color-chip-btn ${isActive}" onclick="SHDClientApp.setColorFilter('${c.key}')">
+                <button type="button" class="color-chip-btn ${isActive}" onclick="SHDClientApp.setColorFilter('${escapeHtml(c.key)}')">
                     ${dot}
                     <span>${escapeHtml(c.label)}</span>
                 </button>
@@ -240,6 +295,10 @@
         const filtered = clientProducts.filter(function (p) {
             if (state.style && p.style !== state.style) return false;
             if (state.color && p.bodyColorKey !== state.color) return false;
+            if (state.tag && p.marketingTag !== state.tag) return false;
+            if (state.priceRange === 'under650' && p.price >= 650000) return false;
+            if (state.priceRange === '650to750' && (p.price < 650000 || p.price > 750000)) return false;
+            if (state.priceRange === 'over750' && p.price <= 750000) return false;
             if (state.size > 0) {
                 const sizeObj = p.sizes.find(function (s) { return s.size === state.size; });
                 if (!sizeObj || !sizeObj.available) return false;
@@ -295,9 +354,29 @@
             return;
         }
 
-        grid.innerHTML = list.map(function (p) {
+        const displayed = list.slice(0, state.visibleLimit);
+        grid.innerHTML = displayed.map(function (p) {
             return buildEgaProductCardHtml(p, false);
         }).join('');
+
+        const loadMoreWrap = document.getElementById('clientLoadMoreWrap');
+        if (loadMoreWrap) {
+            const remaining = list.length - displayed.length;
+            if (remaining > 0) {
+                loadMoreWrap.innerHTML = `
+                    <button type="button" class="btn btn-outline" onclick="SHDClientApp.loadMoreProducts()">
+                        Xem thêm ${remaining} mẫu giày nữa
+                    </button>
+                `;
+            } else {
+                loadMoreWrap.innerHTML = '';
+            }
+        }
+    }
+
+    function loadMoreProducts() {
+        state.visibleLimit += 12;
+        renderProductGrid();
     }
 
     function openProductModal(productId) {
@@ -883,15 +962,27 @@
 
     function setStyleFilter(styleVal) {
         state.style = styleVal === 'all' ? '' : styleVal;
-        document.querySelectorAll('input[name="styleFilter"]').forEach(function (r) {
-            r.checked = (r.value === state.style);
-        });
+        state.visibleLimit = 12;
+        renderDynamicStyleFilters();
         renderProductGrid();
     }
 
     function setColorFilter(colorKey) {
         state.color = (state.color === colorKey) ? '' : colorKey;
+        state.visibleLimit = 12;
         renderColorFilterChips();
+        renderProductGrid();
+    }
+
+    function setTagFilter(tagVal) {
+        state.tag = tagVal || '';
+        state.visibleLimit = 12;
+        renderProductGrid();
+    }
+
+    function setPriceFilter(rangeVal) {
+        state.priceRange = rangeVal || '';
+        state.visibleLimit = 12;
         renderProductGrid();
     }
 
@@ -899,17 +990,22 @@
         state.style = '';
         state.size = 0;
         state.color = '';
+        state.tag = '';
+        state.priceRange = '';
         state.keyword = '';
         state.sort = 'featured';
+        state.visibleLimit = 12;
 
         const searchIn = document.getElementById('clientSearchInput');
         if (searchIn) searchIn.value = '';
         const sortSel = document.getElementById('clientSortSelect');
         if (sortSel) sortSel.value = 'featured';
-        document.querySelectorAll('input[name="styleFilter"]').forEach(function (r) {
-            r.checked = (r.value === '');
-        });
+        const tagSel = document.getElementById('clientTagFilter');
+        if (tagSel) tagSel.value = '';
+        const priceSel = document.getElementById('clientPriceFilter');
+        if (priceSel) priceSel.value = '';
 
+        renderDynamicStyleFilters();
         renderSizeFilterPills();
         renderColorFilterChips();
         renderProductGrid();
@@ -937,6 +1033,7 @@
     document.addEventListener('DOMContentLoaded', function () {
         applySiteBannerImages();
         renderCouponTickets();
+        renderDynamicStyleFilters();
         renderFlashSaleSection();
         renderSizeFilterPills();
         renderColorFilterChips();
@@ -989,10 +1086,13 @@
             });
         });
 
-        // Đồng bộ thời gian thực khi Admin cập nhật Banner, Giá, Trạng thái hoặc Tồn kho ở tab khác
+        // Đồng bộ thời gian thực khi Admin cập nhật Banner, Thuộc tính động, Giá, Trạng thái hoặc Tồn kho ở tab khác
         window.addEventListener('storage', function (e) {
             if (!e.key || e.key.indexOf('shd_ega_') === 0) {
                 applySiteBannerImages();
+                renderDynamicStyleFilters();
+                renderSizeFilterPills();
+                renderColorFilterChips();
                 renderFlashSaleSection();
                 renderProductGrid();
                 updateCartBadge();
@@ -1019,6 +1119,9 @@
         toggleSizeFilter: toggleSizeFilter,
         setStyleFilter: setStyleFilter,
         setColorFilter: setColorFilter,
+        setTagFilter: setTagFilter,
+        setPriceFilter: setPriceFilter,
+        loadMoreProducts: loadMoreProducts,
         resetFilters: resetFilters,
         closeAllModals: closeAllModals
     };

@@ -74,7 +74,7 @@ class Database
         }
 
         try {
-            $requiredTables = ['users', 'categories', 'products', 'product_variants', 'site_images', 'orders', 'order_items', 'coupons'];
+            $requiredTables = ['users', 'categories', 'products', 'product_variants', 'site_images', 'store_attributes', 'stock_logs', 'orders', 'order_items', 'coupons'];
             $stmt = $pdo->query('SHOW TABLES');
             $existingTables = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
