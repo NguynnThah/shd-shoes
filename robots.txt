@@ -1,0 +1,10 @@
+User-agent: *
+Disallow: /admin.html
+Disallow: /admin.php
+Disallow: /api.php
+Disallow: /config.php
+Disallow: /database/
+Disallow: /includes/
+Disallow: /models/
+Disallow: /controllers/
+Disallow: /views/

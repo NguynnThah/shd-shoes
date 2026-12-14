@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>SHD Admin - Hệ thống quản trị bán hàng &amp; tồn kho giày SHD</title>
     <link rel="stylesheet" href="assets/css/main.css?v=20261214b">
     <link rel="stylesheet" href="assets/css/admin.css?v=20261214b">
@@ -19,7 +20,7 @@
             <form id="adminLockForm" style="text-align:left;">
                 <div class="form-group" style="margin-bottom:12px;">
                     <label for="lockAdminUser">Tài khoản quản trị</label>
-                    <input type="text" id="lockAdminUser" class="form-control" value="admin@shdshoes.vn" required>
+                    <input type="email" id="lockAdminUser" class="form-control" placeholder="Nhập email quản trị viên..." autocomplete="username" required>
                 </div>
                 <div class="form-group" style="margin-bottom:16px;">
                     <label for="lockAdminPassword">Mật khẩu quản trị</label>
@@ -28,8 +29,8 @@
                 <button type="submit" class="btn btn-accent btn-block">Mở khóa trang quản trị</button>
             </form>
             <div class="admin-lock-hint">
-                Mật khẩu mặc định bản vận hành thử: <strong>shd2026</strong> hoặc <strong>123456</strong>.<br>
-                Phiên đăng nhập tự động khóa lại khi bạn đóng trình duyệt hoặc bấm nút Khóa phiên.
+                Khu vực nội bộ dành riêng cho quản trị viên SHD Shoes.<br>
+                <a href="index.html" style="color:var(--eb-primary); font-weight:700;">&larr; Quay lại trang mua sắm</a>
             </div>
         </div>
     </div>
@@ -878,6 +879,6 @@
     </script>
 
     <!-- Ứng dụng giao diện quản trị SHD Admin -->
-    <script src="assets/js/shd-admin-app.js?v=20261214b"></script>
+    <script src="assets/js/shd-admin-app.js?v=20261214c"></script>
 </body>
 </html>

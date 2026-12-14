@@ -62,6 +62,7 @@ $bootstrapJson = json_encode([
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>SHD Admin - Hệ thống quản trị bán hàng &amp; tồn kho giày SHD</title>
     <link rel="stylesheet" href="assets/css/main.css?v=20261214b">
     <link rel="stylesheet" href="assets/css/admin.css?v=20261214b">
@@ -483,6 +484,6 @@ $bootstrapJson = json_encode([
         window.SHDDataService = new DataService(window.SHDStore);
     </script>
 
-    <script src="assets/js/shd-admin-app.js?v=20261214b"></script>
+    <script src="assets/js/shd-admin-app.js?v=20261214c"></script>
 </body>
 </html>

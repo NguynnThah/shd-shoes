@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>Đăng nhập Quản trị viên - SHD Admin</title>
     <link rel="stylesheet" href="assets/css/main.css?v=20261209">
     <link rel="stylesheet" href="assets/css/responsive.css?v=20261209">
@@ -77,7 +78,7 @@
             <input type="hidden" name="shd_admin_login" value="1">
             <div class="form-group">
                 <label for="adminEmail">Email quản trị viên</label>
-                <input type="email" id="adminEmail" name="email" class="form-control" value="<?= e($_POST['email'] ?? 'admin@shdshoes.vn') ?>" placeholder="admin@shdshoes.vn" required>
+                <input type="email" id="adminEmail" name="email" class="form-control" value="<?= e($_POST['email'] ?? '') ?>" placeholder="Nhập email quản trị viên..." autocomplete="username" required>
             </div>
             <div class="form-group">
                 <label for="adminPassword">Mật khẩu</label>
@@ -89,7 +90,6 @@
         </form>
 
         <div class="login-hint">
-            <p style="margin-bottom: 10px;">Tài khoản mặc định sau khi nạp SQL: <code>admin@shdshoes.vn</code> / <code>123456</code></p>
             <a href="index.php" style="color: var(--shd-primary); font-weight: 700;">&larr; Quay về trang bán hàng SHD</a>
         </div>
     </div>

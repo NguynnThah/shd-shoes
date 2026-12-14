@@ -48,7 +48,6 @@ $bootstrapJson = json_encode([
             <div class="ega-topbar-links">
                 <span>Hotline: <strong><?= e(STORE_HOTLINE) ?></strong></span>
                 <a href="javascript:void(0)" onclick="SHDClientApp.openOrderTrackingModal()">Tra cứu đơn hàng</a>
-                <a href="admin.php" style="color:#FF8A8F; font-weight:700;">Trang Quản trị &rarr;</a>
             </div>
         </div>
     </div>
@@ -488,7 +487,6 @@ $bootstrapJson = json_encode([
                         <li><a href="javascript:void(0)" onclick="SHDClientApp.openSizeGuideModal()">Bảng quy đổi kích cỡ 36–44</a></li>
                         <li><a href="javascript:void(0)" onclick="SHDClientApp.openOrderTrackingModal()">Kiểm tra trạng thái đơn hàng</a></li>
                         <li><a href="javascript:void(0)" onclick="SHDClientApp.openSizeGuideModal()">Chính sách đổi trả 30 ngày</a></li>
-                        <li><a href="admin.php">Trang Quản trị SHD</a></li>
                     </ul>
                 </div>
 
