@@ -1409,14 +1409,20 @@ img {
 }
 
 .variant-btn {
-    padding: 10px 12px;
+    padding: 9px 10px;
     border: 1.5px solid var(--shd-border);
     background: #FFFFFF;
     border-radius: 10px;
     font-weight: 700;
-    font-size: 0.86rem;
+    font-size: 0.85rem;
     cursor: pointer;
     transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    line-height: 1.2;
 }
 
 .variant-btn:hover:not(:disabled) {
@@ -1429,10 +1435,81 @@ img {
     color: var(--shd-accent);
 }
 
-.variant-btn:disabled {
-    opacity: 0.4;
+.variant-btn:disabled,
+.variant-btn.is-soldout {
+    opacity: 0.48;
+    background: #F1F5F9;
+    border-color: #CBD5E1;
+    color: #64748B;
     cursor: not-allowed;
+    pointer-events: none;
+}
+
+.variant-btn.is-soldout .size-num-label {
     text-decoration: line-through;
+}
+
+.variant-btn .size-soldout-tag {
+    font-size: 0.66rem;
+    font-weight: 800;
+    color: #DC2626;
+    text-decoration: none;
+    letter-spacing: 0.01em;
+}
+
+/* Nhãn tiếp thị trên thẻ sản phẩm (New / Hot / Sale) */
+.mkt-pill {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    z-index: 2;
+    padding: 3px 9px;
+    border-radius: 99px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: #FFFFFF;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.16);
+}
+
+.mkt-pill.mkt-new {
+    background: #232DB0;
+}
+
+.mkt-pill.mkt-bestseller {
+    background: #D97706;
+}
+
+.mkt-pill.mkt-sale {
+    background: #ED1B23;
+}
+
+/* Bộ nút tăng giảm số lượng trong ngăn kéo giỏ hàng */
+.cart-qty-stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 5px;
+}
+
+.cart-qty-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 1px solid var(--shd-border);
+    background: #FFFFFF;
+    color: var(--shd-text);
+    font-weight: 800;
+    font-size: 0.85rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cart-qty-btn:hover {
+    border-color: var(--shd-primary);
+    color: var(--shd-primary);
 }
 
 .card-box {

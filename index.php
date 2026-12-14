@@ -28,8 +28,8 @@ $bootstrapJson = json_encode([
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SHD Sneaker - Giày Thể Thao &amp; Thời Trang Chính Hãng</title>
-    <link rel="stylesheet" href="assets/css/main.css?v=20261214">
-    <link rel="stylesheet" href="assets/css/responsive.css?v=20261214">
+    <link rel="stylesheet" href="assets/css/main.css?v=20261214b">
+    <link rel="stylesheet" href="assets/css/responsive.css?v=20261214b">
 </head>
 <body>
     <!-- 1. Thanh Promo Topbar -->
@@ -513,7 +513,7 @@ $bootstrapJson = json_encode([
         window.SHD_API_URL = 'api.php';
         window.SHD_INITIAL_BOOTSTRAP = <?= $bootstrapJson ?>;
     </script>
-    <script src="assets/js/shd-store-data.js?v=20261214"></script>
-    <script src="assets/js/storefront-app.js?v=20261214"></script>
+    <script src="assets/js/shd-store-data.js?v=20261214b"></script>
+    <script src="assets/js/storefront-app.js?v=20261214b"></script>
 </body>
 </html>

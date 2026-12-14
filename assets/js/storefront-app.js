@@ -144,14 +144,19 @@
         ` : '';
 
         const photoCount = Array.isArray(p.gallery) ? p.gallery.length : 1;
-        const tagLabels = { new: 'Mới về', bestseller: 'Bán chạy', sale: 'Sale' };
-        const marketingBadge = p.marketingTag && tagLabels[p.marketingTag] ? (' · ' + tagLabels[p.marketingTag]) : '';
+        const mktMetaMap = {
+            new: { text: 'NEW · Mới về', cls: 'mkt-new' },
+            bestseller: { text: 'HOT · Bán chạy', cls: 'mkt-bestseller' },
+            sale: { text: 'SALE · Ưu đãi', cls: 'mkt-sale' }
+        };
+        const mktInfo = p.marketingTag && mktMetaMap[p.marketingTag] ? mktMetaMap[p.marketingTag] : null;
 
         return `
             <div class="product-card">
                 <div class="product-thumb-wrap">
                     ${discountPercent > 0 ? `<span class="discount-tag">-${discountPercent}%</span>` : ''}
-                    <span class="new-tag">${escapeHtml(p.style)}${marketingBadge}${photoCount > 1 ? ` · ${photoCount} ảnh` : ''}</span>
+                    <span class="new-tag">${escapeHtml(p.style)}${photoCount > 1 ? ` · ${photoCount} ảnh` : ''}</span>
+                    ${mktInfo ? `<span class="mkt-pill ${mktInfo.cls}">${escapeHtml(mktInfo.text)}</span>` : ''}
                     <a href="javascript:void(0)" onclick="SHDClientApp.openProductModal(${p.id})">
                         <img src="${p.image}" alt="${escapeHtml(p.title)}" loading="lazy">
                     </a>
@@ -266,6 +271,15 @@
         if (!grid) return;
 
         const list = getFilteredClientProducts();
+        const activeTotal = window.SHDStore.getProducts()
+            .map(window.SHDStore.toClientViewProduct)
+            .filter(function (p) { return p.displayStatus === 'active'; }).length;
+
+        const heroCountEl = document.getElementById('heroActiveCount');
+        if (heroCountEl) {
+            heroCountEl.textContent = activeTotal + ' Mẫu';
+        }
+
         if (summary) {
             summary.textContent = 'Đang hiển thị ' + list.length + ' mẫu giày Sneaker chính hãng SHD';
         }
@@ -292,6 +306,11 @@
         if (!found) return;
 
         const p = window.SHDStore.toClientViewProduct(found);
+        if (p.displayStatus !== 'active') {
+            alert('Mẫu giày này hiện tạm ngừng hiển thị trên cửa hàng.');
+            return;
+        }
+
         const firstAvail = p.sizes.find(function (s) { return s.available; });
         state.selectedProductId = p.id;
         state.selectedSize = firstAvail ? firstAvail.size : null;
@@ -301,15 +320,27 @@
         const modalBody = document.getElementById('clientProductModalBody');
         if (!modalBody) return;
 
+        const mktLabels = { new: 'NEW · Mới về', bestseller: 'HOT · Bán chạy', sale: 'SALE · Ưu đãi' };
+        const mktBadgeHtml = p.marketingTag && mktLabels[p.marketingTag]
+            ? `<span class="badge ${p.marketingTag === 'sale' ? 'badge-danger' : (p.marketingTag === 'bestseller' ? 'badge-warning' : 'badge-primary')}">${escapeHtml(mktLabels[p.marketingTag])}</span>`
+            : '';
+
+        const discountPct = p.originalPrice > p.price
+            ? Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100)
+            : 0;
+
         const sizeButtonsHtml = p.sizes.map(function (s) {
             const isSelected = state.selectedSize === s.size;
+            const soldOutCls = !s.available ? 'is-soldout' : '';
             return `
                 <button type="button"
-                        class="variant-btn ${isSelected ? 'active' : ''}"
+                        class="variant-btn ${isSelected ? 'active' : ''} ${soldOutCls}"
                         data-modal-size="${s.size}"
+                        aria-disabled="${!s.available ? 'true' : 'false'}"
                         ${!s.available ? 'disabled' : ''}
                         onclick="SHDClientApp.selectModalSize(${s.size})">
-                    Size ${s.size} ${!s.available ? '(Hết)' : ''}
+                    <span class="size-num-label">Size ${s.size}</span>
+                    ${!s.available ? '<span class="size-soldout-tag">Hết size</span>' : ''}
                 </button>
             `;
         }).join('');
@@ -324,8 +355,9 @@
 
         modalBody.innerHTML = `
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; border-bottom:1px solid var(--shd-border); padding-bottom:12px;">
-                <div style="display:flex; align-items:center; gap:8px;">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                     <span class="badge badge-primary">Sneaker ${escapeHtml(p.style)}</span>
+                    ${mktBadgeHtml}
                     <span class="badge badge-info">${state.selectedGallery.length} hình ảnh chi tiết</span>
                     <span class="ega-rating">★ ${p.rating} (${p.reviews} đánh giá)</span>
                 </div>
@@ -348,10 +380,11 @@
                     <h2 style="font-size:1.55rem; color:var(--shd-text); margin-bottom:6px;">${escapeHtml(p.title)}</h2>
                     <p style="font-size:0.9rem; color:var(--shd-primary); font-weight:700; margin-bottom:14px;">${escapeHtml(p.colorSummary)}</p>
 
-                    <div style="display:flex; align-items:baseline; gap:12px; margin-bottom:18px; background:var(--shd-surface); padding:14px 18px; border-radius:14px;">
+                    <div style="display:flex; align-items:baseline; gap:12px; margin-bottom:18px; background:var(--shd-surface); padding:14px 18px; border-radius:14px; flex-wrap:wrap;">
                         <span style="font-size:1.65rem; font-weight:800; color:var(--shd-accent); font-family:'Roboto',sans-serif;">${window.SHDStore.formatVnd(p.price)}</span>
-                        <span style="text-decoration:line-through; color:#94A3B8; font-size:0.95rem;">${window.SHDStore.formatVnd(p.originalPrice)}</span>
-                        <span class="badge badge-danger" style="margin-left:auto;">Miễn phí vận chuyển</span>
+                        ${p.originalPrice > p.price ? `<span style="text-decoration:line-through; color:#94A3B8; font-size:0.95rem;">${window.SHDStore.formatVnd(p.originalPrice)}</span>` : ''}
+                        ${discountPct > 0 ? `<span class="badge badge-danger">-${discountPct}%</span>` : ''}
+                        <span class="badge badge-info" style="margin-left:auto;">Miễn phí vận chuyển</span>
                     </div>
 
                     <div style="font-size:0.88rem; color:var(--shd-muted); margin-bottom:16px; line-height:1.7; background:#F8FAFC; padding:12px 14px; border-radius:12px; border:1px solid var(--shd-border);">
@@ -371,10 +404,10 @@
 
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:22px;">
                         <button type="button" class="btn btn-outline" onclick="SHDClientApp.addSelectedToCart(false)" ${!state.selectedSize ? 'disabled' : ''}>
-                            Thêm vào giỏ
+                            ${state.selectedSize ? 'Thêm vào giỏ' : 'Tạm hết hàng'}
                         </button>
                         <button type="button" class="btn btn-accent" onclick="SHDClientApp.addSelectedToCart(true)" ${!state.selectedSize ? 'disabled' : ''}>
-                            Mua ngay đôi này
+                            ${state.selectedSize ? 'Mua ngay đôi này' : 'Hết size'}
                         </button>
                     </div>
                 </div>
@@ -405,6 +438,12 @@
     }
 
     function selectModalSize(sizeNum) {
+        const rawProducts = window.SHDStore.getProducts();
+        const found = rawProducts.find(function (item) { return item.id === state.selectedProductId; });
+        if (found && window.SHDStore.getSizeStockBreakdown) {
+            const info = window.SHDStore.getSizeStockBreakdown(found, sizeNum);
+            if (info.available <= 0) return;
+        }
         state.selectedSize = sizeNum;
         document.querySelectorAll('#modalSizeButtonsWrap [data-modal-size]').forEach(function (btn) {
             const sz = Number(btn.getAttribute('data-modal-size'));
@@ -414,7 +453,7 @@
 
     function addSelectedToCart(openCheckoutDirectly) {
         if (!state.selectedProductId || !state.selectedSize) return;
-        addItemToCart(state.selectedProductId, state.selectedSize);
+        if (!addItemToCart(state.selectedProductId, state.selectedSize)) return;
         openCartDrawer(Boolean(openCheckoutDirectly));
     }
 
@@ -423,26 +462,50 @@
         const found = rawProducts.find(function (item) { return item.id === productId; });
         if (!found) return;
         const p = window.SHDStore.toClientViewProduct(found);
+        if (p.displayStatus !== 'active') return;
         const firstAvail = p.sizes.find(function (s) { return s.available; });
         if (!firstAvail) {
             alert('Mẫu giày này hiện đang tạm hết size.');
             return;
         }
-        addItemToCart(productId, firstAvail.size);
+        if (!addItemToCart(productId, firstAvail.size)) return;
         openCartDrawer(false);
     }
 
     function addItemToCart(productId, sizeNum) {
         const rawProducts = window.SHDStore.getProducts();
         const found = rawProducts.find(function (item) { return item.id === productId; });
-        if (!found) return;
+        if (!found) return false;
 
         const p = window.SHDStore.toClientViewProduct(found);
+        if (p.displayStatus !== 'active') {
+            alert('Mẫu giày này hiện không còn mở bán.');
+            return false;
+        }
+
+        const stockInfo = window.SHDStore.getSizeStockBreakdown
+            ? window.SHDStore.getSizeStockBreakdown(found, sizeNum)
+            : { available: 99 };
+
+        if (stockInfo.available <= 0) {
+            alert('Size ' + sizeNum + ' hiện đã hết hàng.');
+            return false;
+        }
+
         const cart = window.SHDStore.getCart();
         const existing = cart.find(function (c) { return c.productId === productId && c.size === sizeNum; });
+        const nextQty = (existing ? Number(existing.quantity || 1) : 0) + 1;
+
+        if (!window.SHDStore.IS_PHP_MODE && nextQty > stockInfo.available) {
+            alert('Size ' + sizeNum + ' hiện chỉ còn tối đa ' + stockInfo.available + ' đôi sẵn sàng giao.');
+            return false;
+        }
 
         if (existing) {
-            existing.quantity += 1;
+            existing.quantity = nextQty;
+            existing.price = p.price;
+            existing.image = p.image;
+            existing.clientName = p.title;
         } else {
             cart.push({
                 productId: p.id,
@@ -457,6 +520,33 @@
         }
         window.SHDStore.saveCart(cart);
         updateCartBadge();
+        return true;
+    }
+
+    function updateCartItemQty(index, delta) {
+        const cart = window.SHDStore.getCart();
+        const item = cart[index];
+        if (!item) return;
+
+        const nextQty = Number(item.quantity || 1) + Number(delta);
+        if (nextQty <= 0) {
+            cart.splice(index, 1);
+        } else {
+            if (!window.SHDStore.IS_PHP_MODE && window.SHDStore.getSizeStockBreakdown) {
+                const prod = window.SHDStore.getProducts().find(function (p) { return p.id === item.productId; });
+                if (prod) {
+                    const info = window.SHDStore.getSizeStockBreakdown(prod, item.size);
+                    if (nextQty > info.available) {
+                        alert('Size ' + item.size + ' hiện chỉ còn tối đa ' + info.available + ' đôi khả dụng.');
+                        return;
+                    }
+                }
+            }
+            item.quantity = nextQty;
+        }
+        window.SHDStore.saveCart(cart);
+        updateCartBadge();
+        openCartDrawer(false);
     }
 
     function updateCartBadge() {
@@ -510,20 +600,18 @@
                     <img src="${item.image}" alt="${escapeHtml(item.clientName)}" style="width:68px; height:68px; object-fit:cover; border-radius:12px; border:1px solid var(--shd-border);">
                     <div style="flex:1;">
                         <strong style="font-size:0.9rem; display:block;">${escapeHtml(item.clientName)}</strong>
-                        <span style="font-size:0.78rem; color:var(--shd-muted);">Cỡ: <strong>Size ${item.size}</strong> | SL: ${item.quantity}</span>
-                        <div style="font-weight:800; color:var(--shd-accent); font-size:0.92rem;">${window.SHDStore.formatVnd(item.price * item.quantity)}</div>
+                        <span style="font-size:0.78rem; color:var(--shd-muted);">Cỡ: <strong>Size ${item.size}</strong></span>
+                        <div class="cart-qty-stepper">
+                            <button type="button" class="cart-qty-btn" onclick="SHDClientApp.updateCartItemQty(${idx}, -1)">−</button>
+                            <strong style="font-size:0.84rem; min-width:18px; text-align:center;">${item.quantity}</strong>
+                            <button type="button" class="cart-qty-btn" onclick="SHDClientApp.updateCartItemQty(${idx}, 1)">+</button>
+                        </div>
+                        <div style="font-weight:800; color:var(--shd-accent); font-size:0.92rem; margin-top:4px;">${window.SHDStore.formatVnd(item.price * item.quantity)}</div>
                     </div>
                     <button type="button" class="btn btn-sm btn-outline" style="padding:5px 10px; color:var(--shd-accent);" onclick="SHDClientApp.removeCartItem(${idx})">Xóa</button>
                 </div>
             `;
         }).join('');
-
-        const couponBoxHtml = `
-            <div style="display:flex; gap:8px; margin-bottom:14px;">
-                <input type="text" id="drawerCouponInput" class="form-control" value="${escapeHtml(state.appliedCouponCode)}" placeholder="Nhập mã ưu đãi (VD: SHD50K)">
-                <button type="button" class="btn btn-primary btn-sm" onclick="SHDClientApp.applyDrawerCoupon()">Áp dụng</button>
-            </div>
-        `;
 
         const checkoutFormHtml = showCheckoutForm ? `
             <div style="margin-top:14px; padding-top:14px; border-top:2px solid var(--shd-border);">
@@ -537,11 +625,17 @@
                 <div class="form-group">
                     <input type="text" id="orderShippingAddress" class="form-control" placeholder="Địa chỉ nhận giày chi tiết (*)" required>
                 </div>
-                <button type="button" class="btn btn-accent btn-block" onclick="SHDClientApp.submitOrder()">Xác nhận đặt mua giày</button>
+                <div class="form-group">
+                    <select id="orderPaymentMethod" class="form-control">
+                        <option value="COD">Thanh toán khi nhận hàng (COD)</option>
+                        <option value="Chuyển khoản">Chuyển khoản ngân hàng</option>
+                    </select>
+                </div>
+                <button type="button" class="btn btn-accent btn-block" onclick="SHDClientApp.submitOrder()">Đặt hàng ngay</button>
             </div>
         ` : '';
 
-        bodyEl.innerHTML = itemsHtml + couponBoxHtml + checkoutFormHtml;
+        bodyEl.innerHTML = itemsHtml + checkoutFormHtml;
         footerEl.innerHTML = `
             ${discountAmount > 0 ? `<div style="display:flex; justify-content:space-between; font-size:0.84rem; color:var(--shd-success); margin-bottom:6px;"><span>Ưu đãi mã (${escapeHtml(state.appliedCouponCode)}):</span><strong>-${window.SHDStore.formatVnd(discountAmount)}</strong></div>` : ''}
             <div style="display:flex; justify-content:space-between; margin-bottom:12px; font-weight:800; font-size:1.1rem;">
@@ -626,18 +720,25 @@
         for (let idx = 0; idx < cart.length; idx++) {
             const item = cart[idx];
             const p = products.find(function (prod) { return prod.id === item.productId; });
-            if (p && window.SHDStore.getSizeStockBreakdown) {
+            if (!p || p.displayStatus !== 'active') {
+                alert('Mẫu ' + (item.clientName || item.name) + ' hiện tạm ngừng mở bán.');
+                return;
+            }
+            if (window.SHDStore.getSizeStockBreakdown) {
                 const info = window.SHDStore.getSizeStockBreakdown(p, item.size);
                 if (info.available < Number(item.quantity)) {
-                    alert('Mẫu ' + (item.title || p.clientName) + ' (Size ' + item.size + ') hiện chỉ còn ' + info.available + ' đôi khả dụng.');
+                    alert('Mẫu ' + (item.clientName || p.clientName) + ' (Size ' + item.size + ') hiện chỉ còn ' + info.available + ' đôi khả dụng.');
                     return;
                 }
             }
         }
 
+        const payEl = document.getElementById('orderPaymentMethod');
+        const paymentMethod = payEl ? payEl.value : 'COD';
+
         const orders = window.SHDStore.getOrders();
         const newCode = 'SHD-' + Math.floor(100000 + Math.random() * 900000);
-        const subtotal = cart.reduce(function (s, i) { return s + i.price * i.quantity; }, 0);
+        const subtotal = cart.reduce(function (s, i) { return s + Number(i.price || 0) * Number(i.quantity || 1); }, 0);
         const nowStr = new Date().toLocaleString('vi-VN');
 
         // Tự động cộng số lượng đúng size vào mục "Đang giữ chỗ" (chưa trừ tồn vật lý cho đến khi Admin chuyển sang Đang giao vận chuyển)
@@ -671,7 +772,7 @@
             customerName: name,
             customerPhone: phone,
             shippingAddress: addr,
-            paymentMethod: 'COD',
+            paymentMethod: paymentMethod,
             paymentStatus: 'unpaid',
             carrier: '',
             trackingCode: '',
@@ -681,7 +782,10 @@
             totalAmount: subtotal,
             items: cart.map(function (c) {
                 const prod = products.find(function (pr) { return pr.id === c.productId; });
-                return Object.assign({}, c, { name: prod ? prod.name : c.title, clientName: c.title });
+                return Object.assign({}, c, {
+                    name: prod ? prod.name : (c.name || c.clientName),
+                    clientName: c.clientName || (prod ? prod.clientName : c.name)
+                });
             })
         });
 
@@ -884,6 +988,16 @@
                 setStyleFilter(st);
             });
         });
+
+        // Đồng bộ thời gian thực khi Admin cập nhật Banner, Giá, Trạng thái hoặc Tồn kho ở tab khác
+        window.addEventListener('storage', function (e) {
+            if (!e.key || e.key.indexOf('shd_ega_') === 0) {
+                applySiteBannerImages();
+                renderFlashSaleSection();
+                renderProductGrid();
+                updateCartBadge();
+            }
+        });
     });
 
     window.SHDClientApp = {
@@ -896,6 +1010,7 @@
         quickAddFirstAvailable: quickAddFirstAvailable,
         openCartDrawer: openCartDrawer,
         applyDrawerCoupon: applyDrawerCoupon,
+        updateCartItemQty: updateCartItemQty,
         removeCartItem: removeCartItem,
         submitOrder: submitOrder,
         openSizeGuideModal: openSizeGuideModal,

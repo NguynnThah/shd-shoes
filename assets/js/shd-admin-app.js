@@ -1924,6 +1924,13 @@
                 renderStockHistoryTab();
             });
         });
+
+        // Tự động cập nhật Admin tức thì khi khách đặt đơn hàng mới từ tab index.html
+        window.addEventListener('storage', function (e) {
+            if (!e.key || e.key.indexOf('shd_ega_') === 0) {
+                reloadAndRefresh();
+            }
+        });
     });
 
     window.SHDAdminApp = {
